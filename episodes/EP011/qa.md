@@ -20,3 +20,17 @@
 源码blob与本地实测一致：engine/fractal.py 1f1a8d9bde66893386c4b13de2f54a3ba78f3d9d；engine/fractal_preview.py b3829c203792cc73ec9e349919bb9a660d4b6e2c；formulas.tex ca217c9342188ca9a696cf854d5dbc38f5f7a115。
 复现：python -m engine.fractal；OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python -m engine.fractal_preview；ffmpeg -v error -xerror -i renders/EP011_relief/preview.mp4 -f null -。运行产物report.json、TeX/PDF/PNG/log、视频及关键帧均本地生成；视频不提交普通Git。
 下一步：40秒连续缩放、复平面与3条轨迹、迭代精度收敛、正式渲染工具链和真机；不计入正式验收集数。
+
+
+## M2.2 完整40秒分镜与数值缩放复验（2026-12-15）
+
+基线 main 8e58f4c0cad27459319e393ca3fe57b0a035aa19。上一轮12秒素材及源码已经完整入库，本轮复用而不重复开发。实际执行于会话 Linux 容器，非用户电脑。NumPy/VTK既有环境，新增 Numba 0.65.1、mpmath 1.3.0。
+
+- 数学：既有9组已知轨道、500组标量对照、共轭及迭代上限一致性通过；三组41×41网格合计5,043个计数与既有向量内核完全一致。每个窗口64个随机样本，共192点，用70位十进制精度重新计算已存储的binary64参数，逃逸计数全部一致。抽样不代表任意深缩放误差界。256→512步三个窗口新增逃逸点分别0、42、181，明确有限未逃逸不等于属于集合。
+- 三组复轨道逐项断言通过：c=-1 为0,-1,0循环；c=i 为0,i,-1+i,-i,-1+i...；c=1+i 为0,1+i,1+3i，第二步检测到逃逸。轨迹仅连结离散迭代点，不表示连续时间运动。
+- 初版40秒媒体解码成功但视觉失败：缩放中心随尺度同步插值，中段进入大块有限未逃逸区域，关键帧几乎全黑；该版本不作为交付。修复为前22%时间平滑迁移中心，随后固定在(-0.743643887,0.131825904)，指数缩小窗口宽度3.25→0.008（406.25倍）。每帧重新计算368×368个像素样本、256步上限，540帧合计73,128,960个参数采样；每帧同时包含5%–95%的已检测逃逸样本，实际范围22.349%–85.607%。逐帧参数保存在 zoom/report.json；修复版18秒片实际渲染耗时48.13秒，SHA256 caa4bfbc91766392107bb69873d0a1276abd8cb30977027c394be2eff179f41e，8,363,702字节。
+- 完整40秒工程预览：复用真实三维浮雕片的8–10秒和5–12秒（合计270帧，其中有意复用相同局部作为首尾呼应），新生成参数与轨迹390帧、新计算缩放540帧，合计1200帧。使用既有原创合成音轨重新编码并淡出；F01两次真实重新编译，F02/F03复用上一轮已真实编译的三维素材图层。没有重新渲染270帧三维素材；不是40秒全三维Blender成片。
+- 新增面板全范围 x54–421、y282–649，文字公式非透明图层边界断言通过；旧浮雕原始渲染Alpha审计见上。最终MP4 ffprobe 540×960/30fps/1200帧/40.000秒、H264/yuv420p、AAC 48kHz双声道；ffmpeg -xerror完整解码成功。响度 -15.13 LUFS-I、真峰值 -2.66 dBTP。14张关键帧实际复核，黑场问题修复；仍存在方形面板、硬切、轨迹画面偏小、长公式及视觉层次不足，物理手机及电影级艺术质量门未通过/未执行。未对最终压缩画面做逐像素图层分离审计。
+- 输出 renders/EP011_story/preview.mp4：11,476,219字节，SHA256 aadd6d151c35261f28836a2fb3ffe2e0e87d2d3b222a4c314a6deeaa4b3f8b23。两份新增源码回读与实际测试blob一致：engine/fractal_zoom.py a282df9b7578476fa6d7750574be62f283d85091；engine/fractal_story.py 204d6eeceb605c8b94089897f9fce5454e08fa86。
+- 复现：安装 requirements-fractal.txt（本地已具备对应版本，未验证全新安装），先按首轮命令生成12秒浮雕，再运行 `python -m engine.fractal_zoom` 和 `python -m engine.fractal_story`，最终执行 `ffmpeg -v error -xerror -i renders/EP011_story/preview.mp4 -f null -`。输入哈希检查及输出清单实测。普通Git保存源码及记录，不保存视频。
+- 正式4K60、EP011本集Blender/Manim正式合成、真机、正式90分及发布均NOT_RUN。保持 PREVIEW_RENDERED。
