@@ -1,0 +1,99 @@
+{
+  "episode": "EP011",
+  "status": "PREVIEW_RENDERED",
+  "version": "M2-preview-0.1",
+  "target": {
+    "duration_seconds": 40,
+    "width": 2160,
+    "height": 3840,
+    "fps": 60
+  },
+  "preview": {
+    "backend": "NumPy 2.3.5 + VTK 9.6.2; local native mesh relief",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "frames": 360,
+    "duration_seconds": 12,
+    "codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "lufs_i": -14.89,
+    "true_peak_dbtp": -3.7,
+    "bytes": 2692949,
+    "sha256": "5b3eb3cf49856dcc85489587c4567fdb5a0dacc0abc0ed22ba835ba0667d902e",
+    "path": "renders/EP011_relief/preview.mp4",
+    "storage": "local conversation delivery; not tracked by Git",
+    "render_seconds": 19.82
+  },
+  "math": {
+    "grid": [
+      193,
+      193
+    ],
+    "iteration_limit": 256,
+    "precision": "complex128",
+    "seed": 1101,
+    "windows": [
+      {
+        "center": [
+          -0.55,
+          0
+        ],
+        "span": 3.25,
+        "escaped": 31894,
+        "not_escaped_at_limit": 5355
+      },
+      {
+        "center": [
+          -0.743643887,
+          0.131825904
+        ],
+        "span": 0.06,
+        "escaped": 20559,
+        "not_escaped_at_limit": 16690
+      },
+      {
+        "center": [
+          -0.743643887,
+          0.131825904
+        ],
+        "span": 0.008,
+        "escaped": 31140,
+        "not_escaped_at_limit": 6109
+      }
+    ],
+    "vertices_per_window": 37249,
+    "triangles_per_window": 73728
+  },
+  "source_blobs": {
+    "engine/fractal.py": "1f1a8d9bde66893386c4b13de2f54a3ba78f3d9d",
+    "engine/fractal_preview.py": "b3829c203792cc73ec9e349919bb9a660d4b6e2c",
+    "episodes/EP011/formulas.tex": "ca217c9342188ca9a696cf854d5dbc38f5f7a115"
+  },
+  "qa": {
+    "numerical_regression": "PASS",
+    "latex_compile": "PASS_3_FORMULAS",
+    "geometry_alpha_bounds_min": [
+      59,
+      402,
+      326,
+      610
+    ],
+    "geometry_alpha_bounds_max": [
+      72,
+      415,
+      368,
+      652
+    ],
+    "geometry_unsafe_frames": 0,
+    "media_decode": "PASS",
+    "physical_phone": "NOT_RUN",
+    "final_master": "NOT_RUN",
+    "blender_manim": "NOT_RUN",
+    "sculta": "NA_OPEN_FIELD_PREVIEW",
+    "formal_score": "NOT_RUN"
+  },
+  "published": false
+}
