@@ -72,7 +72,9 @@
     "chunk_resume": "PASS_1080P_2_CHUNKS",
     "blender_continuous_motion": "PASS_90_FRAMES_ONLY",
     "growth_geometry": "PASS_2700_FRAMES",
-    "growth_composite": "PASS_REAUDIT_2700_FRAMES"
+    "growth_composite": "PASS_REAUDIT_2700_FRAMES",
+    "growth_4k_chunks": "PASS_PARTIAL_7_OF_45",
+    "blender_growth": "PENDING_RUNTIME_EVIDENCE"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -667,6 +669,157 @@
       },
       "physical_phone": "NOT_RUN",
       "formal_status": "PREVIEW_ONLY"
+    },
+    "growth_4k_production": {
+      "status": "PARTIAL_CHUNKS_VERIFIED",
+      "backend": "VTK/EGL + real Sculta GLB",
+      "full_interval": [
+        0,
+        45
+      ],
+      "width": 2160,
+      "height": 3840,
+      "fps": 60,
+      "total_chunks": 45,
+      "total_frames": 2700,
+      "verified_interval": [
+        3,
+        10
+      ],
+      "verified_chunks": 7,
+      "verified_frames": 420,
+      "remaining_chunks": 38,
+      "distinct_renders": 199,
+      "chunk_render_seconds_sum": 197.04,
+      "chunk_geometry_bytes_sum": 68332630,
+      "job_sha256": "1e91a6218293138523adad88cfb8f1122dae4ced4100a3251e268fdabad8c1cf",
+      "job_path": "renders/EP001_growth4k_production/job.json",
+      "receipt_bundle_sha256": "5395e0f2aa16ce7c25f78e860e2b75e8d0d1eb09e6aca631b699339d76d88765",
+      "first_run_rendered": 7,
+      "second_run_reused": 7,
+      "second_run_rendered": 0,
+      "source_blob": "680f8deee2d5622978824f9ab5864ccf3153e5c7",
+      "chunks": [
+        {
+          "interval": [
+            3,
+            4
+          ],
+          "frames": 60,
+          "distinct_renders": 1,
+          "elapsed_seconds": 25.3,
+          "geometry_sha256": "c85be6ca9e1e37524295f4193909b60eef955631aa3433772e3d0f27f5d38b36",
+          "preview_sha256": "239299805cdfcd7a013b21fd2be07ceb55c35c1b51bc02316d927788b324462b",
+          "alpha_audit": "PASS"
+        },
+        {
+          "interval": [
+            4,
+            5
+          ],
+          "frames": 60,
+          "distinct_renders": 31,
+          "elapsed_seconds": 28.7,
+          "geometry_sha256": "099859d9e6d1426a460ba79b1a34d95026dafc2b59c5fe82350aa7d4f66857dc",
+          "preview_sha256": "5eea34e96a4b850e1722cb8dc7a7e443541c4491b21cc56e080987b8d4f62698",
+          "alpha_audit": "PASS"
+        },
+        {
+          "interval": [
+            5,
+            6
+          ],
+          "frames": 60,
+          "distinct_renders": 19,
+          "elapsed_seconds": 25.04,
+          "geometry_sha256": "2be970064364b1116e9d55feba64c8c36e2f22b7eff3486335ca9ce69aaf49f8",
+          "preview_sha256": "42fd25ba871fc2f568e41c52a3c03a94404ae91a9c0181f910fd77866156efa9",
+          "alpha_audit": "PASS"
+        },
+        {
+          "interval": [
+            6,
+            7
+          ],
+          "frames": 60,
+          "distinct_renders": 49,
+          "elapsed_seconds": 29.17,
+          "geometry_sha256": "54a647ec39015d260db1c411223021f553562090e49adfaa942ed43b08e6850b",
+          "preview_sha256": "2f3bd0bf6aeb8c933d9ba53ac53cf352f9d2a5aa1db1f50bd1123d2b7e689034",
+          "alpha_audit": "PASS"
+        },
+        {
+          "interval": [
+            7,
+            8
+          ],
+          "frames": 60,
+          "distinct_renders": 31,
+          "elapsed_seconds": 27.62,
+          "geometry_sha256": "bc20bb72f7787e3f738af63d71c8acdf9e8e8b35fc40b7b695cf43f2d8ad727d",
+          "preview_sha256": "72c7a1df79baf6e4621558169e1e68da57c6da32d63c51430b98bfa2523e594d",
+          "alpha_audit": "PASS"
+        },
+        {
+          "interval": [
+            8,
+            9
+          ],
+          "frames": 60,
+          "distinct_renders": 19,
+          "elapsed_seconds": 26.67,
+          "geometry_sha256": "c1006f96ff448469a1b4940cbdf32e2321cf6d9aad2279970f2931df95e7fd0f",
+          "preview_sha256": "732ff877f28067c172c900a32b7bcd793c061fa94e611a71ae699847875b8e6f",
+          "alpha_audit": "PASS"
+        },
+        {
+          "interval": [
+            9,
+            10
+          ],
+          "frames": 60,
+          "distinct_renders": 49,
+          "elapsed_seconds": 34.54,
+          "geometry_sha256": "f026f6b2c607e97bff5626deb8e3bc691bd802d15990a65e61d9dbb7717b2202",
+          "preview_sha256": "680298f9043042059f5bc0c89a24b7c43f6edd0bec7b00a8df9c2a689683fdb1",
+          "alpha_audit": "PASS"
+        }
+      ],
+      "full_master": "NOT_RUN",
+      "physical_phone": "NOT_RUN",
+      "storage": "local working assets; receipts and checksums in Git, not full media"
     }
+  },
+  "blender_growth_candidate": {
+    "status": "PENDING_RUNTIME_EVIDENCE",
+    "run_id": 49595565240,
+    "source_commit": "21ae331e0321f2c8ad856b0ede2bc709f5217825",
+    "workflow_commit": "ee51155cae2ce24e955beab10821a2dc020857e9",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "samples": 64,
+    "frame_ranges": [
+      [
+        271,
+        319
+      ],
+      [
+        361,
+        409
+      ],
+      [
+        451,
+        499
+      ],
+      [
+        541,
+        589
+      ]
+    ],
+    "total_planned_frames": 196,
+    "qa_source_blob": "1f0835bffdb9ac8a9e2a6f6ec138a78333bada3a",
+    "legacy_nine_frame_regression": "PASS",
+    "full_master": "NOT_RUN"
   }
 }
