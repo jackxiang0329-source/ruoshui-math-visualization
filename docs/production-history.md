@@ -71,3 +71,21 @@ python -m engine.qa_story --path renders/EP050_fourier/preview.mp4 --width 540
 ```
 
 五部标杆全长工程预览5/5（220秒、合计6600帧；来自各集已有真实清单，不代表本轮重渲染五集），正式0/5，百集正式0/100。云端任务49579358895两项最终状态success，仍只涉及Blender静帧和独立Manim公式。下一阶段继续M2，先将EP001的真实Sculta资产接入完整Blender动态通道并实际验收，逐集建立高质量1080p/4K60母版、同轴公式合成、色彩/许可/物理手机检查与正式90分质量门；五部未验收前不进入M3。不将此计划当作已完成任务。
+
+
+## M2.6 EP001 原生高分辨率局部测试与 Blender 正式集成
+
+本地真实Sculta GLB + VTK，原时轴25–26秒，实际原生1080p60与4K60各60帧，均完整解码且Alpha轮廓零越界。4K首次并行编码因4GiB容器内存不足被终止，改为临时原始帧分阶段、顺序编码后成功，1秒片段程序耗时36.28秒。仍为无声局部技术证据，非正式母版。详见 [EP001质检](../episodes/EP001/qa.md) 和 [清单](../episodes/EP001/manifest.json)。
+
+实测4K复现（既有requirements/vtk.txt、TeX、FFmpeg及真实GLB）：
+```sh
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_native4k_staged --start 25 --end 26 --width 2160 --fps 60
+python -m engine.qa_alpha renders/EP001_native4k_staged
+```
+1080p试验使用相同区间，宽1080；4K临时空间按两路每帧RGBA计算，磁盘不足时分段执行，禁止直接放大540p。当前尚未实际拼接整集4K通道。
+
+正式Blender入口新增真实GLB共享网格、45秒时轴、可见拓扑及坐标回读检查、透明输出与抽样帧模式。云端[49585974932](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49585974932) 已提交，待取回真实产物复验。以下命令为候选正式工具链入口（本轮未实际运行Blender）：
+```sh
+blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --storyboard --glb renders/sculta_smoke/sphere.glb --mode sample --width 1080 --fps 60 --samples 32 --frames 1,181,271,361,451,541,1501,1561,2700 --out renders/EP001_blender_story
+```
+样本渲染不代表连续动画。正式标杆0/5、百集0/100；五部工程预览保留，仍处于M2。
