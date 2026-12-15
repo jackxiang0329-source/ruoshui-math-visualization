@@ -1,0 +1,3 @@
+-r requirements-vtk.txt
+numba==0.65.1
+mpmath==1.3.0
