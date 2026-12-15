@@ -8,6 +8,8 @@ from pathlib import Path
 from PIL import Image
 from engine.join_alpha import digest, frame_hashes, probe
 from engine.timeline import DURATION, shot_at
+from engine.construction import construction
+from engine.geometry import hypercube
 
 
 def audit(folder,glb,start=None,end=None):
@@ -26,9 +28,15 @@ def audit(folder,glb,start=None,end=None):
     if contiguous and (start is None or end is None or frames!=list(range(start,end+1))):
         raise ValueError('missing, extra or noncontiguous motion frames')
     boxes=[]; hashes=[]
+    growth=bool(report.get('growth',False)); _,edges=hypercube()
     for check,r in zip(checks,records):
         f=r['frame']; t=(f-1)/fps; n=shot_at(t)[2]
-        if abs(check['time']-t)>1e-9 or (check['visible_nodes'],check['visible_edges'])!=(2**n,n*2**(n-1) if n else 0):
+        if growth:
+            _,visible,progress=construction(t)
+            expected=(len(visible),sum(i in visible and j in visible for i,j,_ in edges))
+            if abs(check['growth_progress']-progress)>1e-12: raise ValueError('incorrect growth progress')
+        else: expected=(2**n,n*2**(n-1) if n else 0)
+        if abs(check['time']-t)>1e-9 or (check['visible_nodes'],check['visible_edges'])!=expected:
             raise ValueError('incorrect topology or time receipt')
         p=folder/f'frame_{f:05}.png'
         if digest(p)!=r['sha256']: raise ValueError('PNG hash mismatch')
@@ -40,7 +48,7 @@ def audit(folder,glb,start=None,end=None):
             boxes.append(box); hashes.append(hashlib.md5(im.tobytes()).hexdigest())
     result={'status':'PASS_FRAME_AUDIT_ONLY','frames':frames,'width':w,'height':h,'fps':fps,
             'alpha_union':[min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes)],
-            'unique_rgba_frames':len(set(hashes)),'asset_sha256':digest(glb),'report_sha256':digest(folder/'render-report.json')}
+            'unique_rgba_frames':len(set(hashes)),'growth':growth,'asset_sha256':digest(glb),'report_sha256':digest(folder/'render-report.json')}
     if contiguous:
         if len(set(hashes))<2: raise ValueError('motion pass has no changing pixels')
         video=folder/'motion.mkv'
