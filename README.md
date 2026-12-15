@@ -13,9 +13,9 @@
 | 标杆 | 当前入口 |
 |---|---|
 | EP001 | [完整工程预览与质检](episodes/EP001/qa.md) |
+| EP008 | [完整工程预览与质检](episodes/EP008/qa.md) |
 | EP011 | [完整工程预览与质检](episodes/EP011/qa.md) |
 | EP021 | [完整工程预览与质检](episodes/EP021/qa.md) |
-| EP008 | [完整工程预览与质检](episodes/EP008/qa.md) |
 | EP050 | [完整工程预览与质检](episodes/EP050/qa.md) |
 
 全长工程预览 **5/5**；正式4K60标杆 **0/5**，百集 **0/100**。Sculta导出、Blender导入和Manim独立公式动画已有实测；EP001 Blender静帧构图修复已复验，正式全链路母版、真机和艺术质量门尚未完成。五部工程预览齐备，当前仍处于M2，先完成五部正式标杆验收，再进入M3批量生产。详见[工具链](docs/toolchain.md)、[研发与渲染历史](docs/production-history.md)。
@@ -30,10 +30,10 @@
 
 | 目录 | 职责 |
 |---|---|
-| [episodes/](episodes/) | 单集策划、公式、分镜、清单与质检 |
-| [engine/](engine/) | 数学计算、渲染、合成和质量检查 |
+| [episodes/](episodes/) | 固定 `EP001`—`EP100` 编号；每集按单集模板维护策划、公式、分镜、清单与质检，只按实际制作建立目录 |
+| [engine/](engine/) | 唯一公共生产引擎；Python 模块使用 `snake_case`，单集复用公共计算、渲染、合成和质检代码，不复制引擎 |
 | [assets/](assets/) | 版本化原始资产 |
-| [requirements/](requirements/) | 分用途依赖 |
+| [requirements/](requirements/) | 按工具用途维护依赖清单，不按单集复制 |
 | [docs/](docs/) | 制作规范、工具链与历史记录 |
 | [.github/workflows/](.github/workflows/) | 云端验证 |
 
