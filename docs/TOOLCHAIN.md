@@ -32,3 +32,21 @@ ffmpeg -v error -i renders/EP001_vtk/preview.mp4 -f null -
 - 数学共享采样、VTK四秒预览、F04真实TeX、视频解码及指定几何带亮像素边界：PASS（限定范围）。
 - Sculta 严格导出、Blender 导入及动画、Manim实际渲染：NOT_RUN。
 - 正式45秒电影级成片、4K60、音轨、真机与发布：NOT_RUN。
+
+
+## M1.4 本地渲染与真实资产复用
+
+首次云端实测结果见 [49567395155](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155) 与 EP001/qa.md：Sculta 0.4.7 严格导出通过；Manim 0.19.0 独立公式动画通过；Blender 4.0.2 由于系统 Python 缺 NumPy 导入失败。修复已提交，待第二轮确认。以下路径已在本会话 Linux 容器执行；没有操作用户电脑。
+
+准备安装好的 Sculta CLI 0.4.7、Python 3.13、requirements-vtk.txt 中依赖及既有 TeX/FFmpeg/字体。可以在外部已安装 Sculta 的机器执行下列导出，或使用 [真实云端资产](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155/artifacts/16895310043) 中 sculta_smoke/sphere.glb（GitHub artifact 有保留期限；到期从源重新生成）。已验证的 GLB SHA256 为 ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99；重新导出的二进制可能随版本而异，须再检查几何，不假定哈希相同。
+
+```sh
+mkdir -p renders/sculta_input
+sculta eval --strict --out renders/sculta_input/sphere.glb assets/sculta/ep001_vertex.sculta
+python -m pip install -r requirements-vtk.txt
+python -m engine.vtk_preview --glb renders/sculta_input/sphere.glb --out renders/EP001_sculta_test
+python -m engine.story_preview --glb renders/sculta_input/sphere.glb --width 720 --out renders/EP001_sculta_story
+python -m engine.qa_story --path renders/EP001_sculta_story/preview.mp4 --width 720
+```
+
+本次实际本地渲染使用已从云端下载的真实 GLB，未在本地重跑 Sculta CLI；命令中前两项资产生成及全新依赖安装尚未在本地实测。720p/30fps 全片45秒通过预览媒体检查，1080宽度入口尚未实测，仍非原生4K60母版。Manim 的独立12秒视频及SVG来自真实云端产物，不等于正式公式合成。正式 Blender/Cycles 仍须实测；不以VTK替代正式标准。
