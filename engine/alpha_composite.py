@@ -21,7 +21,6 @@ def render(folder, archive, out):
     w,h,fps=report['width'],report['height'],report['fps']
     assert w in (540,720,1080) and h==w*16//9 and fps in (30,60) and report['source_interval']==[0,DURATION]
     k=w/540; top,bottom=round(278*k),round(656*k)
-
     source=folder/'geometry.mkv'
     assert digest(source)==report['geometry_sha256']
     # This fast compositor is limited to the verified binary-alpha VTK pass.
