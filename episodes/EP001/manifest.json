@@ -1,9 +1,9 @@
 {
   "episode": "EP001",
   "status": "PREVIEW_RENDERED",
-  "version": "M1.4",
+  "version": "M1.5",
   "preview": {
-    "backend": "VTK 9.6.2 / EGL; real Sculta 0.4.7 GLB vertex nodes",
+    "backend": "local post-composite of M1.4 Sculta/VTK footage + Manim-generated SVG",
     "width": 720,
     "height": 1280,
     "fps": 30,
@@ -15,13 +15,23 @@
     "audio_channels": 2,
     "lufs_i": -15.05,
     "true_peak_dbtp": -2.66,
-    "sha256": "82659978179cf436f1a9e5b5a3e8a1be69fc8e3e5f3ab83f4bcb04d7d5da8239",
-    "bytes": 5545304,
-    "path": "renders/EP001_sculta_story/preview.mp4",
+    "sha256": "1017c12558742651123da93e2cd2ccb087a87fa281416c31f5cdb0372354d848",
+    "bytes": 7020495,
+    "path": "renders/EP001_cinematic/preview.mp4",
     "storage": "local conversation delivery; not tracked by Git",
     "node_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
     "node_source": "assets/sculta/ep001_vertex.sculta",
-    "source_artifact": 16895310043
+    "source_artifact": 16895310043,
+    "source_video_sha256": "82659978179cf436f1a9e5b5a3e8a1be69fc8e3e5f3ab83f4bcb04d7d5da8239",
+    "manim_artifact": 16893379245,
+    "manim_zip_sha256": "be85f0d4a3cbc83b58999a08685be0755ecdb59239a0bb11e966818d25c09089",
+    "formula_svg_sha256": [
+      "76cdb5130dd6c02bab107b392d93d9e2eb55c47f5efeaddbf215c42b2abb85cc",
+      "b144f414affa37c38fa626eee5d206a7014e894307d6f4e6b314521e779381f8",
+      "f0620c5a38562ff43a3e252a626c5653c0b15172b41f637fcc1118fa71b9f1f6",
+      "27164b2b010436ff2de6f0e0f522d73c141320b8828a90eea056ae74031e0c45"
+    ],
+    "note": "new post-composite; geometry footage and audio reused; not fresh 3D render"
   },
   "source_blobs": {
     "engine/timeline.py": "830cec437c0601817bf958b84bc607e9ec03e6a2",
@@ -29,7 +39,8 @@
     "engine/story_preview.py": "668ea92fabf72029d4ffcc2af3b2a89d32e9cc59",
     "engine/qa_story.py": "37989be6e1bb53e12714a2e85929058dc862d5b6",
     "engine/sculta_asset.py": "99544b6310b0a4e6b8218657a7b3a2870536ca17",
-    "engine/vtk_preview.py": "603fd4380b098050d14c38a7eb2de9873632d1cf"
+    "engine/vtk_preview.py": "603fd4380b098050d14c38a7eb2de9873632d1cf",
+    "engine/cinematic_composite.py": "afb7148a21b6f07cb3ef84e156ec2bc53dee8ea9"
   },
   "qa": {
     "status": "PREVIEW_CHECKS_PASS",
@@ -40,8 +51,10 @@
     "sculta_strict_export": "PASS_CLOUD",
     "sculta_asset_local_import": "PASS",
     "manim_independent_formula_render": "PASS_CLOUD",
-    "blender_import": "FAILED_MISSING_NUMPY_RETRY_PENDING",
-    "integrated_final_pipeline": "NOT_RUN"
+    "blender_import": "PASS_CLOUD",
+    "integrated_final_pipeline": "NOT_RUN",
+    "blender_static_render": "FAILED_OIDN_RETRY_PENDING",
+    "manim_svg_composite": "PASS_LOCAL_PREVIEW"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -62,5 +75,26 @@
     "path": "renders/EP001_story/preview.mp4",
     "storage": "local conversation delivery; not tracked by Git",
     "note": "original render video stream copied; audio re-encoded from original PCM with +10.4 dB"
+  },
+  "geometry_preview": {
+    "backend": "VTK 9.6.2 / EGL; real Sculta 0.4.7 GLB vertex nodes",
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "frames": 1350,
+    "duration_seconds": 45,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "lufs_i": -15.05,
+    "true_peak_dbtp": -2.66,
+    "sha256": "82659978179cf436f1a9e5b5a3e8a1be69fc8e3e5f3ab83f4bcb04d7d5da8239",
+    "bytes": 5545304,
+    "path": "renders/EP001_sculta_story/preview.mp4",
+    "storage": "local conversation delivery; not tracked by Git",
+    "node_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "node_source": "assets/sculta/ep001_vertex.sculta",
+    "source_artifact": 16895310043
   }
 }
