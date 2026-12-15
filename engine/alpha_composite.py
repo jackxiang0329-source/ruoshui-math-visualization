@@ -8,6 +8,7 @@ from engine.cinematic_composite import formulas_from_manim, FONT
 from engine.timeline import SHOTS, DURATION, shot_at
 from engine.score import make_score
 from engine.latex import compile_formula
+from engine.construction import STARTS, GROW_SECONDS
 
 
 def digest(path):
@@ -22,6 +23,8 @@ def render(folder, archive, out, mobile_layout=False):
     w,h,fps=report['width'],report['height'],report['fps']
     assert w in (540,720,1080) and h==w*16//9 and fps in (30,60) and report['source_interval']==[0,DURATION]
     k=w/540; top,bottom=round(278*k),round(656*k)
+    growth=bool(report.get('growth',False))
+    growth_subtitles={4.5:'展开至一维 · 2个顶点',6.:'展开至二维 · 4个顶点',7.5:'展开至三维 · 8个顶点',9.:'展开至四维 · 16个顶点'}
     source=folder/'geometry.mkv'
     assert digest(source)==report['geometry_sha256']
     # This fast compositor is limited to the verified binary-alpha VTK pass.
@@ -48,8 +51,9 @@ def render(folder, archive, out, mobile_layout=False):
         v=int(rng.integers(24,55)); cv2.circle(bg,(int(x),int(y)),max(1,round(k)),(v//2,v*3//4,v),-1)
     layers={}; text_boxes=[]
     for shot in SHOTS:
+        subtitle=growth_subtitles.get(shot[0],shot[5]) if growth else shot[5]
         layer=Image.new('RGBA',(w,h)); d=ImageDraw.Draw(layer)
-        for text,y,size,color in [('MATHEMATICAL WONDERS / 001',122,13,(155,182,207)),(shot[4],154,30 if mobile_layout else 28,(247,242,230)),(shot[5],674 if mobile_layout else 680,23 if mobile_layout else 20,(224,233,246)),('三千弱水杂谈',724,18 if mobile_layout else 17,(183,199,218))]:
+        for text,y,size,color in [('MATHEMATICAL WONDERS / 001',122,13,(155,182,207)),(shot[4],154,30 if mobile_layout else 28,(247,242,230)),(subtitle,674 if mobile_layout else 680,23 if mobile_layout else 20,(224,233,246)),('三千弱水杂谈',724,18 if mobile_layout else 17,(183,199,218))]:
             font=ImageFont.truetype(FONT,round(size*k)); pos=(cx,round(y*k))
             box=d.textbbox(pos,text,font=font,anchor='mt')
             while box[0]<43*k or box[2]>432*k:
@@ -62,17 +66,21 @@ def render(folder, archive, out, mobile_layout=False):
     dec=subprocess.Popen(['ffmpeg','-v','error','-xerror','-i',str(source),'-f','rawvideo','-pix_fmt','rgba','-threads','2','-'],stdout=subprocess.PIPE)
     enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(score),'-c:v','libx264','-threads','2','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-af','volume=10.4dB','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
     previous=None; previous_rgb=None; cached=0
+    capture={round((s[0]+.7)*fps) for s in SHOTS}
+    if growth: capture.update(round((t+d)*fps) for t in STARTS for d in (.0,.4,.8))
     try:
         for f in range(fps*DURATION):
             data=dec.stdout.read(w*h*4); assert len(data)==w*h*4
             rgba=np.frombuffer(data,np.uint8).reshape(h,w,4)
             t=f/fps; shot=shot_at(t); idx=shot[3]
             start=25 if idx==3 else shot[0]; end=42 if idx==3 else shot[1]
+            if growth and idx==0: start+=GROW_SECONDS
             opacity=min(1,max(0,(t-start)/.35),max(0,(end-t)/.25)) if idx>=0 else 0
-            key=(shot,opacity)
+            grow_progress=min(1.,max(0.,(t-shot[0])/GROW_SECONDS)) if growth and shot[0] in STARTS else None
+            key=(shot,opacity,grow_progress)
             if previous is not None and key==previous[0] and data==previous[1]:
                 enc.stdin.write(previous_rgb); cached+=1
-                if f in [round((s[0]+.7)*fps) for s in SHOTS]: Image.frombytes('RGB',(w,h),previous_rgb).save(out/f'frame_{f:04}.png')
+                if f in capture: Image.frombytes('RGB',(w,h),previous_rgb).save(out/f'frame_{f:04}.png')
                 continue
             canvas=layers[shot].copy()
             # Optical glow derives only from native foreground; never estimate background from compressed RGB.
@@ -86,18 +94,21 @@ def render(folder, archive, out, mobile_layout=False):
             if shot[3]>=0:
                 idx=shot[3]; mask=masks[idx]; eh,ew=mask.shape; x=cx-ew//2; y=round((192 if mobile_layout else 211)*k)+(round((83 if mobile_layout else 57)*k)-eh)//2
                 assert x>=43*k and x+ew<=432*k and y+eh<top
-                start=25 if idx==3 else shot[0]; end=42 if idx==3 else shot[1]
-                opacity=min(1,max(0,(t-start)/.35),max(0,(end-t)/.25))
                 a=mask[:,:,None]*opacity; roi=canvas[y:y+eh,x:x+ew]
                 roi[:]=(roi*(1-a)+np.array([246,239,220])*a).astype(np.uint8)
-            if f in [round((s[0]+.7)*fps) for s in SHOTS]: Image.fromarray(canvas).save(out/f'frame_{f:04}.png')
+            if grow_progress is not None and grow_progress<1:
+                # Display time progress separately from mathematical extrusion (smoothstep).
+                x1,x2,y=round(145*k),round(331*k),round(661*k)
+                cv2.line(canvas,(x1,y),(x2,y),(45,64,83),max(1,round(2*k)),cv2.LINE_AA)
+                cv2.line(canvas,(x1,y),(round(x1+(x2-x1)*grow_progress),y),(242,183,92),max(1,round(2*k)),cv2.LINE_AA)
+            if f in capture: Image.fromarray(canvas).save(out/f'frame_{f:04}.png')
             previous=(key,data); previous_rgb=canvas.tobytes(); enc.stdin.write(previous_rgb)
             if f%300==0: print(f'{f}/{fps*DURATION}',flush=True)
         assert not dec.stdout.read(1)
     finally:
         dec.stdout.close(); enc.stdin.close(); codes=[dec.wait(),enc.wait()]
         if any(codes): raise RuntimeError(f'codec failure {codes}')
-    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':fps*DURATION,'width':w,'height':h,'fps':fps,'geometry':'native RGBA VTK + real Sculta GLB','formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
+    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':fps*DURATION,'width':w,'height':h,'fps':fps,'geometry':'native RGBA VTK + real Sculta GLB','formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'coordinate_growth':growth,'growth_seconds':GROW_SECONDS if growth else None,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
     (out/'composite.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n'); print(result,flush=True)
 
 
