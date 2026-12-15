@@ -21,18 +21,26 @@ def audit(path,width=540,fps=30):
     assert audio['codec_name']=='aac' and audio['sample_rate']=='48000' and audio['channels']==2
     assert abs(float(info['format']['duration'])-45)<.05
     subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(path),'-f','null','-'],check=True)
-    cap=cv2.VideoCapture(str(path)); bounds=[]; unsafe=0
+    # Use a strict FFmpeg decoder for the same RGB threshold, rather than
+    # accepting an early False return from VideoCapture as end of stream.
+    # Convert to RGB before cropping so odd band heights remain exact.
+    cmd=['ffmpeg','-v','error','-xerror','-threads','2','-i',str(path),'-map','0:v:0','-an',
+         '-filter_threads','1','-vf',f'format=rgb24,crop={width}:{bottom-top}:0:{top}:exact=1',
+         '-c:v','rawvideo','-pix_fmt','rgb24','-threads','1','-f','rawvideo','-']
+    proc=subprocess.Popen(cmd,stdout=subprocess.PIPE); bounds=[]; unsafe=0
+    size=width*(bottom-top)*3
     try:
-        while True:
-            ok,frame=cap.read()
-            if not ok: break
-            assert frame.shape==(height,width,3)
-            y,x=np.where(np.max(frame[top:bottom],axis=2)>75)
-            assert len(x),'empty bright geometry band'
-            bounds.append((int(x.min()),int(x.max()),int(y.min()+top),int(y.max()+top)))
-            unsafe+=int(x.min()<43*k or x.max()>432*k)
-    finally: cap.release()
-    assert len(bounds)==45*fps and unsafe==0
+        while (data:=proc.stdout.read(size)):
+            if len(data)!=size: raise ValueError('truncated decoded frame')
+            frame=np.frombuffer(data,np.uint8).reshape(bottom-top,width,3)
+            mask=cv2.bitwise_not(cv2.inRange(frame,(0,0,0),(75,75,75)))
+            x,y,w,h=cv2.boundingRect(mask)
+            assert w and h,'empty bright geometry band'
+            bounds.append((x,x+w-1,y+top,y+h-1+top))
+            unsafe+=int(x<43*k or x+w-1>432*k)
+    finally:
+        proc.stdout.close(); code=proc.wait()
+    assert code==0 and len(bounds)==45*fps and unsafe==0, (code,len(bounds),unsafe)
     loud=subprocess.run(['ffmpeg','-hide_banner','-i',str(path),'-af','loudnorm=I=-15:TP=-1:LRA=11:print_format=json','-vn','-f','null','-'],capture_output=True,text=True,check=True)
     data=json.loads(re.search(r'\{\s*"input_i".*?\}',loud.stderr,re.S).group())
     level,peak=float(data['input_i']),float(data['input_tp'])
