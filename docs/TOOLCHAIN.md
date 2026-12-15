@@ -50,3 +50,15 @@ python -m engine.qa_story --path renders/EP001_sculta_story/preview.mp4 --width 
 ```
 
 本次实际本地渲染使用已从云端下载的真实 GLB，未在本地重跑 Sculta CLI；命令中前两项资产生成及全新依赖安装尚未在本地实测。720p/30fps 全片45秒通过预览媒体检查，1080宽度入口尚未实测，仍非原生4K60母版。Manim 的独立12秒视频及SVG来自真实云端产物，不等于正式公式合成。正式 Blender/Cycles 仍须实测；不以VTK替代正式标准。
+
+## M1.5 真实公式资产合成复现
+
+Sculta→Blender 导入和尺度验证已在 [49569933994](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49569933994) 通过，静帧因发行版未编译 OIDN 失败；本轮关闭 smoke 降噪，下一轮 [49572399900](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) 待验证。Manim 首次独立公式视频已通过。以下本地后期合成读取真实 [Manim artifact](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155/artifacts/16893379245) ZIP 中 Tex/*.tex 和 *.svg；过期后可在安装 Manim 0.19.0 的环境按原工作流生成并打包对应 Tex 目录。依赖 requirements-composite.txt（本地实际使用 CairoSVG 2.8.2，未验证从零安装）。
+
+```sh
+python -m pip install -r requirements-composite.txt
+python -m engine.cinematic_composite --source renders/EP001_sculta_story/preview.mp4 --manim-zip /path/to/manim-formula-smoke.zip --out renders/EP001_cinematic
+python -m engine.qa_story --path renders/EP001_cinematic/preview.mp4 --width 720
+```
+
+保留 composite.json 中源视频、ZIP、各 SVG、输出哈希。此实现仅适配 M1.4 720p/45秒素材，属于本地后期合成，不是新增三维渲染或原生4K母版；未来应改为直接输出无字幕透明几何通道、独立矢量公式动画与一致的全片色彩管理。详见 EP001/qa.md M1.5。
