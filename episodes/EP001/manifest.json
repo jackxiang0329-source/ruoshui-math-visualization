@@ -61,7 +61,10 @@
     "native_alpha_preview": "PASS_LOCAL_420_FRAMES",
     "full_native_alpha": "PASS_LOCAL_1350_FRAMES",
     "full_native_alpha_composite": "PASS_LOCAL_PREVIEW",
-    "blender_static_composition": "PASS_STATIC_ONLY"
+    "blender_static_composition": "PASS_STATIC_ONLY",
+    "native_1080p60_partial": "PASS_60_FRAMES",
+    "native_4k60_partial": "PASS_60_FRAMES",
+    "blender_sculta_storyboard": "PENDING_RUNTIME_EVIDENCE"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -244,5 +247,104 @@
     "composition": "PASS_STATIC_ONLY",
     "full_animation": "NOT_RUN",
     "artistic_review": "NOT_RUN"
+  },
+  "native_resolution_tests": {
+    "status": "PARTIAL_TECHNICAL_PASS",
+    "interval_seconds": [
+      25,
+      26
+    ],
+    "fps": 60,
+    "backend": "VTK/EGL + actual Sculta GLB, pdfLaTeX",
+    "audio": false,
+    "tests": [
+      {
+        "width": 1080,
+        "height": 1920,
+        "frames": 60,
+        "distinct_renders": 60,
+        "geometry": {
+          "path": "renders/EP001_native1080/geometry.mkv",
+          "bytes": 7193393,
+          "sha256": "b185f8b713e8391d8d45931edb91836cba33b07f4664351db2280f4db71886f8"
+        },
+        "preview": {
+          "path": "renders/EP001_native1080/preview.mp4",
+          "bytes": 346877,
+          "sha256": "cb6ba376e78c3a8cbeb5ceda3e101ddd75e34ee9c770f36a4c11e2293cd29fd5"
+        },
+        "alpha_bounds_min": [
+          178,
+          771,
+          698,
+          1223
+        ],
+        "alpha_bounds_max": [
+          178,
+          772,
+          734,
+          1259
+        ],
+        "decoded_frames": 60,
+        "source_blob": "b16afc99b8ee418faa600e789cb86d85a5462f6e"
+      },
+      {
+        "width": 2160,
+        "height": 3840,
+        "frames": 60,
+        "distinct_renders": 60,
+        "geometry": {
+          "path": "renders/EP001_native4k_staged/geometry.mkv",
+          "bytes": 19752776,
+          "sha256": "f5d9dbbc8cd17641af91fba6dd4b6f8fad5bc892f275545d5dfc379058c27819"
+        },
+        "preview": {
+          "path": "renders/EP001_native4k_staged/preview.mp4",
+          "bytes": 752629,
+          "sha256": "613f9aeb298d29643e3365d3ccfd54ad9b9a55d946465946cd8a8649a4fa2ec5"
+        },
+        "alpha_bounds_min": [
+          356,
+          1544,
+          1397,
+          2447
+        ],
+        "alpha_bounds_max": [
+          356,
+          1544,
+          1468,
+          2519
+        ],
+        "decoded_frames": 60,
+        "source_blob": "24693711dc945dbacba6d4770e9290752c982841",
+        "staged_encoding": true,
+        "elapsed_seconds": 36.28,
+        "wall_seconds": 38.59,
+        "peak_rss_kib": 2385936
+      }
+    ],
+    "qa_source_blob": "8b94b0a7216be676b9671fd1cde874c4b2a71036",
+    "first_4k_attempt": "FAIL_OOM_FFV1_EXIT_MINUS_9",
+    "storage": "local conversation delivery; not tracked by Git"
+  },
+  "blender_storyboard_candidate": {
+    "source_commit": "26f902af437e8cba2c855c3329d8e2f466c077e5",
+    "workflow_commit": "f8876a532a12c74b62f450007e64431e1535716f",
+    "run_id": 49585974932,
+    "status": "PENDING_RUNTIME_EVIDENCE",
+    "sample_frames": [
+      1,
+      181,
+      271,
+      361,
+      451,
+      541,
+      1501,
+      1561,
+      2700
+    ],
+    "width": 1080,
+    "height": 1920,
+    "fps": 60
   }
 }
