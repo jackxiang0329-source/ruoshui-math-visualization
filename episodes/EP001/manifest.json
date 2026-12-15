@@ -1,7 +1,7 @@
 {
   "episode": "EP001",
   "status": "PREVIEW_RENDERED",
-  "version": "M1.5",
+  "version": "M1.6",
   "preview": {
     "backend": "local post-composite of M1.4 Sculta/VTK footage + Manim-generated SVG",
     "width": 720,
@@ -40,7 +40,9 @@
     "engine/qa_story.py": "37989be6e1bb53e12714a2e85929058dc862d5b6",
     "engine/sculta_asset.py": "99544b6310b0a4e6b8218657a7b3a2870536ca17",
     "engine/vtk_preview.py": "603fd4380b098050d14c38a7eb2de9873632d1cf",
-    "engine/cinematic_composite.py": "afb7148a21b6f07cb3ef84e156ec2bc53dee8ea9"
+    "engine/cinematic_composite.py": "afb7148a21b6f07cb3ef84e156ec2bc53dee8ea9",
+    "engine/alpha_pass.py": "025a205fe65a02d92f7be86c20705b3d7e405bdf",
+    "engine/qa_alpha.py": "9b7a6e584de82b0a8d017ce0c8457d191a96c7ea"
   },
   "qa": {
     "status": "PREVIEW_CHECKS_PASS",
@@ -54,7 +56,8 @@
     "blender_import": "PASS_CLOUD",
     "integrated_final_pipeline": "NOT_RUN",
     "blender_static_render": "FAILED_OIDN_RETRY_PENDING",
-    "manim_svg_composite": "PASS_LOCAL_PREVIEW"
+    "manim_svg_composite": "PASS_LOCAL_PREVIEW",
+    "native_alpha_preview": "PASS_LOCAL_420_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -96,5 +99,54 @@
     "node_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
     "node_source": "assets/sculta/ep001_vertex.sculta",
     "source_artifact": 16895310043
+  },
+  "alpha_pass": {
+    "status": "PREVIEW_ALPHA_ONLY",
+    "backend": "VTK 9.6.2/EGL + real Sculta GLB",
+    "interval_seconds": [
+      3,
+      17
+    ],
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "frames": 420,
+    "distinct_renders": 36,
+    "geometry": {
+      "path": "renders/EP001_alpha/geometry.mkv",
+      "codec": "ffv1",
+      "pix_fmt": "bgra",
+      "bytes": 11870735,
+      "sha256": "8e1c9f9537527e814d9f8d1b3f134fb8418e806e01eea09d2ced6b97bb4e2700"
+    },
+    "preview": {
+      "path": "renders/EP001_alpha/preview.mp4",
+      "codec": "h264",
+      "audio": false,
+      "bytes": 184257,
+      "sha256": "687238516c9313f35418e3e892273a685cd00eb14e7b2aa488d74ec3c305a627"
+    },
+    "alpha_bounds_min": [
+      91,
+      320,
+      348,
+      561
+    ],
+    "alpha_bounds_max": [
+      154,
+      384,
+      417,
+      630
+    ],
+    "decoded_frames": 420,
+    "unsafe_frames": 0,
+    "storage": "local conversation delivery; not tracked by Git",
+    "limitations": [
+      "partial episode",
+      "binary alpha, no MSAA",
+      "no sound",
+      "not physical phone",
+      "not final master"
+    ]
   }
 }
