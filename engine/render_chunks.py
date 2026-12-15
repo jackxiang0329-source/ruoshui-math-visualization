@@ -12,7 +12,7 @@ from engine.timeline import DURATION
 ROOT=Path(__file__).resolve().parents[1]
 SOURCES=('engine/alpha_pass.py','engine/qa_alpha.py','engine/join_alpha.py',
          'engine/render_chunks.py','engine/geometry.py','engine/scene_data.py',
-         'engine/timeline.py','engine/sculta_asset.py','engine/vtk_preview.py',
+         'engine/timeline.py','engine/construction.py','engine/sculta_asset.py','engine/vtk_preview.py',
          'engine/latex.py','episodes/EP001/formulas.tex')
 FONT=Path('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc')
 
@@ -34,9 +34,9 @@ def version(command):
     return p.stdout.splitlines()[0]
 
 
-def job_spec(glb,start,end,width,fps,chunk_seconds):
+def job_spec(glb,start,end,width,fps,chunk_seconds,growth=False):
     return {'interval':[start,end],'chunks':plan(start,end,chunk_seconds),
-            'width':width,'height':width*16//9,'fps':fps,'asset_sha256':digest(glb),
+            'width':width,'height':width*16//9,'fps':fps,'growth':growth,'asset_sha256':digest(glb),
             'sources':{p:digest(ROOT/p) for p in SOURCES},'font_sha256':digest(FONT),
             'python':sys.version,'tools':{**{p:importlib.metadata.version(p) for p in ('vtk','numpy','Pillow','trimesh')},
             'ffmpeg':version(['ffmpeg','-version']),'tex':version(['pdflatex','--version']),
@@ -54,9 +54,9 @@ def verify_chunk(folder,job,interval):
     return report
 
 
-def run(glb,out,start,end,width,fps,chunk_seconds,plan_only=False):
+def run(glb,out,start,end,width,fps,chunk_seconds,plan_only=False,growth=False):
     glb=Path(glb).resolve(); out=Path(out).resolve(); out.mkdir(parents=True,exist_ok=True)
-    spec=job_spec(glb,start,end,width,fps,chunk_seconds); jobfile=out/'job.json'
+    spec=job_spec(glb,start,end,width,fps,chunk_seconds,growth); jobfile=out/'job.json'
     if jobfile.exists():
         if json.loads(jobfile.read_text())!=spec: raise ValueError('job configuration changed; choose a new output directory')
     else: atomic_json(jobfile,spec)
@@ -67,15 +67,15 @@ def run(glb,out,start,end,width,fps,chunk_seconds,plan_only=False):
         folder=out/f'{a:02d}-{b:02d}'; folders.append(folder); folder.mkdir(exist_ok=True)
         try:
             r=verify_chunk(folder,job,[a,b])
-            if (r['width'],r['height'],r['fps'],r['node_asset']['sha256'])!=(width,width*16//9,fps,spec['asset_sha256']):
+            if (r['width'],r['height'],r['fps'],r['node_asset']['sha256'],bool(r.get('growth',False)))!=(width,width*16//9,fps,spec['asset_sha256'],growth):
                 raise ValueError('chunk specification changed')
         except (OSError,ValueError,KeyError,TypeError):
             (folder/'receipt.json').unlink(missing_ok=True)
             subprocess.run([sys.executable,'-m','engine.alpha_pass','--glb',str(glb),'--out',str(folder),
-                            '--start',str(a),'--end',str(b),'--width',str(width),'--fps',str(fps)],cwd=ROOT,check=True)
+                            '--start',str(a),'--end',str(b),'--width',str(width),'--fps',str(fps)]+(['--growth'] if growth else []),cwd=ROOT,check=True)
             subprocess.run([sys.executable,'-m','engine.qa_alpha',str(folder)],cwd=ROOT,check=True)
             r=json.loads((folder/'report.json').read_text()); validate([r],a,b)
-            if (r['width'],r['height'],r['fps'],r['node_asset']['sha256'])!=(width,width*16//9,fps,spec['asset_sha256']):
+            if (r['width'],r['height'],r['fps'],r['node_asset']['sha256'],bool(r.get('growth',False)))!=(width,width*16//9,fps,spec['asset_sha256'],growth):
                 raise ValueError('unexpected renderer output')
             atomic_json(folder/'receipt.json',{'job_sha256':job,'interval':[a,b],'report_sha256':digest(folder/'report.json'),'status':'PASS_ALPHA_AND_MEDIA'})
             verify_chunk(folder,job,[a,b]); rendered+=1
@@ -95,5 +95,5 @@ if __name__=='__main__':
     p.add_argument('--start',type=int,default=0); p.add_argument('--end',type=int,default=DURATION)
     p.add_argument('--width',type=int,choices=[540,720,1080,2160],default=2160)
     p.add_argument('--fps',type=int,choices=[30,60],default=60); p.add_argument('--chunk-seconds',type=int,default=1)
-    p.add_argument('--plan-only',action='store_true'); a=p.parse_args()
-    run(a.glb,a.out,a.start,a.end,a.width,a.fps,a.chunk_seconds,a.plan_only)
+    p.add_argument('--plan-only',action='store_true'); p.add_argument('--growth',action='store_true'); a=p.parse_args()
+    run(a.glb,a.out,a.start,a.end,a.width,a.fps,a.chunk_seconds,a.plan_only,a.growth)
