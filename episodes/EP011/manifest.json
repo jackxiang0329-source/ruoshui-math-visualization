@@ -1,7 +1,7 @@
 {
   "episode": "EP011",
   "status": "PREVIEW_RENDERED",
-  "version": "M2-preview-0.1",
+  "version": "M2-preview-0.2",
   "target": {
     "duration_seconds": 40,
     "width": 2160,
@@ -9,23 +9,25 @@
     "fps": 60
   },
   "preview": {
-    "backend": "NumPy 2.3.5 + VTK 9.6.2; local native mesh relief",
+    "backend": "Numba finite planar zoom + reused VTK relief footage; local composite",
     "width": 540,
     "height": 960,
     "fps": 30,
-    "frames": 360,
-    "duration_seconds": 12,
+    "frames": 1200,
+    "duration_seconds": 40,
     "codec": "h264",
     "audio_codec": "aac",
     "audio_sample_rate": 48000,
     "audio_channels": 2,
-    "lufs_i": -14.89,
-    "true_peak_dbtp": -3.7,
-    "bytes": 2692949,
-    "sha256": "5b3eb3cf49856dcc85489587c4567fdb5a0dacc0abc0ed22ba835ba0667d902e",
-    "path": "renders/EP011_relief/preview.mp4",
+    "lufs_i": -15.13,
+    "true_peak_dbtp": -2.66,
+    "bytes": 11476219,
+    "sha256": "aadd6d151c35261f28836a2fb3ffe2e0e87d2d3b222a4c314a6deeaa4b3f8b23",
+    "path": "renders/EP011_story/preview.mp4",
     "storage": "local conversation delivery; not tracked by Git",
-    "render_seconds": 19.82
+    "new_panel_frames": 390,
+    "new_zoom_frames": 540,
+    "reused_relief_frames": 270
   },
   "math": {
     "grid": [
@@ -70,7 +72,9 @@
   "source_blobs": {
     "engine/fractal.py": "1f1a8d9bde66893386c4b13de2f54a3ba78f3d9d",
     "engine/fractal_preview.py": "b3829c203792cc73ec9e349919bb9a660d4b6e2c",
-    "episodes/EP011/formulas.tex": "ca217c9342188ca9a696cf854d5dbc38f5f7a115"
+    "episodes/EP011/formulas.tex": "ca217c9342188ca9a696cf854d5dbc38f5f7a115",
+    "engine/fractal_zoom.py": "a282df9b7578476fa6d7750574be62f283d85091",
+    "engine/fractal_story.py": "204d6eeceb605c8b94089897f9fce5454e08fa86"
   },
   "qa": {
     "numerical_regression": "PASS",
@@ -93,7 +97,57 @@
     "final_master": "NOT_RUN",
     "blender_manim": "NOT_RUN",
     "sculta": "NA_OPEN_FIELD_PREVIEW",
-    "formal_score": "NOT_RUN"
+    "formal_score": "NOT_RUN",
+    "zoom_boundary_visibility": "PASS_540_FRAMES",
+    "full_preview_decode": "PASS_1200_FRAMES",
+    "orbit_examples": "PASS",
+    "precision_sample_comparison": "PASS_192"
   },
-  "published": false
+  "published": false,
+  "relief_preview": {
+    "backend": "NumPy 2.3.5 + VTK 9.6.2; local native mesh relief",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "frames": 360,
+    "duration_seconds": 12,
+    "codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "lufs_i": -14.89,
+    "true_peak_dbtp": -3.7,
+    "bytes": 2692949,
+    "sha256": "5b3eb3cf49856dcc85489587c4567fdb5a0dacc0abc0ed22ba835ba0667d902e",
+    "path": "renders/EP011_relief/preview.mp4",
+    "storage": "local conversation delivery; not tracked by Git",
+    "render_seconds": 19.82
+  },
+  "zoom": {
+    "duration_seconds": 18,
+    "frames": 540,
+    "grid": [
+      368,
+      368
+    ],
+    "parameters_sampled": 73128960,
+    "span_start": 3.25,
+    "span_end": 0.008,
+    "zoom_factor": 406.25,
+    "escape_fraction_min": 0.2234906663516068,
+    "escape_fraction_max": 0.8560668714555766,
+    "iteration_limit": 256,
+    "grid_comparisons": 5043,
+    "high_precision_samples": 192,
+    "high_precision_digits": 70,
+    "new_escapes_512": [
+      0,
+      42,
+      181
+    ],
+    "sha256": "caa4bfbc91766392107bb69873d0a1276abd8cb30977027c394be2eff179f41e",
+    "path": "renders/EP011_zoom/preview.mp4",
+    "render_seconds": 48.13,
+    "bytes": 8363702
+  }
 }
