@@ -31,7 +31,9 @@ def make_scene(width,height,fps,seconds):
     scene=bpy.context.scene
     scene.render.engine='CYCLES'
     scene.cycles.samples=32
-    scene.cycles.use_denoising=True
+    # Ubuntu Blender 4.0.2 is built without OpenImageDenoiser.
+    # Compatibility smoke only; production render needs supported denoising or higher samples.
+    scene.cycles.use_denoising=False
     scene.render.resolution_x=width
     scene.render.resolution_y=height
     scene.render.resolution_percentage=100
