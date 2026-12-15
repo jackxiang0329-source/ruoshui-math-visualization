@@ -3,8 +3,10 @@ import argparse
 import sys
 from pathlib import Path
 from math import sin, cos, pi
+from itertools import product
 import bpy
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -23,6 +25,19 @@ def material(name,color,metallic):
 
 def look_at(obj, target=(0,0,0)):
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat('-Z','Y').to_euler()
+
+
+def fit_camera(scene, cam, pts):
+    # Conservative projected bounds of all vertex spheres and connecting tubes.
+    corners=[Vector(p)+Vector(d) for p in pts for d in product((-.08,.08), repeat=3)]
+    cam.data.ortho_scale=4.0
+    for _ in range(48):
+        bpy.context.view_layer.update()
+        uv=[world_to_camera_view(scene,cam,p) for p in corners]
+        if all(.09<=p.x<=.79 and .33<=p.y<=.70 and p.z>0 for p in uv):
+            return
+        cam.data.ortho_scale*=1.08
+    raise RuntimeError("camera could not fit projected geometry into safe region")
 
 
 def make_scene(width,height,fps,seconds):
@@ -83,9 +98,10 @@ def make_scene(width,height,fps,seconds):
     cam=bpy.data.objects.new('camera',bpy.data.cameras.new('camera'))
     scene.collection.objects.link(cam)
     scene.camera=cam
-    cam.data.lens=35
-    cam.data.sensor_fit='VERTICAL'
-    cam.data.shift_x=.05
+    cam.data.type='ORTHO'
+    cam.data.sensor_fit='HORIZONTAL'
+    cam.data.shift_x=.06
+    cam.data.shift_y=0
     # Every rendered frame is keyed from the same exact mathematical sampler.
     for frame in range(1,scene.frame_end+1):
         phase=(frame-1)/scene.frame_end
@@ -100,6 +116,8 @@ def make_scene(width,height,fps,seconds):
         angle=.6+.4*sin(2*pi*phase)
         cam.location=(10*cos(angle),10*sin(angle),5.2)
         look_at(cam)
+        fit_camera(scene,cam,pts)
+        cam.data.keyframe_insert(data_path='ortho_scale',frame=frame)
         cam.keyframe_insert(data_path='location',frame=frame)
         cam.keyframe_insert(data_path='rotation_euler',frame=frame)
     scene.frame_set(1)
