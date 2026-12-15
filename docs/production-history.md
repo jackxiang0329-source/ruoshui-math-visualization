@@ -53,3 +53,7 @@ EP011 已生成40秒540×960/30fps有声预览，复用9秒三维浮雕、新制
 ## M2.3 EP021 洛伦兹吸引子完整工程预览
 
 已在本地实际生成第三部标杆45秒540×960/30fps有声三维工程预览：经典Lorenz参数、两组初值差1e-5、RK4步长0.005、7001时刻×2状态，前8个模型时间单位独立DOP853短程收敛检查通过；三条公式真实编译、1350帧完整解码及渲染期Alpha几何范围检查通过。见 [单集说明](../episodes/EP021/brief.md)、[数学推导](../episodes/EP021/math.md)、[质检](../episodes/EP021/qa.md)、[清单](../episodes/EP021/manifest.json)。目前EP001、EP011、EP021具备全长工程预览；EP008、EP050尚待制作；正式标杆0/5、正式百集0/100。原生4K60、完整Blender/Manim合成、真机与艺术质量门未完成。
+
+## M2.4 EP008 霍普夫纤维化全长工程预览
+
+已实际本地生成第四部标杆45秒540×960/30fps有声三维预览。9条真实纤维、2304个四维采样点，36组链接数经128/256点Gauss积分数值复验；五条公式真实编译、1350帧渲染期完整Alpha几何范围及媒体检查通过。见 [单集说明](../episodes/EP008/brief.md)、[数学推导](../episodes/EP008/math.md)、[质检](../episodes/EP008/qa.md)、[清单](../episodes/EP008/manifest.json)。EP001 Blender构图修复[实际复验](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49579358895)成功，静帧不再裁切；正式全长Blender动画仍待验收。当前四部全长工程预览，EP050待制作，正式标杆0/5、正式百集0/100。保持原生4K60、真机及90分质量门。

@@ -15,9 +15,10 @@
 | EP001 | [完整工程预览与质检](episodes/EP001/qa.md) |
 | EP011 | [完整工程预览与质检](episodes/EP011/qa.md) |
 | EP021 | [完整工程预览与质检](episodes/EP021/qa.md) |
-| EP008、EP050 | 待制作 |
+| EP008 | [完整工程预览与质检](episodes/EP008/qa.md) |
+| EP050 | 待制作 |
 
-正式4K60标杆 **0/5**，百集 **0/100**。Sculta导出、Blender导入和Manim独立公式动画已有实测；正式全链路母版、真机和艺术质量门尚未完成。详见[工具链](docs/toolchain.md)、[研发与渲染历史](docs/production-history.md)。
+全长工程预览 **4/5**；正式4K60标杆 **0/5**，百集 **0/100**。Sculta导出、Blender导入和Manim独立公式动画已有实测；EP001 Blender静帧构图修复已复验，正式全链路母版、真机和艺术质量门尚未完成。详见[工具链](docs/toolchain.md)、[研发与渲染历史](docs/production-history.md)。
 
 ## 开发原则
 
@@ -39,7 +40,3 @@
 ## 快速复现
 
 [Linux 预览复现及各阶段命令](docs/production-history.md)。生成的视频和临时文件保留在 `renders/`，不进入普通 Git。
-
-## M2.4 EP008 霍普夫纤维化全长工程预览
-
-已实际本地生成第四部标杆45秒540×960/30fps有声三维预览。9条真实纤维、2304个四维采样点，36组链接数经128/256点Gauss积分数值复验；五条公式真实编译、1350帧渲染期完整Alpha几何范围及媒体检查通过。见 [单集说明](episodes/EP008/brief.md)、[数学推导](episodes/EP008/math.md)、[质检](episodes/EP008/qa.md)、[清单](episodes/EP008/manifest.json)。EP001 Blender构图修复[实际复验](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49579358895)成功，静帧不再裁切；正式全长Blender动画仍待验收。当前四部全长工程预览，EP050待制作，正式标杆0/5、正式百集0/100。保持原生4K60、真机及90分质量门。
