@@ -7,13 +7,14 @@ from PIL import Image, ImageDraw, ImageFont
 from engine.cinematic_composite import formulas_from_manim, FONT
 from engine.timeline import SHOTS, DURATION, shot_at
 from engine.score import make_score
+from engine.latex import compile_formula
 
 
 def digest(path):
     with open(path,'rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 
 
-def render(folder, archive, out):
+def render(folder, archive, out, mobile_layout=False):
     cv2.setNumThreads(1)
     folder=Path(folder); out=Path(out); out.mkdir(parents=True,exist_ok=True)
     (out/'composite.json').unlink(missing_ok=True)
@@ -27,9 +28,17 @@ def render(folder, archive, out):
     assert report['frames']==fps*DURATION
     formulas=[s.strip() for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s.strip() and not s.lstrip().startswith('%')]
     eqs,records=formulas_from_manim(archive,formulas,k)
+    if mobile_layout:
+        # Preserve the formula source: split the two independent equalities into rows.
+        parts=formulas[1].split(r',\qquad ')
+        if len(parts)!=2: raise ValueError('unexpected count formula')
+        layout=r'\begin{gathered}'+r'\\'.join(parts)+r'\end{gathered}'
+        png=out/'F02-mobile.png'
+        eqs[1]=np.asarray(compile_formula(layout,png).getchannel('A'),dtype=np.float32)/255
+        records[1].update(display_tex=layout,display_png_sha256=digest(png),display_backend='pdfLaTeX')
     masks=[]
     for eq in eqs:
-        eh,ew=eq.shape; scale=min(365*k/ew,57*k/eh)
+        eh,ew=eq.shape; scale=min(365*k/ew,(83 if mobile_layout else 57)*k/eh)
         masks.append(cv2.resize(eq,(round(ew*scale),round(eh*scale)),interpolation=cv2.INTER_AREA))
     yy,xx=np.ogrid[:h,:w]; cx=round(238*k)
     radial=np.exp(-(((xx-cx)/(240*k))**2+((yy-460*k)/(340*k))**2))
@@ -37,47 +46,62 @@ def render(folder, archive, out):
     rng=np.random.default_rng(1601)
     for x,y in rng.integers([0,0],[w,h],size=(250,2)):
         v=int(rng.integers(24,55)); cv2.circle(bg,(int(x),int(y)),max(1,round(k)),(v//2,v*3//4,v),-1)
-    layers={}
+    layers={}; text_boxes=[]
     for shot in SHOTS:
         layer=Image.new('RGBA',(w,h)); d=ImageDraw.Draw(layer)
-        for text,y,size,color in [('MATHEMATICAL WONDERS / 001',122,13,(155,182,207)),(shot[4],154,28,(247,242,230)),(shot[5],680,20,(224,233,246)),('三千弱水杂谈',724,17,(183,199,218))]:
-            d.text((cx,round(y*k)),text,font=ImageFont.truetype(FONT,round(size*k)),anchor='mt',fill=color)
+        for text,y,size,color in [('MATHEMATICAL WONDERS / 001',122,13,(155,182,207)),(shot[4],154,30 if mobile_layout else 28,(247,242,230)),(shot[5],674 if mobile_layout else 680,23 if mobile_layout else 20,(224,233,246)),('三千弱水杂谈',724,18 if mobile_layout else 17,(183,199,218))]:
+            font=ImageFont.truetype(FONT,round(size*k)); pos=(cx,round(y*k))
+            box=d.textbbox(pos,text,font=font,anchor='mt')
+            while box[0]<43*k or box[2]>432*k:
+                size-=1; font=ImageFont.truetype(FONT,round(size*k)); box=d.textbbox(pos,text,font=font,anchor='mt')
+            d.text(pos,text,font=font,anchor='mt',fill=color)
+            text_boxes.append({'shot':shot[0],'text':text,'font_px':round(size*k),'bounds':list(box)})
         box=layer.getbbox(); assert box and box[0]>=43*k and box[2]<=432*k and box[1]>=115*k and box[3]<=748*k
         layers[shot]=np.asarray(Image.alpha_composite(Image.fromarray(bg).convert('RGBA'),layer).convert('RGB')).copy()
     score=make_score(out/'score.wav'); target=out/'preview.mp4'
     dec=subprocess.Popen(['ffmpeg','-v','error','-xerror','-i',str(source),'-f','rawvideo','-pix_fmt','rgba','-threads','2','-'],stdout=subprocess.PIPE)
     enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(score),'-c:v','libx264','-threads','2','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-af','volume=10.4dB','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
+    previous=None; previous_rgb=None; cached=0
     try:
         for f in range(fps*DURATION):
             data=dec.stdout.read(w*h*4); assert len(data)==w*h*4
             rgba=np.frombuffer(data,np.uint8).reshape(h,w,4)
-            t=f/fps; shot=shot_at(t); canvas=layers[shot].copy()
+            t=f/fps; shot=shot_at(t); idx=shot[3]
+            start=25 if idx==3 else shot[0]; end=42 if idx==3 else shot[1]
+            opacity=min(1,max(0,(t-start)/.35),max(0,(end-t)/.25)) if idx>=0 else 0
+            key=(shot,opacity)
+            if previous is not None and key==previous[0] and data==previous[1]:
+                enc.stdin.write(previous_rgb); cached+=1
+                if f in [round((s[0]+.7)*fps) for s in SHOTS]: Image.frombytes('RGB',(w,h),previous_rgb).save(out/f'frame_{f:04}.png')
+                continue
+            canvas=layers[shot].copy()
             # Optical glow derives only from native foreground; never estimate background from compressed RGB.
             band=rgba[top:bottom]; alpha=band[:,:,3]
             foreground=cv2.bitwise_and(band[:,:,:3],band[:,:,:3],mask=alpha)
             small=cv2.resize(foreground,(135,95),interpolation=cv2.INTER_AREA)
             glow=cv2.resize(cv2.GaussianBlur(small,(0,0),1.8),(w,bottom-top),interpolation=cv2.INTER_LINEAR)
-            base=cv2.addWeighted(canvas[top:bottom],1.,glow,.55,0)
+            base=cv2.addWeighted(canvas[top:bottom],1.,glow,.70 if mobile_layout else .55,0)
             cv2.copyTo(foreground,alpha,base)
             canvas[top:bottom]=base
             if shot[3]>=0:
-                idx=shot[3]; mask=masks[idx]; eh,ew=mask.shape; x=cx-ew//2; y=round(211*k)+(round(57*k)-eh)//2
+                idx=shot[3]; mask=masks[idx]; eh,ew=mask.shape; x=cx-ew//2; y=round((192 if mobile_layout else 211)*k)+(round((83 if mobile_layout else 57)*k)-eh)//2
                 assert x>=43*k and x+ew<=432*k and y+eh<top
                 start=25 if idx==3 else shot[0]; end=42 if idx==3 else shot[1]
                 opacity=min(1,max(0,(t-start)/.35),max(0,(end-t)/.25))
                 a=mask[:,:,None]*opacity; roi=canvas[y:y+eh,x:x+ew]
                 roi[:]=(roi*(1-a)+np.array([246,239,220])*a).astype(np.uint8)
             if f in [round((s[0]+.7)*fps) for s in SHOTS]: Image.fromarray(canvas).save(out/f'frame_{f:04}.png')
-            enc.stdin.write(canvas.tobytes())
+            previous=(key,data); previous_rgb=canvas.tobytes(); enc.stdin.write(previous_rgb)
             if f%300==0: print(f'{f}/{fps*DURATION}',flush=True)
         assert not dec.stdout.read(1)
     finally:
         dec.stdout.close(); enc.stdin.close(); codes=[dec.wait(),enc.wait()]
         if any(codes): raise RuntimeError(f'codec failure {codes}')
-    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':fps*DURATION,'width':w,'height':h,'fps':fps,'geometry':'native RGBA VTK + real Sculta GLB','formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM'}
+    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':fps*DURATION,'width':w,'height':h,'fps':fps,'geometry':'native RGBA VTK + real Sculta GLB','formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
     (out/'composite.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n'); print(result,flush=True)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--geometry',required=True); p.add_argument('--manim-zip',required=True); p.add_argument('--out',required=True)
-    a=p.parse_args(); render(a.geometry,a.manim_zip,a.out)
+    p.add_argument('--mobile-layout',action='store_true')
+    a=p.parse_args(); render(a.geometry,a.manim_zip,a.out,a.mobile_layout)
