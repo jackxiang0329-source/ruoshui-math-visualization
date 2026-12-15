@@ -121,3 +121,13 @@ python -m engine.qa_story --path renders/EP001_growth_composite/preview.mp4 --wi
 python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out renders/EP001_growth_4k_plan --start 0 --end 45 --width 2160 --fps 60 --growth --plan-only
 ```
 同一环境移除 --plan-only 才会执行；增长模式已纳入任务源码锁和拼接检查，禁止混合旧硬切版本。当前全长4K合成、电影级艺术、真实手机及正式90分仍需验收，不进入M3。证据及产物哈希见 [EP001质检](../episodes/EP001/qa.md) 与 [清单](../episodes/EP001/manifest.json)。
+
+
+## M2.10 EP001 全长4K任务首批实际生产
+
+原生4K60的3–10秒7个增长分段已全部真实渲染及独立Alpha检查（420帧、199次独立状态），同一任务重复运行7段全部复用、零重新渲染。完整45段尚余38段，不将局部成果标为母版。复现采用全长一致任务锁，分批区间是0基、左闭右开的分段索引（此处每段1秒）：
+```sh
+python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out renders/EP001_growth4k_production --start 0 --end 45 --width 2160 --fps 60 --growth --chunk-range 3 10
+```
+当前任务本地job.json、7个receipt.json及对应实际媒体必须保留，才能断点复用；后续同环境/同源码执行 --chunk-range 0 3、--chunk-range 10 45（也可进一步细分）。全长拼接仅在45段齐备时自动执行。任意改变已锁源文件、工具版本、字体或模型会拒绝当前任务，不可伪造凭据。当前真实资产及各段哈希已写入 [EP001清单](../episodes/EP001/manifest.json)。
+独立[Blender增长矩阵](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49595565240) 接入同一数学构造函数、相机投影居中与边界回读，4个增长段各49个原生1080p60连续帧，64样本；本轮尚未取得此新任务产物。完整Blender 4K与真机未执行。五部完整预览、正式0/5，仍处于M2。
