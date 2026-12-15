@@ -74,7 +74,8 @@
     "growth_geometry": "PASS_2700_FRAMES",
     "growth_composite": "PASS_REAUDIT_2700_FRAMES",
     "growth_4k_chunks": "PASS_PARTIAL_7_OF_45",
-    "blender_growth": "PENDING_RUNTIME_EVIDENCE"
+    "blender_growth": "PENDING_RUNTIME_EVIDENCE",
+    "growth_4k_composite": "PASS_PARTIAL_420_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -787,7 +788,83 @@
       ],
       "full_master": "NOT_RUN",
       "physical_phone": "NOT_RUN",
-      "storage": "local working assets; receipts and checksums in Git, not full media"
+      "storage": "local working assets; receipts and checksums in Git, not full media",
+      "joined": {
+        "interval": [
+          3,
+          10
+        ],
+        "frames": 420,
+        "geometry": {
+          "path": "renders/EP001_growth4k_joined/geometry.mkv",
+          "bytes": 68328858,
+          "sha256": "ee39d0ebe5a06604a93a46f900ea898f2735f183154797bfda47214cb110dc2d",
+          "decoded_sequence_sha256": "31bc88494b699d7db8f054027645e3a3ee9d83e7011c2bc11e7a5b478e192161"
+        },
+        "silent_preview": {
+          "path": "renders/EP001_growth4k_joined/preview.mp4",
+          "bytes": 1719848,
+          "sha256": "170ea3907dfd75cd4405fe4497ebeb2b4fa2ada421be6feac1fc87ce255933e6",
+          "decoded_sequence_sha256": "3f4391f9c2277a8155c2983d84b94ff34a13587b7dc7cca257c5afe2706e2a3d"
+        },
+        "decoded_pixel_sequence_match": true,
+        "alpha_bounds_min": [
+          363,
+          1283,
+          1392,
+          2246
+        ],
+        "alpha_bounds_max": [
+          617,
+          1537,
+          1670,
+          2524
+        ],
+        "alpha_unsafe_frames": 0
+      },
+      "audio_preview": {
+        "path": "renders/EP001_growth4k_composite/preview.mp4",
+        "source_interval": [
+          3,
+          10
+        ],
+        "width": 2160,
+        "height": 3840,
+        "fps": 60,
+        "frames": 420,
+        "duration_seconds": 7,
+        "bytes": 1770635,
+        "sha256": "399df540feec0cbf37d65d67b0e10df6611afd5eef5101d4f70794800e2dbc62",
+        "codec": "h264",
+        "audio_codec": "aac",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2,
+        "lufs_i": -15.06,
+        "true_peak_dbtp": -3.7,
+        "limited_bright_band_unsafe_x": 0,
+        "bounds_min": [
+          352,
+          1308,
+          1378,
+          2257
+        ],
+        "bounds_max": [
+          592,
+          1547,
+          1647,
+          2528
+        ],
+        "cached_identical_composites": 210,
+        "text_boxes": 20,
+        "visual_review_frames": 17,
+        "formula_assets_verified": 4,
+        "formula_visible": "F01 only; fade starts at 9.8 s, interval ends at 10 s",
+        "source_blobs": {
+          "engine/alpha_composite.py": "fe3ed171bc83653a5fdef78c34344ba11d3a308b",
+          "engine/qa_story.py": "8492cd9d1a37e6b27a07973cb03c6a21106abe6a"
+        },
+        "formal_status": "PARTIAL_PREVIEW_ONLY"
+      }
     }
   },
   "blender_growth_candidate": {
