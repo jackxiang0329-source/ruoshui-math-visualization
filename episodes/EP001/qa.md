@@ -51,3 +51,19 @@ Blender、Sculta、Manim仅新增候选脚本，本环境未安装，实际运�
 - 1350帧限定亮像素几何带 (y=278:655, max RGB>75) 横向越界0，空区域0；边界统计 min=[70,241,299,474], max=[233,407,466,644]。11个分镜首帧实际截图抽检。此非完整网格/图层证明，不代表实际手机或平台测试。
 - 最终预览 SHA256: 3dfb84fe862a8c5291a312130b258169d788ec01fd485305519c9de459cb98a2，4,746,982字节。修正后的源文件含相同音频增益；本次最终媒体采用视频流复制重混音，没有重新从头渲染几何。可运行 `python -m engine.story_preview` 再 `python -m engine.qa_story`；不同编码/驱动环境哈希可能变化。
 - 真实 Sculta、Blender、Manim仍NOT_RUN；添加云端候选测试工作流，尚未观察到运行结果。4K60母版、完整电影级视觉、物理手机验收、最终评分、发布均NOT_RUN。预览不能计为正式成片。
+
+
+## M1.4 真实 Sculta 资产与本地720p完整预览
+
+本轮基于 main 9d5783c1d36b4d1d0abbd6f4a781c57e3eec5978，未新建分支。渲染在本会话 Linux 容器内执行，不是用户电脑。当地环境仍无 Sculta、Blender、Manim；从真实 GitHub Actions 产物取得 GLB 与独立公式视频。
+- 云端首次运行 [49567395155](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155)：Sculta 0.4.7 严格导出成功（日志 V=482，F=512，多边形面；WT=ok，NM=0，B=0），Blender 4.0.2 导入因 Python 缺 NumPy 失败，原静帧渲染跳过。Manim 0.19.0 独立公式动画成功（12个动画步骤，4条公式、4个SVG）；下载后 ffprobe 检查 540×960/30fps/360帧/12秒，FFmpeg 全片解码成功。公式视频 SHA256 cf80b0f2aefb55d3636e930372c550cf581e2c07a2a0091d5eff24272dff4a1b。未完成与正式三维时间轴的 Manim 合成。
+- 从该任务的 Sculta artifact 16895310043 提取 sphere.glb，SHA256 ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99。本地 trimesh 4.11.1 验证合并重复顶点后482顶点、960三角面、闭合、绕序一致、正体积0.5152427073495923 m³，轴对齐包围盒 [-0.5,0.5]³ m；缩放为场景半径0.066，16个超立方体顶点节点复用该网格。棱仍由 VTK 管线和真实四维投影生成，不声称整个模型由 Sculta 生成。
+- 4秒集成测试实际本地渲染120帧、540×960、30fps，完整解码成功，限定几何带亮像素横向越界0，SHA256 e7c2b1fde389114b0dba6389a2d1d15f9974945b02d53073c2bd02b65b9561fb。
+- 45秒工程预览以原生720×1280、30fps、1350帧重新本地渲染，非放大旧视频；11段分镜与2700个60fps数学时刻采样通过，四条真实 pdfLaTeX 公式全部编译。启用4倍多重采样请求、24边管状网格和温和柔光后处理，未独立测量驱动实际抗锯齿样本数。11张图层包围盒校验通过。
+- 新版媒体检查：H.264/AAC 48kHz双声道、45.000秒、5,545,304字节、完整解码成功；响度 -15.05 LUFS-I、真峰值 -2.66 dBTP；1350帧指定亮像素几何带横向越界0，边界最小[93,322,399,633]、最大[310,543,621,859]。11张关键帧人工抽检；低维部分留白较多，光照、动效和叙事仍不够电影级。安全区检测不替代手机实测。
+- 新预览 SHA256 82659978179cf436f1a9e5b5a3e8a1be69fc8e3e5f3ab83f4bcb04d7d5da8239。仓库记录源与证据，视频本地交付，未作为普通 Git 大文件提交。
+- 真实运行源码 blob：engine/sculta_asset.py 99544b6310b0a4e6b8218657a7b3a2870536ca17；engine/vtk_preview.py 603fd4380b098050d14c38a7eb2de9873632d1cf；engine/story_preview.py 668ea92fabf72029d4ffcc2af3b2a89d32e9cc59；engine/qa_story.py 37989be6e1bb53e12714a2e85929058dc862d5b6。
+- Blender 缺 NumPy 根因已经定位，CI 增加系统 python3-numpy 及 Blender 自身 Python import 预检，并独立尝试静帧。修复工作流 [49569933994](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49569933994) 已进入队列，最终结果尚未确认。
+- 正式4K60电影级母版、真机验收、Manim与三维合成、正式评分、发布均未完成；状态仍 PREVIEW_RENDERED，正式标杆0/5，正式百集0/100。
+
+复现见 docs/TOOLCHAIN.md M1.4。历史 M1.3 记录保持不变。
