@@ -1,6 +1,8 @@
 """Real VTK 3D material/lighting smoke clip; not a final Blender render."""
 from pathlib import Path
 import subprocess
+import argparse
+import json
 import numpy as np
 import vtk
 from vtk.util.numpy_support import vtk_to_numpy
@@ -18,9 +20,14 @@ def actor(source, color, metallic=.3):
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--glb',type=Path)
+    parser.add_argument('--out',type=Path,default=Path('renders/EP001_vtk'))
+    args=parser.parse_args()
     verify_scene()
     w,h,fps,seconds=540,960,30,4
-    out=Path('renders/EP001_vtk'); out.mkdir(parents=True,exist_ok=True)
+    out=args.out; out.mkdir(parents=True,exist_ok=True)
+    (out/'node_asset.json').unlink(missing_ok=True)
     font='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
     formulas=[s for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s and not s.startswith('%')]
     overlay=Image.new('RGBA',(w,h)); draw=ImageDraw.Draw(overlay)
@@ -37,7 +44,13 @@ def main():
         line=vtk.vtkLineSource(); line.SetPoint1(*points[i]); line.SetPoint2(*points[j])
         tube=vtk.vtkTubeFilter(); tube.SetInputConnection(line.GetOutputPort()); tube.SetRadius(.042 if axis==3 else .032); tube.SetNumberOfSides(16); tube.CappingOn()
         renderer.AddActor(actor(tube,colors[2 if axis==3 else i%2])); lines.append((line,i,j))
-    sphere=vtk.vtkSphereSource(); sphere.SetRadius(.066); sphere.SetThetaResolution(16); sphere.SetPhiResolution(12)
+    if args.glb:
+        from engine.sculta_asset import load_node
+        sphere,report=load_node(args.glb)
+        (out/'node_asset.json').write_text(json.dumps(report,indent=2)+"\n")
+        print(report,flush=True)
+    else:
+        sphere=vtk.vtkSphereSource(); sphere.SetRadius(.066); sphere.SetThetaResolution(16); sphere.SetPhiResolution(12)
     for point in points:
         obj=actor(sphere,(.79,.9,1.)); obj.SetPosition(*point); renderer.AddActor(obj); nodes.append(obj)
     renderer.AutomaticLightCreationOff()
