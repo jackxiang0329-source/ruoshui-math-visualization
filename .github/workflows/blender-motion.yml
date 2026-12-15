@@ -1,0 +1,39 @@
+name: Blender continuous motion validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/blender-motion.yml'
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install tested toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy python3-pil ffmpeg
+          npm install --global sculta-3d@0.4.7
+          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
+      - name: Strict Sculta export and Blender import
+        run: python3 -m engine.sculta_smoke
+      - name: Render 90 consecutive actual mathematical states (25–28 s)
+        run: |
+          frames=$(seq -s, 751 840)
+          blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --storyboard --glb renders/sculta_smoke/sphere.glb --mode sample --width 540 --fps 30 --samples 32 --frames "$frames" --out renders/EP001_blender_motion
+      - name: Audit all rendered PNGs and assemble lossless motion
+        run: python3 -m engine.qa_blender_frames renders/EP001_blender_motion --glb renders/sculta_smoke/sphere.glb --start-frame 751 --end-frame 840
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep001-continuous-blender-motion
+          path: renders/
+          if-no-files-found: warn
+          retention-days: 7
