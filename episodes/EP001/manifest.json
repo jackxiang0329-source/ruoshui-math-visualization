@@ -56,11 +56,12 @@
     "manim_independent_formula_render": "PASS_CLOUD",
     "blender_import": "PASS_CLOUD",
     "integrated_final_pipeline": "NOT_RUN",
-    "blender_static_render": "FAILED_OIDN_RETRY_PENDING",
+    "blender_static_render": "PASS_CLOUD_RENDER_ONLY",
     "manim_svg_composite": "PASS_LOCAL_PREVIEW",
     "native_alpha_preview": "PASS_LOCAL_420_FRAMES",
     "full_native_alpha": "PASS_LOCAL_1350_FRAMES",
-    "full_native_alpha_composite": "PASS_LOCAL_PREVIEW"
+    "full_native_alpha_composite": "PASS_LOCAL_PREVIEW",
+    "blender_static_composition": "FAIL_CLIPPED_LEFT_RETRY_PENDING"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -217,5 +218,16 @@
     ],
     "note": "full new geometry pass and local composite; 540p engineering validation, not final or resolution upgrade",
     "geometry_sha256": "141dbddc2050df3bdd0598799b1c5c5526e835ca69bec5b434799a32e9d14e3c"
+  },
+  "blender_smoke": {
+    "run_id": 49572399900,
+    "artifact_id": 16897938209,
+    "version": "4.0.2",
+    "still_sha256": "98908994da35c1700aadcd9e180e2aac7f67bf68ae78cd71cb501abbc1b4d55f",
+    "blend_sha256": "a2ee2bf604eb0264c6f378d548a618d163f877362de72c291db3a3b8760d3845",
+    "render": "PASS",
+    "composition": "FAIL",
+    "camera_fix_commit": "beebc37d31e1bd48c512ee76388e89a2f6661661",
+    "camera_fix_runtime": "NOT_RUN"
   }
 }
