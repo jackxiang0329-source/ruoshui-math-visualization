@@ -1,0 +1,37 @@
+{
+  "episode": "EP001",
+  "status": "PREVIEW_RENDERED",
+  "version": "M1.3",
+  "preview": {
+    "backend": "VTK 9.6.2 / EGL",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "frames": 1350,
+    "duration_seconds": 45,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "lufs_i": -15.05,
+    "true_peak_dbtp": -2.66,
+    "sha256": "3dfb84fe862a8c5291a312130b258169d788ec01fd485305519c9de459cb98a2",
+    "path": "renders/EP001_story/preview.mp4",
+    "storage": "local conversation delivery; not tracked by Git",
+    "note": "original render video stream copied; audio re-encoded from original PCM with +10.4 dB"
+  },
+  "source_blobs": {
+    "engine/timeline.py": "830cec437c0601817bf958b84bc607e9ec03e6a2",
+    "engine/score.py": "eadcf21b9c7b32199c758e4a8e70dfd664f86fb3",
+    "engine/story_preview.py": "a2c4fb732551cd38061a8a3933bcdf333cf3b2f9",
+    "engine/qa_story.py": "1ddb8f5df8a5ed2eda7d8cad06365e680ec7321f"
+  },
+  "qa": {
+    "status": "PREVIEW_CHECKS_PASS",
+    "physical_phone": "NOT_RUN",
+    "final_master": "NOT_RUN",
+    "sculta_blender_manim": "NOT_RUN"
+  },
+  "audio_source": "engine/score.py original synthesized audio; no external samples",
+  "published": false
+}
