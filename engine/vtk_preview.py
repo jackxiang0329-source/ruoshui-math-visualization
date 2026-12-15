@@ -43,7 +43,7 @@ def main():
     renderer.AutomaticLightCreationOff()
     for pos,color,power in [((4,-5,7),(.75,.87,1.),2.),((-5,3,2),(.55,.35,1.),1.4),((2,4,-3),(1.,.61,.26),1.5)]:
         light=vtk.vtkLight(); light.SetLightTypeToSceneLight(); light.SetPosition(*pos); light.SetFocalPoint(0,0,0); light.SetColor(*color); light.SetIntensity(power); renderer.AddLight(light)
-    camera=renderer.GetActiveCamera(); camera.SetFocalPoint(0,0,0); camera.SetViewUp(0,0,1); camera.SetViewAngle(49); camera.SetWindowCenter(.12,-.02)
+    camera=renderer.GetActiveCamera(); camera.SetFocalPoint(0,0,0); camera.SetViewUp(0,0,1); camera.SetViewAngle(60); camera.SetWindowCenter(.12,-.02)
     grab=vtk.vtkWindowToImageFilter(); grab.SetInput(window); grab.ReadFrontBufferOff()
     path=out/'preview.mp4'
     enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-c:v','libx264','-threads','2','-preset','fast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',str(path)],stdin=subprocess.PIPE)
