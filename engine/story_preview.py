@@ -47,7 +47,7 @@ def main():
     camera=renderer.GetActiveCamera(); camera.SetViewUp(0,0,1); camera.SetViewAngle(60); camera.SetWindowCenter(.12,-.02)
     grab=vtk.vtkWindowToImageFilter(); grab.SetInput(window); grab.ReadFrontBufferOff()
     make_score(out/'score.wav'); path=out/'preview.mp4'
-    enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(out/'score.wav'),'-c:v','libx264','-threads','2','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',str(path)],stdin=subprocess.PIPE)
+    enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(out/'score.wav'),'-c:v','libx264','-threads','2','-preset','fast','-crf','18','-pix_fmt','yuv420p','-af','volume=10.4dB','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',str(path)],stdin=subprocess.PIPE)
     previous=None; image=None
     try:
         for f in range(fps*DURATION):
