@@ -11,6 +11,7 @@ from engine.timeline import shot_at, phase_at, visible_vertices, selftest, DURAT
 from engine.vtk_preview import actor
 from engine.sculta_asset import load_node
 from engine.latex import compile_formula
+from engine.construction import construction, verify as verify_construction
 
 
 def fit_camera(cam, pts, phase, aspect):
@@ -29,8 +30,11 @@ def main():
     p.add_argument('--start',type=int,default=3); p.add_argument('--end',type=int,default=17)
     p.add_argument('--width',type=int,choices=[540,720,1080,2160],default=540)
     p.add_argument('--fps',type=int,choices=[30,60],default=30)
+    p.add_argument('--growth',action='store_true',help='Animate exact coordinate extrusion in four dimension shots')
     a=p.parse_args(); assert 0<=a.start<a.end<=DURATION
-    started=time.monotonic(); selftest(); out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
+    started=time.monotonic(); selftest();
+    if a.growth: verify_construction()
+    out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
     w,h,fps=a.width,a.width*16//9,a.fps; k=w/540; total=(a.end-a.start)*fps
     v,edges=hypercube(); pts,_=sample_ep001(0)
     r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0)
@@ -74,9 +78,13 @@ def main():
     previous=None; bounds=[]; rendered=0
     try:
         for f in range(total):
-            t=a.start+f/fps; shot=shot_at(t); phase=phase_at(t); key=(shot,phase)
+            t=a.start+f/fps; shot=shot_at(t); phase=phase_at(t)
+            if a.growth:
+                pts,visible,progress=construction(t)
+            else:
+                pts,_=sample_ep001(phase); visible=visible_vertices(v,shot[2]); progress=1.
+            key=(shot,phase,progress)
             if key!=previous:
-                pts,_=sample_ep001(phase); visible=visible_vertices(v,shot[2])
                 for line,obj,i,j in lines:
                     line.SetPoint1(*pts[i]); line.SetPoint2(*pts[j]); obj.SetVisibility(i in visible and j in visible)
                 for i,(obj,pt) in enumerate(zip(nodes,pts)): obj.SetPosition(*pt); obj.SetVisibility(i in visible)
@@ -89,6 +97,7 @@ def main():
                 assert box[0]>=43*k and box[1]<=432*k and box[2]>=278*k and box[3]<=655*k,(t,box)
                 previous=key; rendered+=1
             bounds.append(box)
+            if f%300==0: print(f'{f}/{total}',flush=True)
             if shot not in layers:
                 layer=bg.copy(); d=ImageDraw.Draw(layer)
                 for text,y,size,color in [('MATHEMATICAL WONDERS / EP001',123,13,(152,177,204)),(shot[4],154,28,(240,245,255)),(shot[5],680,20,(222,233,248)),('三千弱水杂谈',724,17,(164,185,211))]:
@@ -111,7 +120,7 @@ def main():
         spool.cleanup()
     def sha(path):
         with path.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
-    report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),'preview_sha256':sha(preview),'status':'PREVIEW_ONLY','staged_encoding':staged,'elapsed_seconds':round(time.monotonic()-started,2)}
+    report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),'preview_sha256':sha(preview),'status':'PREVIEW_ONLY','staged_encoding':staged,'elapsed_seconds':round(time.monotonic()-started,2),'growth':a.growth}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(report,flush=True)
 
 if __name__=='__main__': main()
