@@ -10,10 +10,22 @@
 
 ## 当前状态
 
-规划基线；尚未在本仓库完成可运行引擎、Sculta 集成、正式4K60渲染或平台发布。此前对话中的16秒演示原型不是正式母版，也未在本仓库验证。先完成可复现最小流水线，然后制作 EP001、EP011、EP021、EP008、EP050 五集标杆。后续每批5集，严格按数学、排版、视觉和媒体标准验收。
+M1 部分完成：数学几何、真实TeX编译、FFmpeg预览流水线已运行，EP001 12秒540×960/30fps无声工程预览已生成，详见 [实际质检](episodes/EP001/qa.md)。Sculta、Blender、Manim 仍未集成；正式4K60母版、真机验收及平台发布未完成。先完成工具链，再制作 EP001、EP011、EP021、EP008、EP050 五集标杆。后续每批5集，严格验收。
 
 ## 开发原则
 
 主分支为真源，复用现有代码与成熟工具，不重复建立分支。每次提交报告真实测试、渲染、状态及阻塞项。成片大文件单独归档；不可把规划当成成片或保证流量。
 
 上游 Sculta：https://github.com/wrong-nebula/sculta 。使用及分发前核对版本和许可。
+
+## M1 预览复现（Linux）
+
+需要 Python 3.13、TeX Live (standalone、amsmath、amssymb、lmodern)、Poppler (pdftoppm)、FFmpeg、Noto Sans CJK 字体（预览脚本目前使用 Debian 路径）。先在虚拟环境安装 requirements-preview.txt；从仓库根目录运行：
+
+```sh
+python -m pip install -r requirements-preview.txt
+python -m engine.geometry
+python -m engine.preview
+```
+
+预览输出在 renders/EP001_preview/，不进入普通Git。依赖文件列出实际环境版本，未另行验证全新安装。当前预览为CPU OpenCV合成，不能等同于Sculta/Blender/Manim正式渲染。
