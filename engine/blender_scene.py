@@ -16,6 +16,7 @@ sys.path.insert(0,str(ROOT))
 from engine.scene_data import sample_ep001, verify_scene
 from engine.geometry import hypercube
 from engine.timeline import DURATION, shot_at, phase_at, visible_vertices, selftest
+from engine.construction import construction, verify as verify_construction
 
 
 def material(name,color,metallic):
@@ -32,11 +33,20 @@ def look_at(obj, target=(0,0,0)):
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat('-Z','Y').to_euler()
 
 
-def fit_camera(scene, cam, pts):
+def fit_camera(scene, cam, pts, cinematic=False):
     # Conservative projected bounds of all vertex spheres and connecting tubes.
     corners=[Vector(p)+Vector(d) for p in pts for d in product((-.08,.08), repeat=3)]
-    cam.data.ortho_scale=4.0
-    for _ in range(48):
+    if cinematic:
+        # Center the projected bounding box rather than the arithmetic vertex mean.
+        basis=cam.rotation_euler.to_matrix()
+        right,up=basis.col[0],basis.col[1]
+        xx=[(p-cam.location).dot(right) for p in corners]
+        yy=[(p-cam.location).dot(up) for p in corners]
+        cam.location+=right*((min(xx)+max(xx))/2)+up*((min(yy)+max(yy))/2)
+        cam.data.ortho_scale=.72
+    else:
+        cam.data.ortho_scale=4.0
+    for _ in range(80):
         bpy.context.view_layer.update()
         uv=[world_to_camera_view(scene,cam,p) for p in corners]
         if all(.09<=p.x<=.79 and .33<=p.y<=.70 and p.z>0 for p in uv):
@@ -72,9 +82,10 @@ def import_node(scene, glb, mat):
                   'scene_diameter':.132}
 
 
-def make_scene(width,height,fps,seconds,glb=None,storyboard=False,frames=None,samples=32):
+def make_scene(width,height,fps,seconds,glb=None,storyboard=False,frames=None,samples=32,growth=False,cinematic=False):
     verify_scene()
     if storyboard: selftest()
+    if growth: verify_construction()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
     scene.render.engine='CYCLES'
@@ -82,6 +93,7 @@ def make_scene(width,height,fps,seconds,glb=None,storyboard=False,frames=None,sa
     # Ubuntu Blender 4.0.2 is built without OpenImageDenoiser.
     # Compatibility smoke only; production render needs supported denoising or higher samples.
     scene.cycles.use_denoising=False
+    scene.view_settings.view_transform='AgX'
     scene.render.film_transparent=storyboard
     scene.render.resolution_x=width
     scene.render.resolution_y=height
@@ -100,7 +112,7 @@ def make_scene(width,height,fps,seconds,glb=None,storyboard=False,frames=None,sa
     for i,j,axis in edges:
         data=bpy.data.curves.new(f'edge_{i}_{j}','CURVE')
         data.dimensions='3D'
-        data.bevel_depth=.042 if axis==3 else .032
+        data.bevel_depth=(.052 if axis==3 else .042) if cinematic else (.042 if axis==3 else .032)
         data.bevel_resolution=4
         data.use_fill_caps=True
         spline=data.splines.new('POLY')
@@ -148,8 +160,12 @@ def make_scene(width,height,fps,seconds,glb=None,storyboard=False,frames=None,sa
     for frame in frames:
         t=(frame-1)/fps
         phase=phase_at(t) if storyboard else (frame-1)/scene.frame_end
-        visible=visible_vertices(vertices,shot_at(t)[2]) if storyboard else set(range(16))
-        pts,_=sample_ep001(phase)
+        if growth:
+            pts,visible,progress=construction(t)
+        else:
+            visible=visible_vertices(vertices,shot_at(t)[2]) if storyboard else set(range(16))
+            pts,_=sample_ep001(phase)
+            progress=1.
         for obj,spline,i,j in rods:
             obj.hide_render=not (i in visible and j in visible)
             obj.keyframe_insert(data_path='hide_render',frame=frame)
@@ -165,23 +181,30 @@ def make_scene(width,height,fps,seconds,glb=None,storyboard=False,frames=None,sa
         center=Vector(pts[sorted(visible)].mean(axis=0))
         cam.location=center+Vector((10*cos(angle),10*sin(angle),5.2))
         look_at(cam,center)
-        fit_camera(scene,cam,pts[sorted(visible)])
+        fit_camera(scene,cam,pts[sorted(visible)],cinematic)
         cam.data.keyframe_insert(data_path='ortho_scale',frame=frame)
         cam.keyframe_insert(data_path='location',frame=frame)
         cam.keyframe_insert(data_path='rotation_euler',frame=frame)
-        checks.append({'frame':frame,'time':t,'visible_nodes':len(visible),'visible_edges':sum(i in visible and j in visible for _,_,i,j in rods)})
+        checks.append({'frame':frame,'time':t,'growth_progress':progress,'visible_nodes':len(visible),'visible_edges':sum(i in visible and j in visible for _,_,i,j in rods)})
     # Evaluate keyed transforms at the actual selected render frames.
     for record in checks:
         frame=record['frame']; scene.frame_set(frame); bpy.context.view_layer.update()
         t=record['time']; phase=phase_at(t) if storyboard else (frame-1)/scene.frame_end
-        pts,_=sample_ep001(phase)
+        if growth:
+            pts,visible,progress=construction(t)
+            assert abs(progress-record['growth_progress'])<1e-12
+        else:
+            pts,_=sample_ep001(phase)
+            visible=visible_vertices(vertices,shot_at(t)[2]) if storyboard else set(range(16))
         assert all((obj.location-Vector(p)).length<1e-5 for obj,p in zip(nodes,pts))
         assert all((Vector(point.co[:3])-Vector(pts[index])).length<1e-5
                    for _,spline,i,j in rods for point,index in zip(spline.points,(i,j)))
         assert sum(not obj.hide_render for obj in nodes)==record['visible_nodes']
         assert sum(not obj.hide_render for obj,_,_,_ in rods)==record['visible_edges']
+        corners=[Vector(pts[i])+Vector(d) for i in visible for d in product((-.08,.08),repeat=3)]
+        assert all(.089<=p.x<=.791 and .329<=p.y<=.701 and p.z>0 for p in [world_to_camera_view(scene,cam,q) for q in corners])
     scene.frame_set(frames[0])
-    return scene, {'asset':asset,'keyed_frames':len(frames),'checks':checks,'storyboard':storyboard,'samples':samples}
+    return scene, {'asset':asset,'keyed_frames':len(frames),'checks':checks,'storyboard':storyboard,'samples':samples,'growth':growth,'cinematic_camera':cinematic}
 
 
 def main():
@@ -195,16 +218,19 @@ def main():
     parser.add_argument('--fps',type=int,choices=[30,60])
     parser.add_argument('--frames',help='Comma-separated frame indices; sample mode only')
     parser.add_argument('--samples',type=int,default=32)
+    parser.add_argument('--growth',action='store_true')
+    parser.add_argument('--cinematic-camera',action='store_true')
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     width,height,fps=(2160,3840,60) if args.master else (540,960,30)
     width=args.width or width; height=width*16//9; fps=args.fps or fps
     seconds=DURATION if args.storyboard else 4
+    if args.growth and not args.storyboard: parser.error('growth requires storyboard')
     if args.storyboard and not args.glb: parser.error("storyboard requires a real Sculta GLB")
     if (args.mode=='sample') != bool(args.frames): parser.error("sample mode requires --frames and vice versa")
     frames=sorted(set(map(int,args.frames.split(',')))) if args.frames else None
     if frames and not all(1<=f<=seconds*fps for f in frames): parser.error("frame outside timeline")
     if args.samples<1: parser.error("samples must be positive")
-    scene,report=make_scene(width,height,fps,seconds,args.glb,args.storyboard,frames,args.samples)
+    scene,report=make_scene(width,height,fps,seconds,args.glb,args.storyboard,frames,args.samples,args.growth,args.cinematic_camera)
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
     (out/'render-report.json').unlink(missing_ok=True)
