@@ -73,3 +73,16 @@ python -m engine.qa_alpha renders/EP001_alpha
 ```
 
 输出 geometry.mkv（FFV1/BGRA，原生透明）、preview.mp4（文字和TeX合成预览）、report.json、公式编译资产、关键帧。14秒420帧实际解码通过，完整非透明几何轮廓均在指定安全区。可调整整秒区间，但其他区间与全片尚未实测；当前固定540×960/30fps、二值 Alpha、EP001专用场景，不宣称通用百集渲染器已完成。未来正式路径应使用抗锯齿/线性色彩管理的透明通道，整集同时间轴配合 Manim，并加入音轨。该工程段不覆盖已有45秒预览。
+
+## M1.7 全长透明通道与有声合成（本地实测）
+
+依赖已有 requirements-composite.txt、真实Sculta球体GLB以及 Manim artifact ZIP（参考M1.4/1.5，过期可按已验证云端工作流重生成）。从仓库根目录：
+
+```sh
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_alpha_full --start 0 --end 45
+python -m engine.qa_alpha renders/EP001_alpha_full
+python -m engine.alpha_composite --geometry renders/EP001_alpha_full --manim-zip /path/to/manim-formula-smoke.zip --out renders/EP001_alpha_composite
+python -m engine.qa_story --path renders/EP001_alpha_composite/preview.mp4 --width 540
+```
+
+本次四个入口全部实际运行。完整几何通道 FFV1/BGRA、540×960/30fps/1350帧，重新渲染877个场景状态，其余静态复用；合成直接读取原生Alpha（非抠压缩画面），生成完整有声MP4。保存 report.json / composite.json 及媒体检查输出，前者记录几何哈希，后者校验并记录源、Manim ZIP/SVG及输出哈希。限制：仍固定 EP001、540p/30fps，二值透明，非线性光学后期仅为工程预览，尚未完成正式 Blender 全片或原生4K60。具体证据见 qa.md M1.7。
