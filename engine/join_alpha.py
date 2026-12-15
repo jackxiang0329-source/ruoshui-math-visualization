@@ -21,6 +21,7 @@ def validate(reports, start, end):
     if w not in (540, 720, 1080, 2160) or h != w*16//9 or fps not in (30, 60):
         raise ValueError('invalid native specification')
     asset = first['node_asset']['sha256']
+    growth = bool(first.get('growth',False))
     cursor = start
     for r in reports:
         a, b = r['source_interval']
@@ -28,6 +29,8 @@ def validate(reports, start, end):
             raise ValueError('gap, overlap, out-of-order chunk or incorrect frame count')
         if tuple(r[k] for k in ('width', 'height', 'fps')) != spec or r['node_asset']['sha256'] != asset:
             raise ValueError('mixed specification or asset')
+        if bool(r.get('growth',False)) != growth:
+            raise ValueError('mixed coordinate growth modes')
         cursor = b
     if cursor != end:
         raise ValueError('incomplete interval')
@@ -94,7 +97,7 @@ def join(folders, out, start, end):
             'alpha_bounds_max':[max(r['alpha_bounds_max'][i] for r in reports) for i in range(4)],
             'geometry_sha256':checks[0]['sha256'],'preview_sha256':checks[1]['sha256'],
             'chunks':[{'interval':r['source_interval'],'geometry_sha256':r['geometry_sha256'],'preview_sha256':r['preview_sha256']} for r in reports],
-            'decoded_sequence_checks':checks,'status':'JOINED_PREVIEW_ONLY'}
+            'decoded_sequence_checks':checks,'growth':bool(reports[0].get('growth',False)),'status':'JOINED_PREVIEW_ONLY'}
     pending=out/'report.json.tmp'; pending.write_text(json.dumps(report,indent=2)+'\n'); pending.replace(out/'report.json')
     print(json.dumps(report,indent=2),flush=True)
 
