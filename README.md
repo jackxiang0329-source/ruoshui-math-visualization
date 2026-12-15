@@ -29,3 +29,7 @@ python -m engine.preview
 ```
 
 预览输出在 renders/EP001_preview/，不进入普通Git。依赖文件列出实际环境版本，未另行验证全新安装。当前预览为CPU OpenCV合成，不能等同于Sculta/Blender/Manim正式渲染。
+
+## M1.2 三维引擎验证
+
+已实测VTK离屏三维管线、PBR材质与真实TeX合成4秒测试片，修复相机安全区越界，新增共享场景采样和120帧亮像素审计。详见 [工具链入口与状态](docs/TOOLCHAIN.md) 及 [EP001质检](episodes/EP001/qa.md)。新增 Sculta→GLB→Blender 严检入口、Blender候选动态场景与Manim公式场景，均尚未实际执行。正式样片0/5，正式百集0/100；EP001保留 PREVIEW_RENDERED 状态。
