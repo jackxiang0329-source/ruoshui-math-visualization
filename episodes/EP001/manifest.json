@@ -61,7 +61,7 @@
     "native_alpha_preview": "PASS_LOCAL_420_FRAMES",
     "full_native_alpha": "PASS_LOCAL_1350_FRAMES",
     "full_native_alpha_composite": "PASS_LOCAL_PREVIEW",
-    "blender_static_composition": "FAIL_CLIPPED_LEFT_RETRY_PENDING"
+    "blender_static_composition": "PASS_STATIC_ONLY"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -228,6 +228,21 @@
     "render": "PASS",
     "composition": "FAIL",
     "camera_fix_commit": "beebc37d31e1bd48c512ee76388e89a2f6661661",
-    "camera_fix_runtime": "NOT_RUN"
+    "camera_fix_runtime": "PASS_STATIC_ONLY"
+  },
+  "blender_camera_retest": {
+    "run_id": 49579358895,
+    "artifact_id": 16901435309,
+    "still_sha256": "b417265ab37d375e2c9e1af3e355a4f895034f55497e13008e36867324c5d522",
+    "blend_sha256": "bb6d2aaeb61baf2cc1166909df0558e5f93503cf97f900b1097cffadaafdde4f",
+    "bright_pixel_bounds": [
+      97,
+      378,
+      326,
+      633
+    ],
+    "composition": "PASS_STATIC_ONLY",
+    "full_animation": "NOT_RUN",
+    "artistic_review": "NOT_RUN"
   }
 }
