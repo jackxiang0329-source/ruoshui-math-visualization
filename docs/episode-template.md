@@ -59,7 +59,7 @@
 | 素材与音频授权 | NOT_RUN | |
 | 文件散列与复现 | NOT_RUN | |
 
-不适用项写 N/A 和理由。评分参见 PRODUCTION_STANDARD.md；未通过不得标 QA_PASSED。
+不适用项写 N/A 和理由。评分参见 production-standard.md；未通过不得标 QA_PASSED。
 
 ## 发布记录（publish.md）
 

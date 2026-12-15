@@ -13,7 +13,7 @@
 ## 2. 工程与资产组织
 
 - README.md：入口、状态、复现说明；本文件：百集制作依据。
-- docs/PRODUCTION_STANDARD.md：视觉、LaTeX、渲染、验收细则；docs/EPISODE_TEMPLATE.md：单集生产记录模板。
+- docs/production-standard.md：视觉、LaTeX、渲染、验收细则；docs/episode-template.md：单集生产记录模板。
 - engine/geometry：数学采样、数值求解、投影、网格校验；engine/sculta：适配器、能力探测和GLB导出；engine/animation：Blender镜头与材质；engine/latex：公式编译与缓存；engine/composite：音频、字幕、合成；engine/qa：测试与媒体检查。
 - episodes/EPnnn/：brief.md、math.md、formulas.tex、scene配置、建模源文件、storyboard.md、qa.md、publish.md、manifest.json。不得仅创建空目录就标记制作完成。
 - assets/：可复用品牌、色板、字体、原创音效、材质；每项保留许可证、来源和哈希。

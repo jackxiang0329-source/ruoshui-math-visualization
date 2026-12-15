@@ -38,7 +38,7 @@
 - engine/vtk_preview.py：2624b05862daadb1b8f3d08819cc4f0dbc4e08e5
 - engine/qa_vtk.py：893e7be393bd09d2047bf1159f382ee7e04fa7f3
 
-Blender、Sculta、Manim仅新增候选脚本，本环境未安装，实际运行、版本兼容性与源码运行测试均NOT_RUN。正式样片仍未完成，不新增正式完成集数；视频不进普通Git。详见 docs/TOOLCHAIN.md。
+Blender、Sculta、Manim仅新增候选脚本，本环境未安装，实际运行、版本兼容性与源码运行测试均NOT_RUN。正式样片仍未完成，不新增正式完成集数；视频不进普通Git。详见 docs/toolchain.md。
 
 
 ## M1.3 45秒完整分镜预览
@@ -66,7 +66,7 @@ Blender、Sculta、Manim仅新增候选脚本，本环境未安装，实际运�
 - Blender 缺 NumPy 根因已经定位，CI 增加系统 python3-numpy 及 Blender 自身 Python import 预检，并独立尝试静帧。修复工作流 [49569933994](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49569933994) 已进入队列，最终结果尚未确认。
 - 正式4K60电影级母版、真机验收、Manim与三维合成、正式评分、发布均未完成；状态仍 PREVIEW_RENDERED，正式标杆0/5，正式百集0/100。
 
-复现见 docs/TOOLCHAIN.md M1.4。历史 M1.3 记录保持不变。
+复现见 docs/toolchain.md M1.4。历史 M1.3 记录保持不变。
 
 ## M1.5 真实 Manim 矢量公式与本地电影感合成（2026-12-15）
 
