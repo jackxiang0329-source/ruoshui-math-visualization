@@ -57,3 +57,17 @@ EP011 已生成40秒540×960/30fps有声预览，复用9秒三维浮雕、新制
 ## M2.4 EP008 霍普夫纤维化全长工程预览
 
 已实际本地生成第四部标杆45秒540×960/30fps有声三维预览。9条真实纤维、2304个四维采样点，36组链接数经128/256点Gauss积分数值复验；五条公式真实编译、1350帧渲染期完整Alpha几何范围及媒体检查通过。见 [单集说明](../episodes/EP008/brief.md)、[数学推导](../episodes/EP008/math.md)、[质检](../episodes/EP008/qa.md)、[清单](../episodes/EP008/manifest.json)。EP001 Blender构图修复[实际复验](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49579358895)成功，静帧不再裁切；正式全长Blender动画仍待验收。当前四部全长工程预览，EP050待制作，正式标杆0/5、正式百集0/100。保持原生4K60、真机及90分质量门。
+
+
+## M2.5 EP050 傅里叶级数完整工程预览
+
+原创36个控制点、近似等弧长1024样本，离散FFT与32个直接求和对照、逆FFT、Parseval、纯频率、有限和闭合和残差检验通过。1/5/20/64个非零频率加常数项的离散RMS分别0.328945923/0.169453660/0.028600730/0.002109279。四条真实TeX编译、VTK三维场景内平面旋转向量与逐步描线，实际45秒540×960/30fps有声视频。初版主体偏小，修复并重新渲染1350帧，全几何Alpha范围及完整解码通过，13关键帧检查，响度-15.05 LUFS-I、真峰值-2.66dBTP。详见 [EP050质检](../episodes/EP050/qa.md) 及 [清单](../episodes/EP050/manifest.json)。
+
+本地复现（既有 requirements/lorenz.txt 环境）：
+```sh
+python -m engine.fourier
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.fourier_preview
+python -m engine.qa_story --path renders/EP050_fourier/preview.mp4 --width 540
+```
+
+五部标杆全长工程预览5/5（220秒、合计6600帧；来自各集已有真实清单，不代表本轮重渲染五集），正式0/5，百集正式0/100。云端任务49579358895两项最终状态success，仍只涉及Blender静帧和独立Manim公式。下一阶段继续M2，先将EP001的真实Sculta资产接入完整Blender动态通道并实际验收，逐集建立高质量1080p/4K60母版、同轴公式合成、色彩/许可/物理手机检查与正式90分质量门；五部未验收前不进入M3。不将此计划当作已完成任务。
