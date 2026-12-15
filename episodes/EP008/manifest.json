@@ -1,0 +1,84 @@
+{
+  "episode": "EP008",
+  "status": "PREVIEW_RENDERED",
+  "version": "M2-preview-0.1",
+  "target": {
+    "duration_seconds": 45,
+    "width": 2160,
+    "height": 3840,
+    "fps": 60
+  },
+  "preview": {
+    "backend": "NumPy 2.3.5 + VTK 9.6.2 local 3D",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "frames": 1350,
+    "duration_seconds": 45,
+    "codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "lufs_i": -15.05,
+    "true_peak_dbtp": -2.66,
+    "bytes": 3094654,
+    "sha256": "992669a49e53cac7236cb52a10908643f6fd1808dc3aaa1ed9c19ec4a6f235e1",
+    "path": "renders/EP008_hopf/preview.mp4",
+    "elapsed_seconds": 28.72,
+    "storage": "local conversation delivery; not tracked by Git"
+  },
+  "math": {
+    "theta": [
+      0.45,
+      0.95,
+      1.45
+    ],
+    "phi": [
+      0,
+      2.0943951023931953,
+      4.1887902047863905
+    ],
+    "fibers": 9,
+    "samples_per_fiber": 256,
+    "pairs": 36,
+    "norm_error": 5.551115123125783e-16,
+    "map_error": 9.43689570931383e-16,
+    "circle_radius_spread": 1.5543122344752192e-15,
+    "pole_den_min": 0.3368645573366503,
+    "sample_separation_min": 0.1601638217463064,
+    "link_coarse_error": 0.0006534915003020281,
+    "link_fine_error": 0.0001633145970643124,
+    "unlinked_control": -5.53258108042665e-19,
+    "fibers_path": "renders/EP008_hopf/fibers.npz",
+    "fibers_sha256": "9edb854c221eb3b45c2e7883e65a018cf54d155f3a0ab4a5c49f327a22332d4a"
+  },
+  "source_blobs": {
+    "engine/hopf.py": "29a0931e506105bbf1a4bd052abaa0372fff4d7d",
+    "engine/hopf_preview.py": "2f194c35c6ff8fcb32c26f8868c56ae57af1bd4d",
+    "episodes/EP008/formulas.tex": "ea70a5318e8a01723117317c6c34518545d65f55"
+  },
+  "qa": {
+    "math": "PASS_SAMPLED",
+    "latex_compile": "PASS_5_FORMULAS",
+    "geometry_alpha_bounds_min": [
+      68,
+      323,
+      347,
+      546
+    ],
+    "geometry_alpha_bounds_max": [
+      151,
+      406,
+      413,
+      612
+    ],
+    "geometry_unsafe_frames": 0,
+    "full_decode": "PASS",
+    "limited_bright_band_unsafe_x": 0,
+    "physical_phone": "NOT_RUN",
+    "final_master": "NOT_RUN",
+    "sculta_blender_manim": "NOT_RUN",
+    "formal_score": "NOT_RUN"
+  },
+  "published": false
+}
