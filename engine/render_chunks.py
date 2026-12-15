@@ -54,7 +54,7 @@ def verify_chunk(folder,job,interval):
     return report
 
 
-def run(glb,out,start,end,width,fps,chunk_seconds,plan_only=False,growth=False):
+def run(glb,out,start,end,width,fps,chunk_seconds,plan_only=False,growth=False,chunk_range=None):
     glb=Path(glb).resolve(); out=Path(out).resolve(); out.mkdir(parents=True,exist_ok=True)
     spec=job_spec(glb,start,end,width,fps,chunk_seconds,growth); jobfile=out/'job.json'
     if jobfile.exists():
@@ -62,14 +62,21 @@ def run(glb,out,start,end,width,fps,chunk_seconds,plan_only=False,growth=False):
     else: atomic_json(jobfile,spec)
     job=digest(jobfile); print(f'PLAN {len(spec["chunks"])} chunks, {fps*(end-start)} frames, job {job}',flush=True)
     if plan_only: return
-    folders=[]; reused=0; rendered=0
-    for a,b in spec['chunks']:
+    intervals=spec['chunks']
+    if chunk_range is not None:
+        lo,hi=chunk_range
+        if not 0<=lo<hi<=len(intervals): raise ValueError('invalid chunk index range')
+    else: lo,hi=0,len(intervals)
+    folders=[]; reused=0; rendered=0; missing=[]
+    for index,(a,b) in enumerate(intervals):
         folder=out/f'{a:02d}-{b:02d}'; folders.append(folder); folder.mkdir(exist_ok=True)
         try:
             r=verify_chunk(folder,job,[a,b])
             if (r['width'],r['height'],r['fps'],r['node_asset']['sha256'],bool(r.get('growth',False)))!=(width,width*16//9,fps,spec['asset_sha256'],growth):
                 raise ValueError('chunk specification changed')
         except (OSError,ValueError,KeyError,TypeError):
+            if not lo<=index<hi:
+                missing.append([a,b]); continue
             (folder/'receipt.json').unlink(missing_ok=True)
             subprocess.run([sys.executable,'-m','engine.alpha_pass','--glb',str(glb),'--out',str(folder),
                             '--start',str(a),'--end',str(b),'--width',str(width),'--fps',str(fps)]+(['--growth'] if growth else []),cwd=ROOT,check=True)
@@ -82,6 +89,11 @@ def run(glb,out,start,end,width,fps,chunk_seconds,plan_only=False,growth=False):
             print(f'RENDERED {a}-{b}',flush=True)
         else:
             reused+=1; print(f'REUSED {a}-{b}',flush=True)
+    if missing:
+        summary={'job_sha256':job,'interval':[start,end],'rendered_chunks':rendered,'reused_chunks':reused,
+                 'missing_intervals':missing,'status':'PARTIAL_CHUNKS_VERIFIED'}
+        atomic_json(out/'summary.json',summary); print(json.dumps(summary),flush=True)
+        return
     # Join only after every expected interval has a valid receipt. Decode comparison is mandatory.
     join(folders,out/'joined',start,end)
     subprocess.run([sys.executable,'-m','engine.qa_alpha',str(out/'joined')],cwd=ROOT,check=True)
@@ -95,5 +107,7 @@ if __name__=='__main__':
     p.add_argument('--start',type=int,default=0); p.add_argument('--end',type=int,default=DURATION)
     p.add_argument('--width',type=int,choices=[540,720,1080,2160],default=2160)
     p.add_argument('--fps',type=int,choices=[30,60],default=60); p.add_argument('--chunk-seconds',type=int,default=1)
-    p.add_argument('--plan-only',action='store_true'); p.add_argument('--growth',action='store_true'); a=p.parse_args()
-    run(a.glb,a.out,a.start,a.end,a.width,a.fps,a.chunk_seconds,a.plan_only,a.growth)
+    p.add_argument('--plan-only',action='store_true'); p.add_argument('--growth',action='store_true')
+    p.add_argument('--chunk-range',nargs=2,type=int,metavar=('FIRST','STOP'),help='Zero-based chunk indices, half-open; retain the full job and never join incomplete intervals')
+    a=p.parse_args()
+    run(a.glb,a.out,a.start,a.end,a.width,a.fps,a.chunk_seconds,a.plan_only,a.growth,a.chunk_range)
