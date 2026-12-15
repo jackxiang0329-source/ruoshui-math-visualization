@@ -70,7 +70,8 @@
     "mobile_hd": "PASS_PREVIEW_2700_FRAMES",
     "chunk_join": "PASS_4K_120_FRAMES",
     "chunk_resume": "PASS_1080P_2_CHUNKS",
-    "blender_continuous_motion": "PASS_90_FRAMES_ONLY"
+    "blender_continuous_motion": "PASS_90_FRAMES_ONLY",
+    "growth_geometry": "PASS_2700_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -573,5 +574,63 @@
     "local_reaudit": "PASS_90_PNGS_AND_LOSSLESS_PIXEL_SEQUENCE",
     "local_reencoded_motion_sha256": "11c069e15d99af56faa06bf8e442d6cb83104f4c33a504e117950fb94a85ed11",
     "full_master": "NOT_RUN"
+  },
+  "growth_hd": {
+    "status": "PREVIEW_GEOMETRY_RENDERED",
+    "backend": "VTK/EGL + real Sculta GLB",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "frames": 2700,
+    "duration_seconds": 45,
+    "distinct_renders": 1939,
+    "render_seconds": 187.5,
+    "growth_starts": [
+      4.5,
+      6,
+      7.5,
+      9
+    ],
+    "growth_seconds": 0.8,
+    "math_samples": 196,
+    "geometry": {
+      "path": "renders/EP001_growth_hd/geometry.mkv",
+      "bytes": 277566357,
+      "sha256": "ebfd70674db59ac3b729e3444e12cf70fdd7b3ac9b6172bca5cfc666bfb5d729",
+      "codec": "ffv1",
+      "pixel_format": "bgra"
+    },
+    "silent_preview": {
+      "path": "renders/EP001_growth_hd/preview.mp4",
+      "bytes": 8192571,
+      "sha256": "ecb33c1799d3b300a966bf1f48d2d21314e47b6e6e82835e09fc54dd407e64aa"
+    },
+    "alpha_bounds_min": [
+      178,
+      641,
+      696,
+      1123
+    ],
+    "alpha_bounds_max": [
+      308,
+      772,
+      835,
+      1262
+    ],
+    "decoded_alpha_frames": 2700,
+    "geometry_unsafe_frames": 0,
+    "source_blobs": {
+      "engine/construction.py": "9520597f8d8601979de1dd9e646eac0295e68c80",
+      "engine/alpha_pass.py": "a1dc0f5887a2ed26b93880a49f01ef985986e254"
+    },
+    "growth_4k_plan": {
+      "chunks": 45,
+      "frames": 2700,
+      "status": "PLAN_ONLY",
+      "job_sha256": "7082a5c6c504af4fd5353c2b1c2a125051a127cd5e38f744a3a2fc7d973e41be",
+      "mixed_mode_rejection": "PASS",
+      "same_mode_validation": "PASS"
+    },
+    "formal_master": "NOT_RUN"
   }
 }
