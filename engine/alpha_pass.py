@@ -27,9 +27,11 @@ def fit_camera(cam, pts, phase, aspect):
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--glb',required=True,type=Path); p.add_argument('--out',required=True,type=Path)
     p.add_argument('--start',type=int,default=3); p.add_argument('--end',type=int,default=17)
+    p.add_argument('--width',type=int,choices=[540,720,1080,2160],default=540)
+    p.add_argument('--fps',type=int,choices=[30,60],default=30)
     a=p.parse_args(); assert 0<=a.start<a.end<=DURATION
     selftest(); out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
-    w,h,fps=540,960,30; total=(a.end-a.start)*fps
+    w,h,fps=a.width,a.width*16//9,a.fps; k=w/540; total=(a.end-a.start)*fps
     v,edges=hypercube(); pts,_=sample_ep001(0)
     r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0)
     win=vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetAlphaBitPlanes(1); win.SetMultiSamples(0); win.SetSize(w,h); win.AddRenderer(r)
@@ -47,10 +49,10 @@ def main():
     formulas=[s.strip() for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s.strip() and not s.lstrip().startswith('%')]
     eqs=[]
     for i,f in enumerate(formulas):
-        eq=compile_formula(f,out/f'F{i+1:02}.png'); k=min(365/eq.width,64/eq.height)
-        eqs.append(eq.resize((max(1,round(eq.width*k)),max(1,round(eq.height*k))),Image.Resampling.LANCZOS))
+        eq=compile_formula(f,out/f'F{i+1:02}.png'); scale=min(365*k/eq.width,64*k/eq.height)
+        eqs.append(eq.resize((max(1,round(eq.width*scale)),max(1,round(eq.height*scale))),Image.Resampling.LANCZOS))
     font='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'; layers={}
-    yy,xx=np.mgrid[:h,:w]; glow=np.exp(-(((xx-238)/220)**2+((yy-465)/300)**2))
+    yy,xx=np.mgrid[:h,:w]; glow=np.exp(-(((xx-238*k)/(220*k))**2+((yy-465*k)/(300*k))**2))
     bg=Image.fromarray(np.stack([8+glow*17,13+glow*25,26+glow*42],-1).astype(np.uint8)).convert('RGBA')
     raw=['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s',f'{w}x{h}','-r',str(fps),'-i','-']
     geom=out/'geometry.mkv'; preview=out/'preview.mp4'
@@ -71,15 +73,15 @@ def main():
                 assert len(xs) and rgba[0,0,3]==0 and rgba[:,:,3].max()==255
                 assert np.all((rgba[:,:,3]==0)|(rgba[:,:,3]==255)), 'unexpected partial alpha'
                 box=(int(xs.min()),int(xs.max()),int(ys.min()),int(ys.max()))
-                assert box[0]>=43 and box[1]<=432 and box[2]>=278 and box[3]<=655,(t,box)
+                assert box[0]>=43*k and box[1]<=432*k and box[2]>=278*k and box[3]<=655*k,(t,box)
                 previous=key; rendered+=1
             bounds.append(box)
             if shot not in layers:
                 layer=bg.copy(); d=ImageDraw.Draw(layer)
                 for text,y,size,color in [('MATHEMATICAL WONDERS / EP001',123,13,(152,177,204)),(shot[4],154,28,(240,245,255)),(shot[5],680,20,(222,233,248)),('三千弱水杂谈',724,17,(164,185,211))]:
-                    d.text((238,y),text,font=ImageFont.truetype(font,size),anchor='mt',fill=color)
+                    d.text((round(238*k),round(y*k)),text,font=ImageFont.truetype(font,round(size*k)),anchor='mt',fill=color)
                 if shot[3]>=0:
-                    eq=eqs[shot[3]]; layer.alpha_composite(eq,(238-eq.width//2,209))
+                    eq=eqs[shot[3]]; layer.alpha_composite(eq,(round(238*k)-eq.width//2,round(209*k)))
                 layers[shot]=layer
             composite=Image.alpha_composite(layers[shot],Image.fromarray(rgba))
             if f==0 or abs(t-shot[0])<1e-9: composite.save(out/f'frame_{f:04}.png')
@@ -88,7 +90,8 @@ def main():
         for proc in (g,q): proc.stdin.close()
         codes=[proc.wait() for proc in (g,q)]; win.Finalize()
         if any(codes): raise RuntimeError(f'encoder failed: {codes}')
-    def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+    def sha(path):
+        with path.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
     report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),'preview_sha256':sha(preview),'status':'PREVIEW_ONLY'}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(report,flush=True)
 
