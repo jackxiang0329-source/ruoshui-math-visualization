@@ -64,7 +64,8 @@
     "blender_static_composition": "PASS_STATIC_ONLY",
     "native_1080p60_partial": "PASS_60_FRAMES",
     "native_4k60_partial": "PASS_60_FRAMES",
-    "blender_sculta_storyboard": "PASS_NINE_SAMPLED_FRAMES_ONLY"
+    "blender_sculta_storyboard": "PASS_NINE_SAMPLED_FRAMES_ONLY",
+    "native_hd_full": "PASS_PREVIEW_2700_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -363,5 +364,59 @@
     ],
     "full_animation": "NOT_RUN",
     "formal_quality": "NOT_RUN"
+  },
+  "native_hd_full": {
+    "status": "PREVIEW_RENDERED",
+    "backend": "VTK/EGL + real Sculta GLB",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "frames": 2700,
+    "duration_seconds": 45,
+    "distinct_renders": 1747,
+    "render_seconds": 176.05,
+    "geometry": {
+      "path": "renders/EP001_native1080_full/geometry.mkv",
+      "bytes": 276316767,
+      "codec": "ffv1",
+      "pixel_format": "bgra",
+      "sha256": "2dba70e1e3c547680fdf3706c47443fd3b47c3113bbd169e7fb6b19e6ae26d89"
+    },
+    "silent_preview": {
+      "path": "renders/EP001_native1080_full/preview.mp4",
+      "bytes": 7846335,
+      "sha256": "d90e8afcaf6e0752be3871ed9aa0b1c783c7d671d2ce20678e21836f36b8bc0d"
+    },
+    "audio_preview": {
+      "path": "renders/EP001_native1080_delivery/preview.mp4",
+      "bytes": 8991501,
+      "sha256": "a2a5e15449e33dfd1d94f78e9d01f693f1f9bd874327fffc499a9b6f53ee72b4",
+      "codec": "h264",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "audio_channels": 2,
+      "lufs_i": -15.05,
+      "true_peak_dbtp": -2.66,
+      "video_stream_copied": true
+    },
+    "alpha_bounds_min": [
+      178,
+      641,
+      696,
+      1123
+    ],
+    "alpha_bounds_max": [
+      308,
+      772,
+      835,
+      1262
+    ],
+    "decoded_alpha_frames": 2700,
+    "geometry_unsafe_frames": 0,
+    "source_blob": "24693711dc945dbacba6d4770e9290752c982841",
+    "qa_blob": "8b94b0a7216be676b9671fd1cde874c4b2a71036",
+    "storage": "local delivery; not tracked by Git",
+    "physical_phone": "NOT_RUN",
+    "formal_master": "NOT_RUN"
   }
 }
