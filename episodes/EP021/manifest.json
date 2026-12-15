@@ -1,0 +1,97 @@
+{
+  "episode": "EP021",
+  "status": "PREVIEW_RENDERED",
+  "version": "M2-preview-0.1",
+  "target": {
+    "duration_seconds": 45,
+    "width": 2160,
+    "height": 3840,
+    "fps": 60
+  },
+  "preview": {
+    "backend": "NumPy 2.3.5 + SciPy 1.17.0 + VTK 9.6.2 local 3D",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "frames": 1350,
+    "duration_seconds": 45,
+    "codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "lufs_i": -15.05,
+    "true_peak_dbtp": -2.66,
+    "bytes": 4344060,
+    "sha256": "ad9ce29cbcb25327acc4177c23f5018a66d3d8502d6460f141c3dff429605d31",
+    "path": "renders/EP021_lorenz/preview.mp4",
+    "elapsed_seconds": 47.49,
+    "storage": "local conversation delivery; not tracked by Git"
+  },
+  "math": {
+    "parameters": [
+      10,
+      28,
+      2.6666666666666665
+    ],
+    "initial": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1.00001,
+        1,
+        1
+      ]
+    ],
+    "dt": 0.005,
+    "end": 35,
+    "samples_per_trajectory": 7001,
+    "reference": "DOP853 rtol=2e-13 atol=2e-14, first trajectory t<=8",
+    "steps": [
+      0.02,
+      0.01,
+      0.005,
+      0.0025
+    ],
+    "max_errors": [
+      0.029066727701391754,
+      0.0009573357668688412,
+      0.00004948803922315022,
+      0.000003072963750940337
+    ],
+    "first_distance_gt_1": 21.56,
+    "max_distance": 42.015917481712165,
+    "trajectory_path": "renders/EP021_lorenz/trajectory.npz",
+    "trajectory_sha256": "ed3ec7e1a6982ff1a0a136c32d133d7a57a43dcffead9f0b071e720bad833437"
+  },
+  "source_blobs": {
+    "engine/lorenz.py": "1241aef8a889531e1250a43d321196cba076cddc",
+    "engine/lorenz_preview.py": "d5633fb031399cdc5f5093844d6c03de5b397dd0",
+    "episodes/EP021/formulas.tex": "99d768421ec33c313eb361a0498c2e1877e884d3"
+  },
+  "qa": {
+    "short_horizon_convergence": "PASS",
+    "latex_compile": "PASS_3_FORMULAS",
+    "geometry_alpha_bounds_min": [
+      114,
+      322,
+      344,
+      602
+    ],
+    "geometry_alpha_bounds_max": [
+      152,
+      360,
+      347,
+      606
+    ],
+    "geometry_unsafe_frames": 0,
+    "full_decode": "PASS",
+    "physical_phone": "NOT_RUN",
+    "final_master": "NOT_RUN",
+    "sculta_blender_manim": "NOT_RUN",
+    "formal_score": "NOT_RUN"
+  },
+  "published": false
+}
