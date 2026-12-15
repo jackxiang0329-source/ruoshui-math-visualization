@@ -62,3 +62,14 @@ python -m engine.qa_story --path renders/EP001_cinematic/preview.mp4 --width 720
 ```
 
 保留 composite.json 中源视频、ZIP、各 SVG、输出哈希。此实现仅适配 M1.4 720p/45秒素材，属于本地后期合成，不是新增三维渲染或原生4K母版；未来应改为直接输出无字幕透明几何通道、独立矢量公式动画与一致的全片色彩管理。详见 EP001/qa.md M1.5。
+
+## M1.6 原生透明几何通道（本地实测）
+
+在已有 requirements-vtk.txt、TeX、FFmpeg、字体及真实 Sculta 球体 GLB 环境执行：
+
+```sh
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_alpha --start 3 --end 17
+python -m engine.qa_alpha renders/EP001_alpha
+```
+
+输出 geometry.mkv（FFV1/BGRA，原生透明）、preview.mp4（文字和TeX合成预览）、report.json、公式编译资产、关键帧。14秒420帧实际解码通过，完整非透明几何轮廓均在指定安全区。可调整整秒区间，但其他区间与全片尚未实测；当前固定540×960/30fps、二值 Alpha、EP001专用场景，不宣称通用百集渲染器已完成。未来正式路径应使用抗锯齿/线性色彩管理的透明通道，整集同时间轴配合 Manim，并加入音轨。该工程段不覆盖已有45秒预览。
