@@ -69,7 +69,8 @@
     "native_hd_composite": "PASS_PREVIEW_2700_FRAMES",
     "mobile_hd": "PASS_PREVIEW_2700_FRAMES",
     "chunk_join": "PASS_4K_120_FRAMES",
-    "chunk_resume": "PASS_1080P_2_CHUNKS"
+    "chunk_resume": "PASS_1080P_2_CHUNKS",
+    "blender_continuous_motion": "PASS_90_FRAMES_ONLY"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -545,7 +546,7 @@
   },
   "blender_motion_candidate": {
     "run_id": 49590951519,
-    "status": "PENDING_RENDER_AND_AUDIT",
+    "status": "PASS_CONTIGUOUS_90_FRAMES_ONLY",
     "width": 540,
     "height": 960,
     "fps": 30,
@@ -555,6 +556,22 @@
       28
     ],
     "sample_audit": "PASS_EXISTING_9_PNGS_ONLY",
-    "source_blob": "3eae12ada3ad5ecb2537800285a716a06f1354cf"
+    "source_blob": "3eae12ada3ad5ecb2537800285a716a06f1354cf",
+    "artifact_id": 16905775683,
+    "actual_frames": 90,
+    "unique_rgba_frames": 90,
+    "alpha_union": [
+      64,
+      301,
+      424,
+      640
+    ],
+    "render_seconds_sum": 214.665089538,
+    "scene_sha256": "820b0a4253bfa94993b378f3434c514d004bdccbc1f63346c2cd3138444cb4f2",
+    "report_sha256": "5706744c5cf0a9360317641deb89b59104de7def7770f86a2e25d9918462e063",
+    "motion_sha256": "c7f841bfce62c12d13ac3a526cb7a9f2af7e1260bd0ea6d1b93b7b56440e3749",
+    "local_reaudit": "PASS_90_PNGS_AND_LOSSLESS_PIXEL_SEQUENCE",
+    "local_reencoded_motion_sha256": "11c069e15d99af56faa06bf8e442d6cb83104f4c33a504e117950fb94a85ed11",
+    "full_master": "NOT_RUN"
   }
 }
