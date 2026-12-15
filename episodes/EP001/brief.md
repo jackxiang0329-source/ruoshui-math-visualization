@@ -14,3 +14,5 @@
 | 42–45s | 品牌与循环 |
 
 实际45秒预览包含11段分镜、原创合成音轨、VTK材质、真实Sculta球体顶点资产与 F01–F04（定义、计数、旋转、投影）。Manim独立公式动画已通过云端验证，但尚未与正式三维镜头合成；Blender导入待复验。公式源见 formulas.tex。数学源及测试见 engine/geometry.py。质检见 qa.md。
+
+M1.5 追加：45秒本地后期合成使用真实 Manim SVG 公式与上一版真实Sculta/VTK三维素材，增加公式淡入淡出及视觉精修；Sculta→Blender 导入检查实际通过，但 Cycles 静帧仍待复验。正式状态仍 PREVIEW_RENDERED。详见 qa.md 与 manifest.json。
