@@ -91,3 +91,14 @@ Blender、Sculta、Manim仅新增候选脚本，本环境未安装，实际运�
 - 源码 Git blob 实测与回读一致：engine/alpha_pass.py 025a205fe65a02d92f7be86c20705b3d7e405bdf；engine/qa_alpha.py 9b7a6e584de82b0a8d017ce0c8457d191a96c7ea。
 - Blender 第三轮复验 [49572399900](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) 本次最后检查两项任务仍在执行，静帧未取得结果。此前 Sculta→Blender 导入和 Manim 独立渲染通过范围保持不变；本轮未在本地运行 Blender/Manim/Sculta CLI。
 - 正式4K60、全片独立通道、抗锯齿透明边缘、Manim同时间轴动画、真机及90分验收未完成。状态 PREVIEW_RENDERED，正式样片0/5，正式百集0/100。本地交付产物，不进普通Git。
+
+## M1.7 完整45秒原生透明通道与同步有声合成（2026-12-15）
+
+基线 main 2299192cd5c2190c2109eee65318b3665b0636ac。继续本会话 Linux 容器实际渲染；未操作用户电脑。复用已测试 alpha_pass.py、qa_alpha.py、timeline.py、score.py、Sculta资产及 Manim SVG 解析模块，不重新实现数学引擎。
+- 使用真实 Sculta GLB（SHA256 ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99）和 VTK/EGL 重新渲染完整 [0,45) 秒。运行时轴11段、0–4维拓扑计数、2700有限投影采样和首尾数学几何闭合测试全部通过；4条公式重新通过 pdfLaTeX 编译且日志无 Missing character。输出1350帧，其中877次不同场景实际渲染，其余为静态场景帧复用。
+- 独立无损 geometry.mkv（FFV1/BGRA）540×960/30fps、45秒、52,672,802字节，SHA256 141dbddc2050df3bdd0598799b1c5c5526e835ca69bec5b434799a32e9d14e3c。qa_alpha 解码全部1350帧通过，完整非零 Alpha 轮廓均在 x=43–432、y=278–655 内，零越界；各帧包围盒 [xmin,xmax,ymin,ymax] 跨帧最小 [89,320,348,561]、最大 [154,385,417,630]，与渲染报告吻合。当前二值Alpha，无抗锯齿透明边缘；全片不再使用压缩视频抠图。
+- 新增 engine/alpha_composite.py：检查输入通道哈希与完整时轴，逐帧直接使用 RGBA 原生前景合成独立背景和从前景派生的柔光，复用 M1.5 实际 Manim 0.19.0 ZIP 内4个 SVG，经 TeX 源精确匹配；同步淡入淡出（F04跨两个镜头连续显示）与原创 PCM 音轨重新合成。SVG 文件哈希沿用 M1.5 记录，不冒充此次本地 Manim 运行。文字和公式图层边界断言通过，11张关键帧已抽检。
+- 完整有声 preview.mp4（renders/EP001_alpha_composite）：540×960/30fps、1350帧、45.000秒、H264/yuv420p、AAC 48kHz双声道，4,512,881字节，SHA256 f7f7c7916f498c2cf6e1affd632186db520533d211ae139aaaa4dd3a9006bbbb。qa_story 实际解码通过；限定亮像素几何带横向越界0帧，包围盒跨帧最小[88,325,345,564]、最大[150,386,413,631]；-15.05 LUFS-I、-2.66 dBTP。完整 Alpha 审计针对独立几何，亮像素审计针对最终合成，不等价于全部画面或物理真机验收。
+- 新模块源码 Git blob 3830339ffaa6181bb138658cd1a81d3fce20f043，已回读与本地实测一致。上一轮720p视频仍保留为独立版本；本轮540p旨在验证全长独立通道，不宣称是分辨率升级。
+- 云端 [49572399900](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) Manim 任务已成功；Blender任务最后观测仍在执行，未确认 Cycles 静帧成功。此前 Sculta 严格导出和 Blender 导入检查通过证据保持有效。
+- 视觉检查：几何轮廓和低维对象清楚，仍存在留白较多、固定硬切、构图偏技术示意、长公式较小、缺连续生长及艺术层次等缺陷。当前仍非正式电影级成片；物理手机、原生4K60、正式90分评审和发布均 NOT_RUN。正式标杆0/5，百集0/100；不降低正式标准。视频本地交付，Git保存源码和证据。
