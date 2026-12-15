@@ -1,5 +1,5 @@
 """Independent transparent geometry pass, shared EP001 timeline; not final master."""
-import argparse, hashlib, json, subprocess
+import argparse, hashlib, json, subprocess, tempfile, shutil, time
 from pathlib import Path
 import numpy as np
 import vtk
@@ -30,7 +30,7 @@ def main():
     p.add_argument('--width',type=int,choices=[540,720,1080,2160],default=540)
     p.add_argument('--fps',type=int,choices=[30,60],default=30)
     a=p.parse_args(); assert 0<=a.start<a.end<=DURATION
-    selftest(); out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
+    started=time.monotonic(); selftest(); out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
     w,h,fps=a.width,a.width*16//9,a.fps; k=w/540; total=(a.end-a.start)*fps
     v,edges=hypercube(); pts,_=sample_ep001(0)
     r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0)
@@ -52,12 +52,25 @@ def main():
         eq=compile_formula(f,out/f'F{i+1:02}.png'); scale=min(365*k/eq.width,64*k/eq.height)
         eqs.append(eq.resize((max(1,round(eq.width*scale)),max(1,round(eq.height*scale))),Image.Resampling.LANCZOS))
     font='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'; layers={}
-    yy,xx=np.mgrid[:h,:w]; glow=np.exp(-(((xx-238*k)/(220*k))**2+((yy-465*k)/(300*k))**2))
+    yy,xx=np.ogrid[:h,:w]; glow=np.exp(-(((xx-238*k)/(220*k))**2+((yy-465*k)/(300*k))**2))
     bg=Image.fromarray(np.stack([8+glow*17,13+glow*25,26+glow*42],-1).astype(np.uint8)).convert('RGBA')
-    raw=['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s',f'{w}x{h}','-r',str(fps),'-i','-']
+    raw=['ffmpeg','-y','-v','error','-filter_threads','1','-f','rawvideo','-pix_fmt','rgba','-s',f'{w}x{h}','-r',str(fps),'-i']
     geom=out/'geometry.mkv'; preview=out/'preview.mp4'
-    g=subprocess.Popen(raw+['-c:v','ffv1','-level','3','-pix_fmt','bgra','-threads','2',str(geom)],stdin=subprocess.PIPE)
-    q=subprocess.Popen(raw+['-c:v','libx264','-pix_fmt','yuv420p','-threads','2','-crf','18','-movflags','+faststart',str(preview)],stdin=subprocess.PIPE)
+    staged=w==2160
+    threads='1' if staged else '2'
+    geom_opts=['-c:v','ffv1','-level','3','-pix_fmt','bgra','-threads',threads,str(geom)]
+    preview_opts=['-c:v','libx264','-pix_fmt','yuv420p','-threads',threads,'-crf','18','-movflags','+faststart',str(preview)]
+    if staged:
+        # Bound disk usage: render long 4K jobs as independently audited chunks.
+        need=2*w*h*4*total
+        if need>shutil.disk_usage(out).free*.75:
+            raise RuntimeError('4K raw staging exceeds disk budget; use shorter intervals')
+        spool=tempfile.TemporaryDirectory(dir=out,prefix='raw-')
+        paths=[Path(spool.name)/name for name in ('geometry.rgba','preview.rgba')]
+        streams=[p.open('wb') for p in paths]; procs=[]
+    else:
+        procs=[subprocess.Popen(raw+['-']+opts,stdin=subprocess.PIPE) for opts in (geom_opts,preview_opts)]
+        streams=[p.stdin for p in procs]
     previous=None; bounds=[]; rendered=0
     try:
         for f in range(total):
@@ -85,14 +98,20 @@ def main():
                 layers[shot]=layer
             composite=Image.alpha_composite(layers[shot],Image.fromarray(rgba))
             if f==0 or abs(t-shot[0])<1e-9: composite.save(out/f'frame_{f:04}.png')
-            g.stdin.write(rgba.tobytes()); q.stdin.write(composite.tobytes())
+            streams[0].write(rgba.tobytes()); streams[1].write(composite.tobytes())
     finally:
-        for proc in (g,q): proc.stdin.close()
-        codes=[proc.wait() for proc in (g,q)]; win.Finalize()
+        for stream in streams: stream.close()
+        codes=[proc.wait() for proc in procs]; win.Finalize()
         if any(codes): raise RuntimeError(f'encoder failed: {codes}')
+    if staged:
+        assert all(p.stat().st_size==w*h*4*total for p in paths)
+        del rgba,composite,bg,layers,glow,grab,win,r
+        for path,opts in zip(paths,(geom_opts,preview_opts)):
+            subprocess.run(raw+[str(path)]+opts,check=True)
+        spool.cleanup()
     def sha(path):
         with path.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
-    report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),'preview_sha256':sha(preview),'status':'PREVIEW_ONLY'}
+    report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),'preview_sha256':sha(preview),'status':'PREVIEW_ONLY','staged_encoding':staged,'elapsed_seconds':round(time.monotonic()-started,2)}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(report,flush=True)
 
 if __name__=='__main__': main()
