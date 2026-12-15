@@ -10,7 +10,14 @@
 
 ## 当前状态
 
-M1.4：EP001 已实际完成原生720×1280/30fps、45秒本地三维工程预览，真实Sculta 0.4.7导出网格用于16个顶点，VTK负责本地三维渲染，四条公式由TeX实际编译，原创合成音轨通过预览检查。Manim 0.19.0 独立公式动画已在云端渲染通过；M1.5 已实际将四条 Manim SVG 公式与本地三维素材合成。Sculta→Blender 导入及尺度检查已通过，Cycles 静帧第三轮实测渲染成功，但左侧裁切，构图未通过，镜头修复待复验。详见 [实际质检](episodes/EP001/qa.md) 与 [本地复现](docs/toolchain.md#m14-本地渲染与真实资产复用)。正式4K60母版、完整工具链合成、真机验收及平台发布未完成。先完成工具链，再制作 EP001、EP011、EP021、EP008、EP050 五集标杆。后续每批5集，严格验收。
+| 标杆 | 当前入口 |
+|---|---|
+| EP001 | [完整工程预览与质检](episodes/EP001/qa.md) |
+| EP011 | [完整工程预览与质检](episodes/EP011/qa.md) |
+| EP021 | [完整工程预览与质检](episodes/EP021/qa.md) |
+| EP008、EP050 | 待制作 |
+
+正式4K60标杆 **0/5**，百集 **0/100**。Sculta导出、Blender导入和Manim独立公式动画已有实测；正式全链路母版、真机和艺术质量门尚未完成。详见[工具链](docs/toolchain.md)、[研发与渲染历史](docs/production-history.md)。
 
 ## 开发原则
 
@@ -18,50 +25,17 @@ M1.4：EP001 已实际完成原生720×1280/30fps、45秒本地三维工程预�
 
 上游 Sculta：https://github.com/wrong-nebula/sculta 。使用及分发前核对版本和许可。
 
-## M1 预览复现（Linux）
+## 目录导航
 
-需要 Python 3.13、TeX Live (standalone、amsmath、amssymb、lmodern)、Poppler (pdftoppm)、FFmpeg、Noto Sans CJK 字体（预览脚本目前使用 Debian 路径）。先在虚拟环境安装 requirements/preview.txt；从仓库根目录运行：
+| 目录 | 职责 |
+|---|---|
+| [episodes/](episodes/) | 单集策划、公式、分镜、清单与质检 |
+| [engine/](engine/) | 数学计算、渲染、合成和质量检查 |
+| [assets/](assets/) | 版本化原始资产 |
+| [requirements/](requirements/) | 分用途依赖 |
+| [docs/](docs/) | 制作规范、工具链与历史记录 |
+| [.github/workflows/](.github/workflows/) | 云端验证 |
 
-```sh
-python -m pip install -r requirements/preview.txt
-python -m engine.geometry
-python -m engine.preview
-```
+## 快速复现
 
-预览输出在 renders/EP001_preview/，不进入普通Git。依赖文件列出实际环境版本，未另行验证全新安装。当前预览为CPU OpenCV合成，不能等同于Sculta/Blender/Manim正式渲染。
-
-## M1.2 三维引擎验证
-
-已实测VTK离屏三维管线、PBR材质与真实TeX合成4秒测试片，修复相机安全区越界，新增共享场景采样和120帧亮像素审计。详见 [工具链入口与状态](docs/toolchain.md) 及 [EP001质检](episodes/EP001/qa.md)。新增 Sculta→GLB→Blender 严检入口、Blender候选动态场景与Manim公式场景，均尚未实际执行。正式样片0/5，正式百集0/100；EP001保留 PREVIEW_RENDERED 状态。
-
-## M1.3 完整分镜预览
-
-EP001 已生成45秒三维分镜工程预览（540×960、30fps、真实TeX及原创合成音轨）；1350帧媒体审计、限定亮像素横向安全区和响度检查通过。复现：`python -m engine.story_preview`、`python -m engine.qa_story`；详见 [分镜](episodes/EP001/storyboard.md)、[质检](episodes/EP001/qa.md)、[清单](episodes/EP001/manifest.json)。正式样片仍0/5、百集0/100。新增 [工具链云端工作流](.github/workflows/toolchain-smoke.yml)，Sculta npm 0.4.7、Manim 0.19.0 为候选固定版本，Blender 由Ubuntu 24.04安装并记录实际版本；云端未取得执行结果，不得视为通过。
-
-## M1.4 真实Sculta资产与本地720p预览
-
-使用云端实际严格导出的球体GLB资产，在本会话本地容器中完成720p/30fps、45秒完整VTK三维预览，1350帧解码、限定几何带横向越界0帧、响度-15.05 LUFS-I、真峰值-2.66 dBTP；11张关键帧已抽检。实际渲染器不是Blender，Manim独立动画尚未合成，正式样片0/5。复现命令及资产来源见 [工具链](docs/toolchain.md#m14-本地渲染与真实资产复用)，状态和哈希见 [manifest](episodes/EP001/manifest.json)。
-
-## M1.5 本地视觉与公式合成
-
-已实际完成45秒720×1280/30fps后期合成：复用M1.4真实Sculta/VTK三维素材，使用Manim实际导出的四条SVG公式、淡入淡出、深空背景及柔光。1350帧媒体检查通过，限定亮像素几何带横向越界0，音频符合项目响度目标。仍为工程预览，非新三维渲染、非4K母版，正式标杆0/5。参见 [工具链复现](docs/toolchain.md#m15-真实公式资产合成复现)、[质检](episodes/EP001/qa.md) 与 [产物清单](episodes/EP001/manifest.json)。
-
-## M1.6 本地独立透明几何通道
-
-实际重新渲染 EP001 原时轴3–17秒的14秒测试段（540×960/30fps、420帧），直接导出 FFV1/BGRA 无损透明几何视频，不再从压缩成片抠背景；自适应镜头改善逐维构造可读性，四条公式重新真实编译。全420帧解码后完整Alpha轮廓均在指定安全区。局部无声工程段，不覆盖M1.5完整45秒预览；正式成片0/5、0/100。见 [工具链](docs/toolchain.md#m16-原生透明几何通道本地实测)、[质检](episodes/EP001/qa.md)、[清单](episodes/EP001/manifest.json)。
-
-## M1.7 完整45秒透明几何与同步有声合成
-
-已在本地重新渲染EP001全长45秒无损FFV1/BGRA透明几何通道，540×960/30fps/1350帧，877次不同场景渲染；全1350帧透明轮廓安全区检查通过。新增直接RGBA合成、真实Manim SVG公式与原创音轨同步，完整有声MP4通过解码和响度检查。540p为全链路工程验证规格，保留此前720p预览，非正式4K60成片。复现见 [工具链](docs/toolchain.md#m17-全长透明通道与有声合成本地实测)、[质检](episodes/EP001/qa.md) 和 [产物清单](episodes/EP001/manifest.json)。正式标杆0/5，正式百集0/100，物理手机与艺术质量门尚未验收。
-
-## M2 标杆第二集首轮预览（EP011）
-
-新增可复用有限逃逸时间计算内核，实际本地渲染 EP011 12秒540×960/30fps有声三维浮雕工程预览。3组193×193采样窗口，各73,728三角面；数学回归、3条真实TeX、360帧渲染期完整几何Alpha边界及解码通过。见 [单集说明](episodes/EP011/brief.md)、[数学推导](episodes/EP011/math.md)、[质检](episodes/EP011/qa.md)、[清单](episodes/EP011/manifest.json)。EP001保留全长工程预览；EP011为局部预览，正式标杆0/5，百集0/100。当前Blender正式渲染未验收，下一步按总纲完成连续缩放及正式40秒分镜。
-
-## M2.2 EP011 全长工程预览及正式工具链突破
-
-EP011 已生成40秒540×960/30fps有声预览，复用9秒三维浮雕、新制13秒参数轨迹与18秒逐帧连续缩放，540个缩放帧、406.25倍、73,128,960参数样本。5,043网格点对照及192高精度轨道抽检通过；已修复中段近黑问题，1200帧完整解码、响度检查通过。见 [EP011质检](episodes/EP011/qa.md) 与 [清单](episodes/EP011/manifest.json)。[正式工具链第三轮](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) 两任务均成功，Blender静帧实际生成但裁切，已提交相机修复待实测。当前EP001、EP011均全长工程预览，正式标杆0/5、百集0/100，原生4K60、真机及艺术质量门仍未完成。
-
-## M2.3 EP021 洛伦兹吸引子完整工程预览
-
-已在本地实际生成第三部标杆45秒540×960/30fps有声三维工程预览：经典Lorenz参数、两组初值差1e-5、RK4步长0.005、7001时刻×2状态，前8个模型时间单位独立DOP853短程收敛检查通过；三条公式真实编译、1350帧完整解码及渲染期Alpha几何范围检查通过。见 [单集说明](episodes/EP021/brief.md)、[数学推导](episodes/EP021/math.md)、[质检](episodes/EP021/qa.md)、[清单](episodes/EP021/manifest.json)。目前EP001、EP011、EP021具备全长工程预览；EP008、EP050尚待制作；正式标杆0/5、正式百集0/100。原生4K60、完整Blender/Manim合成、真机与艺术质量门未完成。
+[Linux 预览复现及各阶段命令](docs/production-history.md)。生成的视频和临时文件保留在 `renders/`，不进入普通 Git。
