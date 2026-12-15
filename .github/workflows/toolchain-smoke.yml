@@ -26,14 +26,16 @@ jobs:
       - name: Install candidate tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           npm install --global sculta-3d@0.4.7
           mkdir -p renders/toolchain
           blender --version | tee renders/toolchain/blender-version.txt
           sculta --version | tee renders/toolchain/sculta-version.txt
+          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Validate real Sculta export and import
         run: python3 -m engine.sculta_smoke
       - name: Render real Blender static geometry
+        if: success() || failure()
         run: blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --mode still
       - uses: actions/upload-artifact@v4
         if: always()
