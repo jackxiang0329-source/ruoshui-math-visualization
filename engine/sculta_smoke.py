@@ -22,9 +22,10 @@ def main():
     p.add_argument('--blender',default='blender')
     p.add_argument('--out',type=Path,default=Path('renders/sculta_smoke'))
     a=p.parse_args()
+    out=a.out.resolve(); out.mkdir(parents=True,exist_ok=True)
+    (out/'report.json').unlink(missing_ok=True)
     if not shutil.which(a.sculta) or not shutil.which(a.blender):
         raise SystemExit('BLOCKED: install both Sculta and Blender; no fallback claimed')
-    out=a.out.resolve(); out.mkdir(parents=True,exist_ok=True)
     # Sculta documents metres as the default GLB scale.
     source=out/'sphere.sculta'; source.write_text('sphere(0.5, segs=32, rings=16)\n',encoding='utf-8')
     asset=out/'sphere.glb'
