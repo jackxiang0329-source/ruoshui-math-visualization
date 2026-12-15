@@ -33,3 +33,7 @@ python -m engine.preview
 ## M1.2 三维引擎验证
 
 已实测VTK离屏三维管线、PBR材质与真实TeX合成4秒测试片，修复相机安全区越界，新增共享场景采样和120帧亮像素审计。详见 [工具链入口与状态](docs/TOOLCHAIN.md) 及 [EP001质检](episodes/EP001/qa.md)。新增 Sculta→GLB→Blender 严检入口、Blender候选动态场景与Manim公式场景，均尚未实际执行。正式样片0/5，正式百集0/100；EP001保留 PREVIEW_RENDERED 状态。
+
+## M1.3 完整分镜预览
+
+EP001 已生成45秒三维分镜工程预览（540×960、30fps、真实TeX及原创合成音轨）；1350帧媒体审计、限定亮像素横向安全区和响度检查通过。复现：`python -m engine.story_preview`、`python -m engine.qa_story`；详见 [分镜](episodes/EP001/storyboard.md)、[质检](episodes/EP001/qa.md)、[清单](episodes/EP001/manifest.json)。正式样片仍0/5、百集0/100。新增 [工具链云端工作流](.github/workflows/toolchain-smoke.yml)，Sculta npm 0.4.7、Manim 0.19.0 为候选固定版本，Blender 由Ubuntu 24.04安装并记录实际版本；云端未取得执行结果，不得视为通过。
