@@ -89,3 +89,16 @@ python -m engine.qa_alpha renders/EP001_native4k_staged
 blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --storyboard --glb renders/sculta_smoke/sphere.glb --mode sample --width 1080 --fps 60 --samples 32 --frames 1,181,271,361,451,541,1501,1561,2700 --out renders/EP001_blender_story
 ```
 样本渲染不代表连续动画。正式标杆0/5、百集0/100；五部工程预览保留，仍处于M2。
+
+
+## M2.7 EP001 全长原生1080p60与Sculta→Blender九帧实际复验
+
+本地真实Sculta GLB + VTK从0至45秒实际输出2700帧，1747次独立场景渲染，其余静态复用。四条真实TeX重新编译，完整透明轮廓2700帧解码审计通过，基础有声版45秒完整媒体解码、响度及真峰值通过。并扩展原有Manim SVG合成器到1080p60；仍非正式4K60全片。详见[EP001质检](../episodes/EP001/qa.md)及[清单](../episodes/EP001/manifest.json)。
+复现（既有requirements/composite.txt与真实GLB/Manim ZIP）：
+```sh
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_native1080_full --start 0 --end 45 --width 1080 --fps 60
+python -m engine.qa_alpha renders/EP001_native1080_full
+python -m engine.alpha_composite --geometry renders/EP001_native1080_full --manim-zip /path/to/manim-formula-smoke.zip --out renders/EP001_native1080_composite
+python -m engine.qa_story --path renders/EP001_native1080_composite/preview.mp4 --width 1080 --fps 60
+```
+基础有声版由同一原生无声MP4复制视频流、配合同一原创score.wav生成：`ffmpeg -i renders/EP001_native1080_full/preview.mp4 -i renders/EP001_native1080_composite/score.wav -map 0:v:0 -map 1:a:0 -c:v copy -af volume=10.4dB -c:a aac -b:a 192k -movflags +faststart renders/EP001_native1080_delivery/preview.mp4`（先创建输出目录）。正式Blender真实Sculta网格九帧[复验](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49585974932)通过，逐张核验PNG及网格证据，未执行完整动画；仍需解决低维镜头占比、采样噪声、完整同轴动画与艺术质量。正式0/5、百集0/100。
