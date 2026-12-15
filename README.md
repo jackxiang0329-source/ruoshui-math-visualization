@@ -20,10 +20,10 @@ M1.4：EP001 已实际完成原生720×1280/30fps、45秒本地三维工程预�
 
 ## M1 预览复现（Linux）
 
-需要 Python 3.13、TeX Live (standalone、amsmath、amssymb、lmodern)、Poppler (pdftoppm)、FFmpeg、Noto Sans CJK 字体（预览脚本目前使用 Debian 路径）。先在虚拟环境安装 requirements-preview.txt；从仓库根目录运行：
+需要 Python 3.13、TeX Live (standalone、amsmath、amssymb、lmodern)、Poppler (pdftoppm)、FFmpeg、Noto Sans CJK 字体（预览脚本目前使用 Debian 路径）。先在虚拟环境安装 requirements/preview.txt；从仓库根目录运行：
 
 ```sh
-python -m pip install -r requirements-preview.txt
+python -m pip install -r requirements/preview.txt
 python -m engine.geometry
 python -m engine.preview
 ```

@@ -1,2 +1,0 @@
--r requirements-vtk.txt
-CairoSVG==2.8.2

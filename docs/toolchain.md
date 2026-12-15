@@ -4,7 +4,7 @@
 
 ## 已实测后备路径
 
-在已有 M1 预览依赖基础上安装 requirements-vtk.txt（全新安装未实测）。本轮实际环境 VTK 9.6.2，离屏渲染窗口 vtkEGLRenderWindow，当前 X 显示不可连接但 EGL 渲染成功。使用既有 geometry.py 和 latex.py，不重建数学内核。
+在已有 M1 预览依赖基础上安装 requirements/vtk.txt（全新安装未实测）。本轮实际环境 VTK 9.6.2，离屏渲染窗口 vtkEGLRenderWindow，当前 X 显示不可连接但 EGL 渲染成功。使用既有 geometry.py 和 latex.py，不重建数学内核。
 
 ```sh
 python -m engine.geometry
@@ -38,12 +38,12 @@ ffmpeg -v error -i renders/EP001_vtk/preview.mp4 -f null -
 
 首次云端实测结果见 [49567395155](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155) 与 EP001/qa.md：Sculta 0.4.7 严格导出通过；Manim 0.19.0 独立公式动画通过；Blender 4.0.2 由于系统 Python 缺 NumPy 导入失败。修复已提交，待第二轮确认。以下路径已在本会话 Linux 容器执行；没有操作用户电脑。
 
-准备安装好的 Sculta CLI 0.4.7、Python 3.13、requirements-vtk.txt 中依赖及既有 TeX/FFmpeg/字体。可以在外部已安装 Sculta 的机器执行下列导出，或使用 [真实云端资产](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155/artifacts/16895310043) 中 sculta_smoke/sphere.glb（GitHub artifact 有保留期限；到期从源重新生成）。已验证的 GLB SHA256 为 ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99；重新导出的二进制可能随版本而异，须再检查几何，不假定哈希相同。
+准备安装好的 Sculta CLI 0.4.7、Python 3.13、requirements/vtk.txt 中依赖及既有 TeX/FFmpeg/字体。可以在外部已安装 Sculta 的机器执行下列导出，或使用 [真实云端资产](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155/artifacts/16895310043) 中 sculta_smoke/sphere.glb（GitHub artifact 有保留期限；到期从源重新生成）。已验证的 GLB SHA256 为 ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99；重新导出的二进制可能随版本而异，须再检查几何，不假定哈希相同。
 
 ```sh
 mkdir -p renders/sculta_input
 sculta eval --strict --out renders/sculta_input/sphere.glb assets/sculta/ep001_vertex.sculta
-python -m pip install -r requirements-vtk.txt
+python -m pip install -r requirements/vtk.txt
 python -m engine.vtk_preview --glb renders/sculta_input/sphere.glb --out renders/EP001_sculta_test
 python -m engine.story_preview --glb renders/sculta_input/sphere.glb --width 720 --out renders/EP001_sculta_story
 python -m engine.qa_story --path renders/EP001_sculta_story/preview.mp4 --width 720
@@ -53,10 +53,10 @@ python -m engine.qa_story --path renders/EP001_sculta_story/preview.mp4 --width 
 
 ## M1.5 真实公式资产合成复现
 
-Sculta→Blender 导入和尺度验证已在 [49569933994](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49569933994) 通过，静帧因发行版未编译 OIDN 失败；本轮关闭 smoke 降噪，下一轮 [49572399900](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) 待验证。Manim 首次独立公式视频已通过。以下本地后期合成读取真实 [Manim artifact](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155/artifacts/16893379245) ZIP 中 Tex/*.tex 和 *.svg；过期后可在安装 Manim 0.19.0 的环境按原工作流生成并打包对应 Tex 目录。依赖 requirements-composite.txt（本地实际使用 CairoSVG 2.8.2，未验证从零安装）。
+Sculta→Blender 导入和尺度验证已在 [49569933994](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49569933994) 通过，静帧因发行版未编译 OIDN 失败；本轮关闭 smoke 降噪，下一轮 [49572399900](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) 待验证。Manim 首次独立公式视频已通过。以下本地后期合成读取真实 [Manim artifact](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49567395155/artifacts/16893379245) ZIP 中 Tex/*.tex 和 *.svg；过期后可在安装 Manim 0.19.0 的环境按原工作流生成并打包对应 Tex 目录。依赖 requirements/composite.txt（本地实际使用 CairoSVG 2.8.2，未验证从零安装）。
 
 ```sh
-python -m pip install -r requirements-composite.txt
+python -m pip install -r requirements/composite.txt
 python -m engine.cinematic_composite --source renders/EP001_sculta_story/preview.mp4 --manim-zip /path/to/manim-formula-smoke.zip --out renders/EP001_cinematic
 python -m engine.qa_story --path renders/EP001_cinematic/preview.mp4 --width 720
 ```
@@ -65,7 +65,7 @@ python -m engine.qa_story --path renders/EP001_cinematic/preview.mp4 --width 720
 
 ## M1.6 原生透明几何通道（本地实测）
 
-在已有 requirements-vtk.txt、TeX、FFmpeg、字体及真实 Sculta 球体 GLB 环境执行：
+在已有 requirements/vtk.txt、TeX、FFmpeg、字体及真实 Sculta 球体 GLB 环境执行：
 
 ```sh
 python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_alpha --start 3 --end 17
@@ -76,7 +76,7 @@ python -m engine.qa_alpha renders/EP001_alpha
 
 ## M1.7 全长透明通道与有声合成（本地实测）
 
-依赖已有 requirements-composite.txt、真实Sculta球体GLB以及 Manim artifact ZIP（参考M1.4/1.5，过期可按已验证云端工作流重生成）。从仓库根目录：
+依赖已有 requirements/composite.txt、真实Sculta球体GLB以及 Manim artifact ZIP（参考M1.4/1.5，过期可按已验证云端工作流重生成）。从仓库根目录：
 
 ```sh
 python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_alpha_full --start 0 --end 45
