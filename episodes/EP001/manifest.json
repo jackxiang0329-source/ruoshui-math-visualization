@@ -65,7 +65,8 @@
     "native_1080p60_partial": "PASS_60_FRAMES",
     "native_4k60_partial": "PASS_60_FRAMES",
     "blender_sculta_storyboard": "PASS_NINE_SAMPLED_FRAMES_ONLY",
-    "native_hd_full": "PASS_PREVIEW_2700_FRAMES"
+    "native_hd_full": "PASS_PREVIEW_2700_FRAMES",
+    "native_hd_composite": "PASS_PREVIEW_2700_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -417,6 +418,43 @@
     "qa_blob": "8b94b0a7216be676b9671fd1cde874c4b2a71036",
     "storage": "local delivery; not tracked by Git",
     "physical_phone": "NOT_RUN",
-    "formal_master": "NOT_RUN"
+    "formal_master": "NOT_RUN",
+    "refined_preview": {
+      "path": "renders/EP001_native1080_composite/preview.mp4",
+      "bytes": 9140005,
+      "sha256": "5dd6d6018880317b131c182342525b40cd416b7ffeb956824b6cc215a09f8bf8",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "frames": 2700,
+      "duration_seconds": 45,
+      "codec": "h264",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "audio_channels": 2,
+      "lufs_i": -15.05,
+      "true_peak_dbtp": -2.66,
+      "limited_bright_band_unsafe_x": 0,
+      "bounds_min": [
+        176,
+        650,
+        691,
+        1127
+      ],
+      "bounds_max": [
+        299,
+        775,
+        825,
+        1264
+      ],
+      "manim_zip_sha256": "be85f0d4a3cbc83b58999a08685be0755ecdb59239a0bb11e966818d25c09089",
+      "source_blobs": {
+        "engine/alpha_composite.py": "c1b557793313a99f870c32099965b278df2b9c78",
+        "engine/cinematic_composite.py": "f5bbdff2eb734184fe93cc18685f1f26f3c76d46",
+        "engine/qa_story.py": "51e130bf52dcafffdd70db06489518e48d0b0fa5"
+      },
+      "mobile_proxy": "11 frames resized to 360x640; not physical phone",
+      "formal_status": "PREVIEW_ONLY"
+    }
   }
 }
