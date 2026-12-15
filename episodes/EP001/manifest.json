@@ -71,7 +71,8 @@
     "chunk_join": "PASS_4K_120_FRAMES",
     "chunk_resume": "PASS_1080P_2_CHUNKS",
     "blender_continuous_motion": "PASS_90_FRAMES_ONLY",
-    "growth_geometry": "PASS_2700_FRAMES"
+    "growth_geometry": "PASS_2700_FRAMES",
+    "growth_composite": "PASS_REAUDIT_2700_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -576,7 +577,7 @@
     "full_master": "NOT_RUN"
   },
   "growth_hd": {
-    "status": "PREVIEW_GEOMETRY_RENDERED",
+    "status": "PREVIEW_RENDERED_AND_CHECKED",
     "backend": "VTK/EGL + real Sculta GLB",
     "width": 1080,
     "height": 1920,
@@ -631,6 +632,41 @@
       "mixed_mode_rejection": "PASS",
       "same_mode_validation": "PASS"
     },
-    "formal_master": "NOT_RUN"
+    "formal_master": "NOT_RUN",
+    "audio_preview": {
+      "path": "renders/EP001_growth_composite/preview.mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "frames": 2700,
+      "duration_seconds": 45,
+      "bytes": 9307724,
+      "sha256": "97fbd8de4484fba4e8ce970b809b30ecbfd4e98f0e8eb1f5d280667d381d4f93",
+      "lufs_i": -15.05,
+      "true_peak_dbtp": -2.66,
+      "limited_bright_band_unsafe_x": 0,
+      "bounds_min": [
+        175,
+        653,
+        688,
+        1129
+      ],
+      "bounds_max": [
+        296,
+        775,
+        823,
+        1269
+      ],
+      "first_audit": "FAIL_VIDEOCAPTURE_PARTIAL_READ",
+      "reaudit": "PASS_STRICT_FFMPEG_SAME_HASH_COPY",
+      "cached_identical_frames": 687,
+      "text_boxes": 44,
+      "source_blobs": {
+        "engine/alpha_composite.py": "b7015e252b784d464dd4fba6480f89a1368e188c",
+        "engine/qa_story.py": "a82eb4709f9aa4e1acd38dd5ef851b1a8bcfd2ab"
+      },
+      "physical_phone": "NOT_RUN",
+      "formal_status": "PREVIEW_ONLY"
+    }
   }
 }
