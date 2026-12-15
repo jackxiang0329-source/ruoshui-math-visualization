@@ -1,4 +1,4 @@
-name: Blender continuous motion validation
+name: Blender continuous coordinate growth validation
 on:
   workflow_dispatch:
   push:
@@ -10,7 +10,16 @@ permissions:
 jobs:
   motion:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {name: point-to-line, first: 271, last: 319}
+          - {name: line-to-square, first: 361, last: 409}
+          - {name: square-to-cube, first: 451, last: 499}
+          - {name: cube-to-tesseract, first: 541, last: 589}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,16 +33,22 @@ jobs:
           blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
       - name: Strict Sculta export and Blender import
         run: python3 -m engine.sculta_smoke
-      - name: Render 90 consecutive actual mathematical states (25–28 s)
+      - name: Render consecutive native 1080p60 growth frames
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
         run: |
-          frames=$(seq -s, 751 840)
-          blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --storyboard --glb renders/sculta_smoke/sphere.glb --mode sample --width 540 --fps 30 --samples 32 --frames "$frames" --out renders/EP001_blender_motion
+          frames=$(seq -s, "$FIRST" "$LAST")
+          blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --storyboard --growth --cinematic-camera --glb renders/sculta_smoke/sphere.glb --mode sample --width 1080 --fps 60 --samples 64 --frames "$frames" --out renders/EP001_blender_growth
       - name: Audit all rendered PNGs and assemble lossless motion
-        run: python3 -m engine.qa_blender_frames renders/EP001_blender_motion --glb renders/sculta_smoke/sphere.glb --start-frame 751 --end-frame 840
+        env:
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+        run: python3 -m engine.qa_blender_frames renders/EP001_blender_growth --glb renders/sculta_smoke/sphere.glb --start-frame "$FIRST" --end-frame "$LAST"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ep001-continuous-blender-motion
+          name: ep001-blender-growth-${{ matrix.name }}
           path: renders/
           if-no-files-found: warn
           retention-days: 7
