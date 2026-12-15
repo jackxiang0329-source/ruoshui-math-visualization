@@ -1,0 +1,95 @@
+"""Independent transparent geometry pass, shared EP001 timeline; not final master."""
+import argparse, hashlib, json, subprocess
+from pathlib import Path
+import numpy as np
+import vtk
+from vtk.util.numpy_support import vtk_to_numpy
+from PIL import Image, ImageDraw, ImageFont
+from engine.geometry import hypercube
+from engine.scene_data import sample_ep001
+from engine.timeline import shot_at, phase_at, visible_vertices, selftest, DURATION
+from engine.vtk_preview import actor
+from engine.sculta_asset import load_node
+from engine.latex import compile_formula
+
+
+def fit_camera(cam, pts, phase, aspect):
+    center=pts.mean(axis=0); angle=.6+.4*np.sin(2*np.pi*phase)
+    back=np.array([10*np.cos(angle),10*np.sin(angle),5.2]); back/=np.linalg.norm(back)
+    right=np.cross([0.,0.,1.],back); right/=np.linalg.norm(right); up=np.cross(back,right)
+    x,y=(pts-center)@right,(pts-center)@up
+    center+=(x.max()+x.min())/2*right+(y.max()+y.min())/2*up
+    scale=max(.38,((x.max()-x.min())/2+.10)/(aspect*.56),((y.max()-y.min())/2+.10)/.30)
+    cam.SetFocalPoint(*center); cam.SetPosition(*(center+12*back)); cam.SetViewUp(*up)
+    cam.ParallelProjectionOn(); cam.SetParallelScale(scale); cam.SetWindowCenter(.12,.02)
+
+
+def main():
+    p=argparse.ArgumentParser(); p.add_argument('--glb',required=True,type=Path); p.add_argument('--out',required=True,type=Path)
+    p.add_argument('--start',type=int,default=3); p.add_argument('--end',type=int,default=17)
+    a=p.parse_args(); assert 0<=a.start<a.end<=DURATION
+    selftest(); out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
+    w,h,fps=540,960,30; total=(a.end-a.start)*fps
+    v,edges=hypercube(); pts,_=sample_ep001(0)
+    r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0)
+    win=vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetAlphaBitPlanes(1); win.SetMultiSamples(0); win.SetSize(w,h); win.AddRenderer(r)
+    lines=[]; nodes=[]; colors=((.16,.75,1.),(.67,.34,1.),(1.,.57,.13))
+    for i,j,axis in edges:
+        line=vtk.vtkLineSource(); tube=vtk.vtkTubeFilter(); tube.SetInputConnection(line.GetOutputPort()); tube.SetRadius(.042 if axis==3 else .032); tube.SetNumberOfSides(24); tube.CappingOn()
+        obj=actor(tube,colors[2 if axis==3 else i%2]); r.AddActor(obj); lines.append((line,obj,i,j))
+    mesh,asset=load_node(a.glb)
+    for pt in pts:
+        obj=actor(mesh,(.79,.9,1.)); r.AddActor(obj); nodes.append(obj)
+    r.AutomaticLightCreationOff()
+    for pos,color,power in [((4,-5,7),(.75,.87,1.),2.),((-5,3,2),(.55,.35,1.),1.4),((2,4,-3),(1.,.61,.26),1.5)]:
+        light=vtk.vtkLight(); light.SetLightTypeToSceneLight(); light.SetPosition(*pos); light.SetFocalPoint(0,0,0); light.SetColor(*color); light.SetIntensity(power); r.AddLight(light)
+    cam=r.GetActiveCamera(); grab=vtk.vtkWindowToImageFilter(); grab.SetInput(win); grab.SetInputBufferTypeToRGBA(); grab.ReadFrontBufferOff()
+    formulas=[s.strip() for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s.strip() and not s.lstrip().startswith('%')]
+    eqs=[]
+    for i,f in enumerate(formulas):
+        eq=compile_formula(f,out/f'F{i+1:02}.png'); k=min(365/eq.width,64/eq.height)
+        eqs.append(eq.resize((max(1,round(eq.width*k)),max(1,round(eq.height*k))),Image.Resampling.LANCZOS))
+    font='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'; layers={}
+    yy,xx=np.mgrid[:h,:w]; glow=np.exp(-(((xx-238)/220)**2+((yy-465)/300)**2))
+    bg=Image.fromarray(np.stack([8+glow*17,13+glow*25,26+glow*42],-1).astype(np.uint8)).convert('RGBA')
+    raw=['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s',f'{w}x{h}','-r',str(fps),'-i','-']
+    geom=out/'geometry.mkv'; preview=out/'preview.mp4'
+    g=subprocess.Popen(raw+['-c:v','ffv1','-level','3','-pix_fmt','bgra','-threads','2',str(geom)],stdin=subprocess.PIPE)
+    q=subprocess.Popen(raw+['-c:v','libx264','-pix_fmt','yuv420p','-threads','2','-crf','18','-movflags','+faststart',str(preview)],stdin=subprocess.PIPE)
+    previous=None; bounds=[]; rendered=0
+    try:
+        for f in range(total):
+            t=a.start+f/fps; shot=shot_at(t); phase=phase_at(t); key=(shot,phase)
+            if key!=previous:
+                pts,_=sample_ep001(phase); visible=visible_vertices(v,shot[2])
+                for line,obj,i,j in lines:
+                    line.SetPoint1(*pts[i]); line.SetPoint2(*pts[j]); obj.SetVisibility(i in visible and j in visible)
+                for i,(obj,pt) in enumerate(zip(nodes,pts)): obj.SetPosition(*pt); obj.SetVisibility(i in visible)
+                fit_camera(cam,pts[sorted(visible)],phase,w/h); r.ResetCameraClippingRange(); win.Render(); grab.Modified(); grab.Update()
+                rgba=vtk_to_numpy(grab.GetOutput().GetPointData().GetScalars()).reshape(h,w,4)[::-1].copy()
+                ys,xs=np.where(rgba[:,:,3]>0)
+                assert len(xs) and rgba[0,0,3]==0 and rgba[:,:,3].max()==255
+                assert np.all((rgba[:,:,3]==0)|(rgba[:,:,3]==255)), 'unexpected partial alpha'
+                box=(int(xs.min()),int(xs.max()),int(ys.min()),int(ys.max()))
+                assert box[0]>=43 and box[1]<=432 and box[2]>=278 and box[3]<=655,(t,box)
+                previous=key; rendered+=1
+            bounds.append(box)
+            if shot not in layers:
+                layer=bg.copy(); d=ImageDraw.Draw(layer)
+                for text,y,size,color in [('MATHEMATICAL WONDERS / EP001',123,13,(152,177,204)),(shot[4],154,28,(240,245,255)),(shot[5],680,20,(222,233,248)),('三千弱水杂谈',724,17,(164,185,211))]:
+                    d.text((238,y),text,font=ImageFont.truetype(font,size),anchor='mt',fill=color)
+                if shot[3]>=0:
+                    eq=eqs[shot[3]]; layer.alpha_composite(eq,(238-eq.width//2,209))
+                layers[shot]=layer
+            composite=Image.alpha_composite(layers[shot],Image.fromarray(rgba))
+            if f==0 or abs(t-shot[0])<1e-9: composite.save(out/f'frame_{f:04}.png')
+            g.stdin.write(rgba.tobytes()); q.stdin.write(composite.tobytes())
+    finally:
+        for proc in (g,q): proc.stdin.close()
+        codes=[proc.wait() for proc in (g,q)]; win.Finalize()
+        if any(codes): raise RuntimeError(f'encoder failed: {codes}')
+    def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+    report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),'preview_sha256':sha(preview),'status':'PREVIEW_ONLY'}
+    (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(report,flush=True)
+
+if __name__=='__main__': main()
