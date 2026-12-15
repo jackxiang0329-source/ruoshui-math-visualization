@@ -18,7 +18,7 @@
 | EP021 | [完整工程预览与质检](episodes/EP021/qa.md) |
 | EP050 | [完整工程预览与质检](episodes/EP050/qa.md) |
 
-全长工程预览 **5/5**；正式4K60标杆 **0/5**，百集 **0/100**。Sculta导出、Blender导入和Manim独立公式动画已有实测；EP001真实Sculta网格接入Blender的九个1080p时间点实渲染已通过，正式全链路母版、真机和艺术质量门尚未完成。五部工程预览齐备，当前仍处于M2，先完成五部正式标杆验收，再进入M3批量生产。详见[工具链](docs/toolchain.md)、[研发与渲染历史](docs/production-history.md)。
+全长工程预览 **5/5**；正式4K60标杆 **0/5**，百集 **0/100**。Sculta导出、Blender导入和Manim独立公式动画已有实测；EP001真实Sculta网格接入Blender的九个1080p时间点及3秒90帧连续运动实渲染已通过，正式全链路母版、真机和艺术质量门尚未完成。五部工程预览齐备，当前仍处于M2，先完成五部正式标杆验收，再进入M3批量生产。详见[工具链](docs/toolchain.md)、[研发与渲染历史](docs/production-history.md)。
 
 ## 开发原则
 
