@@ -11,6 +11,7 @@ on:
       - 'engine/manim_formula_scene.py'
       - 'engine/geometry.py'
       - 'engine/scene_data.py'
+      - 'engine/timeline.py'
       - 'episodes/EP001/formulas.tex'
 permissions:
   contents: read
@@ -37,6 +38,8 @@ jobs:
       - name: Render real Blender static geometry
         if: success() || failure()
         run: blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --mode still
+      - name: Render actual Sculta nodes at storyboard sample times
+        run: blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --storyboard --glb renders/sculta_smoke/sphere.glb --mode sample --width 1080 --fps 60 --samples 32 --frames 1,181,271,361,451,541,1501,1561,2700 --out renders/EP001_blender_story
       - uses: actions/upload-artifact@v4
         if: always()
         with:
