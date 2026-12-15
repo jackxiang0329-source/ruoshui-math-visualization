@@ -107,3 +107,8 @@ Blender、Sculta、Manim仅新增候选脚本，本环境未安装，实际运�
 ## M1.8 Blender 第三轮实际复验及画面缺陷（2026-12-15）
 
 [49572399900](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) 两任务均实际 success。Sculta 0.4.7严格导出日志 WT=ok NM=0 B=0；Blender 4.0.2导入 1 mesh、extent=[1,1,1]、center=[0,0,0]，独立 Cycles 32样本无降噪静帧完成，361场景数学测试通过。Manim 0.19.0独立公式渲染通过。下载 artifact 16897938209 并解包检查真实文件：540×960 RGBA still.png（SHA256 98908994da35c1700aadcd9e180e2aac7f67bf68ae78cd71cb501abbc1b4d55f），scene.blend（SHA256 a2ee2bf604eb0264c6f378d548a618d163f877362de72c291db3a3b8760d3845）。静帧使用 Blender 自身生成球节点，Sculta导入属于独立验证，不声称该静帧节点来自Sculta。真实静帧左侧棱线截断、明显采样噪点，渲染技术PASS，构图FAIL，非正式成片；日志末尾有少量未释放内存警告，任务退出成功。提交 beebc37d31e1bd48c512ee76388e89a2f6661661 新增正交相机投影范围拟合，基于 Blender world_to_camera_view 检查膨胀顶点包围盒再逐帧设置尺度，尚未观察运行结果；不声称修复已实测。完整Blender动画/原生4K60/真机均待验收。
+
+
+## M1.9 Blender 构图修复真实复验（2026-12-15）
+
+云端 [49579358895](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49579358895) 的 sculta-blender 任务实际成功，Sculta导出导入、Cycles静帧两步骤均success。下载并解包 artifact 16901435309，实际静帧540×960 RGBA：SHA256 b417265ab37d375e2c9e1af3e355a4f895034f55497e13008e36867324c5d522；scene.blend SHA256 bb6d2aaeb61baf2cc1166909df0558e5f93503cf97f900b1097cffadaafdde4f。视觉复核：先前左侧裁切消除，几何完整；全图 max(RGB)>75 的亮像素范围 x97–378、y326–633，17116像素，处于安全区（仅亮像素检测，非全几何遮罩）。正交相机代码运行成功，361场景数学断言通过。仍有明显32样本无OIDN颗粒、留白较多，电影级材质、运动帧实际渲染、Sculta资产实际进入Blender动态画面及4K60未验收。不得将独立静帧等同全片。Manim独立动画步骤亦success；本轮只核验Blender静帧产物。正式标杆计数不变。
