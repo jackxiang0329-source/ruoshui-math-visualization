@@ -1,0 +1,68 @@
+name: Toolchain smoke tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/toolchain-smoke.yml'
+      - 'engine/sculta_smoke.py'
+      - 'engine/blender_import_check.py'
+      - 'engine/blender_scene.py'
+      - 'engine/manim_formula_scene.py'
+      - 'engine/geometry.py'
+      - 'engine/scene_data.py'
+      - 'episodes/EP001/formulas.tex'
+permissions:
+  contents: read
+jobs:
+  sculta-blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install candidate tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          npm install --global sculta-3d@0.4.7
+          mkdir -p renders/toolchain
+          blender --version | tee renders/toolchain/blender-version.txt
+          sculta --version | tee renders/toolchain/sculta-version.txt
+      - name: Validate real Sculta export and import
+        run: python3 -m engine.sculta_smoke
+      - name: Render real Blender static geometry
+        run: blender -b -t 2 --python-exit-code 1 -P engine/blender_scene.py -- --mode still
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sculta-blender-smoke
+          path: renders/
+          if-no-files-found: warn
+          retention-days: 7
+  manim-latex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install candidate tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config texlive-latex-extra texlive-fonts-recommended dvisvgm
+          python -m pip install manim==0.19.0
+          mkdir -p renders/manim
+          manim --version | tee renders/manim/version.txt
+      - name: Render real TeX formula animation
+        run: manim --media_dir renders/manim -r 540,960 --fps 30 engine/manim_formula_scene.py EP001Formulas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manim-formula-smoke
+          path: renders/manim/
+          if-no-files-found: warn
+          retention-days: 7
