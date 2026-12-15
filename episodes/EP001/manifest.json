@@ -64,7 +64,7 @@
     "blender_static_composition": "PASS_STATIC_ONLY",
     "native_1080p60_partial": "PASS_60_FRAMES",
     "native_4k60_partial": "PASS_60_FRAMES",
-    "blender_sculta_storyboard": "PENDING_RUNTIME_EVIDENCE"
+    "blender_sculta_storyboard": "PASS_NINE_SAMPLED_FRAMES_ONLY"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -331,7 +331,7 @@
     "source_commit": "26f902af437e8cba2c855c3329d8e2f466c077e5",
     "workflow_commit": "f8876a532a12c74b62f450007e64431e1535716f",
     "run_id": 49585974932,
-    "status": "PENDING_RUNTIME_EVIDENCE",
+    "status": "PASS_NINE_SAMPLED_FRAMES_ONLY",
     "sample_frames": [
       1,
       181,
@@ -345,6 +345,23 @@
     ],
     "width": 1080,
     "height": 1920,
-    "fps": 60
+    "fps": 60,
+    "artifact_id": 16902209666,
+    "actual_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "mesh_vertices": 482,
+    "mesh_triangles": 960,
+    "scene_sha256": "02aa0e7594fff1b83ef50837aba7a6c9894b95c5e38c096b771415d274810a9d",
+    "sample_alpha_union": [
+      156,
+      843,
+      652,
+      1273
+    ],
+    "render_seconds_range": [
+      4.85856499199997,
+      9.910627568000052
+    ],
+    "full_animation": "NOT_RUN",
+    "formal_quality": "NOT_RUN"
   }
 }
