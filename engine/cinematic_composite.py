@@ -12,7 +12,7 @@ FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
-def formulas_from_manim(archive, formulas):
+def formulas_from_manim(archive, formulas, scale_factor=1):
     images=[]; records=[]
     with zipfile.ZipFile(archive) as z:
         names=[n for n in z.namelist() if n.startswith('Tex/') and n.endswith('.tex')]
@@ -20,9 +20,9 @@ def formulas_from_manim(archive, formulas):
             matches=[n for n in names if '\\begin{align*}\n'+formula+'\n\\end{align*}' in z.read(n).decode()]
             if len(matches)!=1: raise ValueError(f'Manim source mismatch: {formula}')
             svg=z.read(matches[0][:-4]+'.svg')
-            alpha=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg,output_width=980))).convert('RGBA').getchannel('A')
+            alpha=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg,output_width=round(980*scale_factor)))).convert('RGBA').getchannel('A')
             if alpha.getbbox() is None: raise ValueError('empty formula')
-            alpha=alpha.crop(alpha.getbbox()); scale=min(490/alpha.width,76/alpha.height)
+            alpha=alpha.crop(alpha.getbbox()); scale=min(490*scale_factor/alpha.width,76*scale_factor/alpha.height)
             alpha=alpha.resize((max(1,round(alpha.width*scale)),max(1,round(alpha.height*scale))),Image.Resampling.LANCZOS)
             images.append(np.asarray(alpha,dtype=np.float32)/255)
             records.append({'formula':formula,'svg_sha256':hashlib.sha256(svg).hexdigest(),'tex':matches[0]})
