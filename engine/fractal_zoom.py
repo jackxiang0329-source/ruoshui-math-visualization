@@ -51,8 +51,12 @@ def verify():
     print('PASS: 5043 grid comparisons, 192 high-precision sample comparisons',flush=True); return results
 
 
-def picture(center,span):
+def picture(center,span,fractions=None):
     count,smooth=grid(center.real,center.imag,span,SIZE,N)
+    if fractions is not None:
+        fraction=float(np.count_nonzero(count)/count.size)
+        assert .05<=fraction<=.95, (center,span,fraction)
+        fractions.append(fraction)
     t=np.clip(np.log1p(np.maximum(smooth,0))/np.log1p(N),0,1)
     stops=[0,.25,.43,.61,.78,1]; palette=np.array([[5,16,32],[12,37,68],[14,100,133],[62,206,186],[248,181,74],[255,242,193]])
     rgb=np.stack([np.interp(t,stops,palette[:,k]) for k in range(3)],axis=-1).astype(np.uint8)
@@ -72,11 +76,12 @@ def main():
     bg=Image.alpha_composite(bg,layer); x,y=238-SIZE//2,466-SIZE//2; assert x>=43 and x+SIZE<=432 and y>=278 and y+SIZE<=655
     score=make_score(out/'score.wav'); target=out/'preview.mp4'
     enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',str(score),'-c:v','libx264','-threads','2','-preset','fast','-crf','18','-pix_fmt','yuv420p','-af','volume=10.4dB,afade=t=out:st=17.4:d=0.6','-c:a','aac','-b:a','192k','-t',str(SECONDS),'-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
-    params=[]
+    params=[]; fractions=[]
     try:
         for f in range(FPS*SECONDS):
-            u=f/(FPS*SECONDS-1); v=u*u*(3-2*u); center=START*(1-v)+END*v; span=3.25*(.008/3.25)**v
-            panel=picture(center,span); d=ImageDraw.Draw(panel); d.rectangle((0,0,115,22),fill=(6,15,27)); d.text((5,3),f'{3.25/span:6.1f}x',font=ImageFont.truetype(FONT,14),fill=(236,220,173))
+            u=f/(FPS*SECONDS-1); v=u*u*(3-2*u); k=min(u/.22,1); q=k*k*(3-2*k)
+            center=START*(1-q)+END*q; span=3.25*(.008/3.25)**v
+            panel=picture(center,span,fractions); d=ImageDraw.Draw(panel); d.rectangle((0,0,115,22),fill=(6,15,27)); d.text((5,3),f'{3.25/span:6.1f}x',font=ImageFont.truetype(FONT,14),fill=(236,220,173))
             im=bg.copy(); im.alpha_composite(panel.convert('RGBA'),(x,y)); params.append([f,center.real,center.imag,span])
             if f in (0,90,180,270,360,450,539): im.save(out/f'frame_{f:04}.png')
             enc.stdin.write(im.tobytes())
@@ -85,7 +90,7 @@ def main():
         enc.stdin.close(); code=enc.wait()
         if code: raise RuntimeError('encoder failed')
     assert len(params)==540 and all(a[3]>b[3] for a,b in zip(params,params[1:])); np.testing.assert_allclose(params[-1][1:],[END.real,END.imag,.008],atol=1e-12)
-    report={'status':'PREVIEW_ONLY','width':W,'height':H,'fps':FPS,'frames':len(params),'seconds':SECONDS,'grid':SIZE,'iteration_limit':N,'precision_checks':tests,'parameters':params,'panel_bounds':[x,x+SIZE-1,y,y+SIZE-1],'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'elapsed_seconds':round(time.monotonic()-start,2)}
+    report={'status':'PREVIEW_ONLY','width':W,'height':H,'fps':FPS,'frames':len(params),'seconds':SECONDS,'grid':SIZE,'iteration_limit':N,'precision_checks':tests,'parameters':params,'escape_fraction_min':min(fractions),'escape_fraction_max':max(fractions),'panel_bounds':[x,x+SIZE-1,y,y+SIZE-1],'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'elapsed_seconds':round(time.monotonic()-start,2)}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print({k:v for k,v in report.items() if k!='parameters'},flush=True)
 
 if __name__=='__main__': main()
