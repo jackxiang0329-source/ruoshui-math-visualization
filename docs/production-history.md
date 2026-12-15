@@ -102,3 +102,22 @@ python -m engine.alpha_composite --geometry renders/EP001_native1080_full --mani
 python -m engine.qa_story --path renders/EP001_native1080_composite/preview.mp4 --width 1080 --fps 60
 ```
 基础有声版由同一原生无声MP4复制视频流、配合同一原创score.wav生成：`ffmpeg -i renders/EP001_native1080_full/preview.mp4 -i renders/EP001_native1080_composite/score.wav -map 0:v:0 -map 1:a:0 -c:v copy -af volume=10.4dB -c:a aac -b:a 192k -movflags +faststart renders/EP001_native1080_delivery/preview.mp4`（先创建输出目录）。正式Blender真实Sculta网格九帧[复验](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49585974932)通过，逐张核验PNG及网格证据，未执行完整动画；仍需解决低维镜头占比、采样噪声、完整同轴动画与艺术质量。正式0/5、百集0/100。
+
+
+## M2.8–M2.9 连续几何构造与可恢复生产
+
+M2.8 全长1080p60移动排版版通过2700帧工程检测；原生4K60两段120帧无损拼接解码像素完全匹配，1080p两段实际断点复用通过。M2.9 下载云端[连续Blender运动产物](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49590951519)，90个连续RGBA帧及FFV1逐帧像素本地复验通过。正式三维工具链已从离散静帧推进到3秒真实连续运动，仍非全长母版。
+
+M2.9 复用统一数学内核，新增四次真实坐标展开（196个数学样本回归），实际原生1080p60全长2700帧几何，1939次独立渲染，完整Alpha审计通过。复现：
+```sh
+python -m engine.construction
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_growth_hd --start 0 --end 45 --width 1080 --fps 60 --growth
+python -m engine.qa_alpha renders/EP001_growth_hd
+python -m engine.alpha_composite --geometry renders/EP001_growth_hd --manim-zip /path/to/manim-formula-smoke.zip --out renders/EP001_growth_composite --mobile-layout
+python -m engine.qa_story --path renders/EP001_growth_composite/preview.mp4 --width 1080 --fps 60
+```
+4K几何任务（仅计划已实测，本轮未全片渲染）：
+```sh
+python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out renders/EP001_growth_4k_plan --start 0 --end 45 --width 2160 --fps 60 --growth --plan-only
+```
+同一环境移除 --plan-only 才会执行；增长模式已纳入任务源码锁和拼接检查，禁止混合旧硬切版本。当前全长4K合成、电影级艺术、真实手机及正式90分仍需验收，不进入M3。证据及产物哈希见 [EP001质检](../episodes/EP001/qa.md) 与 [清单](../episodes/EP001/manifest.json)。
