@@ -10,7 +10,7 @@
 
 ## 当前状态
 
-M1 部分完成：数学几何、真实TeX编译、FFmpeg预览流水线已运行，EP001 12秒540×960/30fps无声工程预览已生成，详见 [实际质检](episodes/EP001/qa.md)。Sculta、Blender、Manim 仍未集成；正式4K60母版、真机验收及平台发布未完成。先完成工具链，再制作 EP001、EP011、EP021、EP008、EP050 五集标杆。后续每批5集，严格验收。
+M1.4：EP001 已实际完成原生720×1280/30fps、45秒本地三维工程预览，真实Sculta 0.4.7导出网格用于16个顶点，VTK负责本地三维渲染，四条公式由TeX实际编译，原创合成音轨通过预览检查。Manim 0.19.0 独立公式动画已在云端渲染通过；Blender 首次导入因缺NumPy失败，修复已提交待复验。详见 [实际质检](episodes/EP001/qa.md) 与 [本地复现](docs/TOOLCHAIN.md#m14-本地渲染与真实资产复用)。正式4K60母版、完整工具链合成、真机验收及平台发布未完成。先完成工具链，再制作 EP001、EP011、EP021、EP008、EP050 五集标杆。后续每批5集，严格验收。
 
 ## 开发原则
 
@@ -37,3 +37,7 @@ python -m engine.preview
 ## M1.3 完整分镜预览
 
 EP001 已生成45秒三维分镜工程预览（540×960、30fps、真实TeX及原创合成音轨）；1350帧媒体审计、限定亮像素横向安全区和响度检查通过。复现：`python -m engine.story_preview`、`python -m engine.qa_story`；详见 [分镜](episodes/EP001/storyboard.md)、[质检](episodes/EP001/qa.md)、[清单](episodes/EP001/manifest.json)。正式样片仍0/5、百集0/100。新增 [工具链云端工作流](.github/workflows/toolchain-smoke.yml)，Sculta npm 0.4.7、Manim 0.19.0 为候选固定版本，Blender 由Ubuntu 24.04安装并记录实际版本；云端未取得执行结果，不得视为通过。
+
+## M1.4 真实Sculta资产与本地720p预览
+
+使用云端实际严格导出的球体GLB资产，在本会话本地容器中完成720p/30fps、45秒完整VTK三维预览，1350帧解码、限定几何带横向越界0帧、响度-15.05 LUFS-I、真峰值-2.66 dBTP；11张关键帧已抽检。实际渲染器不是Blender，Manim独立动画尚未合成，正式样片0/5。复现命令及资产来源见 [工具链](docs/TOOLCHAIN.md#m14-本地渲染与真实资产复用)，状态和哈希见 [manifest](episodes/EP001/manifest.json)。
