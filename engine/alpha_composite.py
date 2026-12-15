@@ -21,14 +21,17 @@ def render(folder, archive, out, mobile_layout=False):
     (out/'composite.json').unlink(missing_ok=True)
     report=json.loads((folder/'report.json').read_text())
     w,h,fps=report['width'],report['height'],report['fps']
-    assert w in (540,720,1080) and h==w*16//9 and fps in (30,60) and report['source_interval']==[0,DURATION]
+    interval=report['source_interval']; first,last=interval
+    assert w in (540,720,1080,2160) and h==w*16//9 and fps in (30,60) and 0<=first<last<=DURATION
+    total=round((last-first)*fps)
+    assert abs(total-(last-first)*fps)<1e-9
     k=w/540; top,bottom=round(278*k),round(656*k)
     growth=bool(report.get('growth',False))
     growth_subtitles={4.5:'展开至一维 · 2个顶点',6.:'展开至二维 · 4个顶点',7.5:'展开至三维 · 8个顶点',9.:'展开至四维 · 16个顶点'}
     source=folder/'geometry.mkv'
     assert digest(source)==report['geometry_sha256']
     # This fast compositor is limited to the verified binary-alpha VTK pass.
-    assert report['frames']==fps*DURATION
+    assert report['frames']==total
     formulas=[s.strip() for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s.strip() and not s.lstrip().startswith('%')]
     eqs,records=formulas_from_manim(archive,formulas,k)
     if mobile_layout:
@@ -51,6 +54,7 @@ def render(folder, archive, out, mobile_layout=False):
         v=int(rng.integers(24,55)); cv2.circle(bg,(int(x),int(y)),max(1,round(k)),(v//2,v*3//4,v),-1)
     layers={}; text_boxes=[]
     for shot in SHOTS:
+        if shot[1]<=first or shot[0]>=last: continue
         subtitle=growth_subtitles.get(shot[0],shot[5]) if growth else shot[5]
         layer=Image.new('RGBA',(w,h)); d=ImageDraw.Draw(layer)
         for text,y,size,color in [('MATHEMATICAL WONDERS / 001',122,13,(155,182,207)),(shot[4],154,30 if mobile_layout else 28,(247,242,230)),(subtitle,674 if mobile_layout else 680,23 if mobile_layout else 20,(224,233,246)),('三千弱水杂谈',724,18 if mobile_layout else 17,(183,199,218))]:
@@ -63,13 +67,15 @@ def render(folder, archive, out, mobile_layout=False):
         box=layer.getbbox(); assert box and box[0]>=43*k and box[2]<=432*k and box[1]>=115*k and box[3]<=748*k
         layers[shot]=np.asarray(Image.alpha_composite(Image.fromarray(bg).convert('RGBA'),layer).convert('RGB')).copy()
     score=make_score(out/'score.wav'); target=out/'preview.mp4'
-    dec=subprocess.Popen(['ffmpeg','-v','error','-xerror','-i',str(source),'-f','rawvideo','-pix_fmt','rgba','-threads','2','-'],stdout=subprocess.PIPE)
-    enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-i',str(score),'-c:v','libx264','-threads','2','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-af','volume=10.4dB','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
+    threads='1' if w==2160 else '2'
+    dec=subprocess.Popen(['ffmpeg','-v','error','-xerror','-i',str(source),'-f','rawvideo','-pix_fmt','rgba','-threads',threads,'-'],stdout=subprocess.PIPE)
+    enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-ss',str(first),'-t',str(last-first),'-i',str(score),'-c:v','libx264','-threads',threads,'-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-af','volume=10.4dB','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
     previous=None; previous_rgb=None; cached=0
     capture={round((s[0]+.7)*fps) for s in SHOTS}
     if growth: capture.update(round((t+d)*fps) for t in STARTS for d in (.0,.4,.8))
     try:
-        for f in range(fps*DURATION):
+        for local in range(total):
+            f=round(first*fps)+local
             data=dec.stdout.read(w*h*4); assert len(data)==w*h*4
             rgba=np.frombuffer(data,np.uint8).reshape(h,w,4)
             t=f/fps; shot=shot_at(t); idx=shot[3]
@@ -103,12 +109,12 @@ def render(folder, archive, out, mobile_layout=False):
                 cv2.line(canvas,(x1,y),(round(x1+(x2-x1)*grow_progress),y),(242,183,92),max(1,round(2*k)),cv2.LINE_AA)
             if f in capture: Image.fromarray(canvas).save(out/f'frame_{f:04}.png')
             previous=(key,data); previous_rgb=canvas.tobytes(); enc.stdin.write(previous_rgb)
-            if f%300==0: print(f'{f}/{fps*DURATION}',flush=True)
+            if local%300==0: print(f'{local}/{total}',flush=True)
         assert not dec.stdout.read(1)
     finally:
         dec.stdout.close(); enc.stdin.close(); codes=[dec.wait(),enc.wait()]
         if any(codes): raise RuntimeError(f'codec failure {codes}')
-    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':fps*DURATION,'width':w,'height':h,'fps':fps,'geometry':'native RGBA VTK + real Sculta GLB','formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'coordinate_growth':growth,'growth_seconds':GROW_SECONDS if growth else None,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
+    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':total,'source_interval':interval,'width':w,'height':h,'fps':fps,'geometry':'native RGBA VTK + real Sculta GLB','formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'coordinate_growth':growth,'growth_seconds':GROW_SECONDS if growth else None,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
     (out/'composite.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n'); print(result,flush=True)
 
 
