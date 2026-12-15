@@ -67,3 +67,15 @@ Blender、Sculta、Manim仅新增候选脚本，本环境未安装，实际运�
 - 正式4K60电影级母版、真机验收、Manim与三维合成、正式评分、发布均未完成；状态仍 PREVIEW_RENDERED，正式标杆0/5，正式百集0/100。
 
 复现见 docs/TOOLCHAIN.md M1.4。历史 M1.3 记录保持不变。
+
+## M1.5 真实 Manim 矢量公式与本地电影感合成（2026-12-15）
+
+基线 main e6ccb01f365db5051d2f6a36a6cd2c3555c454f0。保持正式原生4K60/90分门槛。
+
+- 第二轮云端 [49569933994](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49569933994)：Sculta 0.4.7→GLB→Blender 4.0.2 导入及尺度检查实际成功（该步骤 success）；后续独立 Cycles 静帧失败，错误为 `RuntimeError: Error: Build without OpenImageDenoiser`，并非数学采样错误。关闭兼容性 smoke 场景的 OIDN（正式高质量渲染仍需支持的降噪或足够样本数），新复验 [49572399900](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49572399900) 已入队，尚无通过证据。
+- 本地复用 M1.4 实际 Sculta 节点/VTK 三维原生720p素材，未重新运行 Sculta/Blender/VTK三维求解或渲染；沿用真实几何时间轴，进行45秒逐帧后期合成。新增深空背景、柔光增强、品牌排版、装饰脉冲与公式淡入淡出，粒子及脉冲为装饰，不是四维棱。
+- 使用云端真实 Manim 0.19.0 产物 ZIP（artifact 16893379245，SHA256 be85f0d4a3cbc83b58999a08685be0755ecdb59239a0bb11e966818d25c09089）。本地将 ZIP 内四个原始 .tex 的 align* 内容分别与仓库 formulas.tex 精确匹配，四条对应 SVG 用 CairoSVG 2.8.2 光栅化并按共享分镜时间轴渐变透明度；没有把独立 Manim MP4 直接合成，也未在本地运行 Manim。F04在25–42秒间连续显示，避免32秒分镜切换时重复闪现。
+- 真实 SVG 哈希（F01–F04）：76cdb5130dd6c02bab107b392d93d9e2eb55c47f5efeaddbf215c42b2abb85cc；b144f414affa37c38fa626eee5d206a7014e894307d6f4e6b314521e779381f8；f0620c5a38562ff43a3e252a626c5653c0b15172b41f637fcc1118fa71b9f1f6；27164b2b010436ff2de6f0e0f522d73c141320b8828a90eea056ae74031e0c45。源自之前实际编译产物，本轮不重复计作新编译。
+- 本轮实际重新执行11段时轴、0–4维计数、2700次数学采样与首尾几何检查，所有文字图层及公式放置边界断言通过；输出720×1280/30fps/1350帧/45秒 H.264 yuv420p、AAC 48kHz 双声道（复制原音轨）、7,020,495字节。FFmpeg 完整解码与 ffprobe 检查通过。限定几何带亮像素横向越界0/1350；边界统计 min=[91,324,396,635]、max=[307,544,618,863]。响度 -15.05 LUFS-I，真峰值 -2.66 dBTP。抽检11个镜头在开始后约0.7秒的真实截图，四条公式完整，低维镜头仍留白较多，脉冲有细暗线与背景提亮带，视觉精修尚未达标。
+- 视频 SHA256 1017c12558742651123da93e2cd2ccb087a87fa281416c31f5cdb0372354d848。实测源码 Git blob afb7148a21b6f07cb3ef84e156ec2bc53dee8ea9（engine/cinematic_composite.py），已回读核对。产物本地交付；普通 Git 不存视频。
+- 物理手机、正式4K60、最终评分及发布均 NOT_RUN；正式样片0/5、百集0/100。当前状态 PREVIEW_RENDERED。限制：后期合成依赖 M1.4 的已压缩素材和指定画幅及背景分离假设，不是通用透明三维通道，也不是正式 Blender/Manim 同时间轴全流程。
