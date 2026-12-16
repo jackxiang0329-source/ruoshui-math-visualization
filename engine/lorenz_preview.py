@@ -6,13 +6,14 @@ import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image,ImageDraw,ImageFont
 from engine.lorenz import verify,DT,T
+from engine.lorenz_timeline import SHOTS,frame_state
 from engine.latex import compile_formula
 from engine.score import make_score
 from engine.vtk_preview import actor,set_path,tube,transparent_scene
 from engine.color_pipeline import encode_rgb709,MATRIX_FILTER,COLOR_ARGS,assert_metadata
 
 FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
-SHOTS=[(0,3,19,23,2,'微小差异，巨大分离','两条轨迹 · 初值相差十万分之一'),(3,9,0,4,0,'确定的三条方程','同一规则 · 两组初值'),(9,15,4,10,1,'吸引子的双翼','经典参数 · RK4 数值轨迹'),(15,33,10,28,2,'微扰如何被放大','模型时间与画面时间不同'),(33,42,28,35,2,'确定性不等于可预测','距离曲线 · 非李雅普诺夫指数'),(42,45,35,35,2,'混沌中的秩序','有限时间数值示意')]
+
 
 
 def digest(path):
@@ -64,7 +65,7 @@ def render(width=540,fps=30,out='renders/EP021_lorenz',first=0,last=45):
     try:
         try:
             for local in range(total):
-                f=round(first*FPS)+local; t=f/FPS; j=next(i for i,s in enumerate(SHOTS) if s[0]<=t<s[1]); s=SHOTS[j]; u=(t-s[0])/(s[1]-s[0]); model=s[2]+(s[3]-s[2])*u; n=min(len(paths)-1,round(model/DT))
+                f=round(first*FPS)+local; t=f/FPS; j,model,n=frame_state(f,FPS,DT,len(paths))
                 for i in range(2):
                     markers[i].SetPosition(*coords[n,i]); set_path(trails[i],coords[max(0,n-400):n+1:2,i])
                 angle=.18*np.sin(2*np.pi*t/45); back=np.array([np.sin(angle),-np.cos(angle),.18]); back/=np.linalg.norm(back); right=np.cross([0.,0.,1.],back); right/=np.linalg.norm(right); up=np.cross(back,right)
