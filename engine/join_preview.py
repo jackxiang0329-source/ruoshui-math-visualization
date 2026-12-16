@@ -1,5 +1,6 @@
 """Join adjacent H.264 previews without video re-encoding; encode one continuous score."""
 import argparse
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -10,6 +11,7 @@ from pathlib import Path
 from engine.join_alpha import digest, frame_hashes, sequence_digest
 from engine.color_pipeline import assert_metadata
 from engine.qa_story import audit
+from engine.qa_segments import join_folders
 
 
 def video_info(path):
@@ -47,7 +49,7 @@ def check_audio(path, samples):
             'time_base':str(tick),'expected_pcm_samples':samples,
             'scope':'muxed track timestamps; decoded AAC may contain tail padding'}
 
-def join(folders, score, out, gain_db=10.4):
+def join(folders, score, out, gain_db=10.4, provenance=None):
     folders = [Path(p).resolve() for p in folders]
     out = Path(out).resolve(); score = Path(score).resolve()
     if not folders or len(set(folders))!=len(folders) or out in folders:
@@ -98,11 +100,36 @@ def join(folders, score, out, gain_db=10.4):
             raise ValueError('decoded output frame sequence differs')
         result=audit(target,w,fps,float(start),float(end))
         result.update(status='JOINED_PREVIEW_CHECKS_PASS',segments=refs,video_reencoded=False,video_pts_grid_exact=True,decoded_sequence_sha256=sequence_digest(expected),score_sha256=digest(score),source_audio_samples=[int(a),int(b)],continuous_audio_encoded_once=True,audio_track_timing=audio_timing,physical_phone='NOT_RUN',formal_master='NOT_RUN')
+        if provenance is not None:
+            result['manifest_preflight'] = provenance
         target.replace(out/'preview.mp4')
     pending=out/'report.json.tmp'; pending.write_text(json.dumps(result,indent=2)+'\n'); pending.replace(out/'report.json')
     return result
 
 
-if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--score',required=True); p.add_argument('--out',required=True); p.add_argument('--gain-db',type=float,default=10.4); p.add_argument('folders',nargs='+'); a=p.parse_args()
-    print(json.dumps(join(a.folders,a.score,a.out,a.gain_db),indent=2))
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--score', required=True)
+    p.add_argument('--out', required=True)
+    p.add_argument('--gain-db', type=float, default=10.4)
+    p.add_argument('--manifest', type=Path, help='Require a complete manifest-bound archive')
+    p.add_argument('--groups', nargs='+')
+    p.add_argument('--root', type=Path)
+    p.add_argument('folders', nargs='*')
+    a = p.parse_args()
+    if a.manifest is not None:
+        if a.folders or a.groups is None or a.root is None:
+            p.error('--manifest requires --groups and --root, without positional folders')
+        raw = a.manifest.read_bytes()
+        folders = join_folders(json.loads(raw), a.groups, a.root)
+        provenance = {'manifest_sha256': hashlib.sha256(raw).hexdigest(), 'groups': a.groups,
+                      'archive_preflight': 'COMPLETE_HASH_MATCHED'}
+    else:
+        if not a.folders or a.groups is not None or a.root is not None:
+            p.error('provide folders or --manifest with --groups and --root')
+        folders, provenance = a.folders, None
+    print(json.dumps(join(folders, a.score, a.out, a.gain_db, provenance), indent=2))
+
+
+if __name__ == '__main__':
+    main()
