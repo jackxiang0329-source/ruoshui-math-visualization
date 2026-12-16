@@ -52,7 +52,6 @@ def extend(source,receipt,out,end):
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(json.dumps(report),flush=True)
     return report
 
-
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('source'); p.add_argument('receipt'); p.add_argument('out'); p.add_argument('--end',type=float,required=True); a=p.parse_args()
     extend(a.source,a.receipt,a.out,a.end)
