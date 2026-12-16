@@ -81,7 +81,8 @@
     "formal_score": "NOT_RUN",
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
     "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
-    "native_4k_samples": "PASS_180_PARTIAL_FRAMES"
+    "native_4k_samples": "PASS_180_PARTIAL_FRAMES",
+    "native_4k_production": "PASS_PARTIAL_660_FRAMES"
   },
   "published": false,
   "hd_preview": {
@@ -330,6 +331,172 @@
     "oom_kill_new": 0,
     "geometry_unsafe_frames": 0,
     "limited_bright_band_unsafe_x": 0,
+    "physical_phone": "NOT_RUN",
+    "formal_master": "NOT_RUN"
+  },
+  "native_4k_production": {
+    "status": "PASS_PARTIAL_660_FRAMES",
+    "baseline_commit": "0e44fbc7f808149060042afa6db17e768627b890",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "coverage_intervals": [
+      [
+        0,
+        9
+      ],
+      [
+        27,
+        29
+      ]
+    ],
+    "frames": 660,
+    "coverage_seconds": 11,
+    "remaining_frames": 2040,
+    "remaining_intervals": [
+      [
+        9,
+        27
+      ],
+      [
+        29,
+        45
+      ]
+    ],
+    "new_frames": 480,
+    "prior_frames_reused": 180,
+    "sections": [
+      {
+        "interval": [
+          0,
+          3
+        ],
+        "frames": 180,
+        "bytes": 1443878,
+        "sha256": "26ab7ce416c3863411edc7a81dca00236559b4ee5d91dad478fc154a6701e180",
+        "report_sha256": "c15ef92e45ace354c4b85cee8bd35ea5f0ada6f66135fbfdbd3fc614a189ba14",
+        "media_audit_sha256": "a5d6b7f19d33808ab4d76c24b584447dc3f4ea1f9b45fe3290bdcbaa99e9394a",
+        "color_audit_sha256": "7bdc3c6fbe0098f997517ea07753f423770c9ac4910f246ae08506e973b9ea2d",
+        "elapsed_seconds": 49.22,
+        "alpha_bounds_min": [
+          271,
+          1623,
+          1437,
+          2383
+        ],
+        "alpha_bounds_max": [
+          277,
+          1629,
+          1455,
+          2400
+        ],
+        "marker_map_error": 8.326672684688674e-16,
+        "lufs_i": -14.89,
+        "true_peak_dbtp": -3.87,
+        "color_mae": 0.1839332561728395,
+        "color_p95": 1,
+        "reference_count": 2,
+        "path": "EP008_M223/4k00-03/preview.mp4",
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242"
+      },
+      {
+        "interval": [
+          4,
+          9
+        ],
+        "frames": 300,
+        "bytes": 488934,
+        "sha256": "3c1384155a17974d4e6719d204ced8f0f8204c658267a8aa8902a346d934d59a",
+        "report_sha256": "2a5d97ebd666d9163f065f0f2a2303a14b592c30159331671ad0b1d10580f83b",
+        "media_audit_sha256": "f24eae8d5a6ab17713fa7aba393deef64b51595435bc845d356e1c2952f74c2e",
+        "color_audit_sha256": "bc7efbd5a7a242529ec3fcf631eb0561d9155f5574425f8ea4252490b9b1bae3",
+        "elapsed_seconds": 67.24,
+        "alpha_bounds_min": [
+          600,
+          1295,
+          1569,
+          2265
+        ],
+        "alpha_bounds_max": [
+          605,
+          1300,
+          1574,
+          2270
+        ],
+        "marker_map_error": 1.2212453270876722e-15,
+        "lufs_i": -14.99,
+        "true_peak_dbtp": -3.77,
+        "color_mae": 0.05829475308641975,
+        "color_p95": 0,
+        "reference_count": 1,
+        "path": "EP008_M223/4k04-09/preview.mp4",
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242"
+      }
+    ],
+    "prior_sections": "native_4k_samples.sections; actual file SHA256 rechecked",
+    "backend": "native VTK/EGL, existing Sculta GLB, pdfLaTeX",
+    "formula_display_sizes": [
+      [
+        1164,
+        364
+      ],
+      [
+        1183,
+        364
+      ],
+      [
+        1472,
+        147
+      ],
+      [
+        1472,
+        242
+      ],
+      [
+        1472,
+        144
+      ]
+    ],
+    "formula_compile": "PASS_5_PER_SECTION",
+    "analytic_audit": {
+      "samples": 2304,
+      "max_plane_error": 6.694113762712895e-16,
+      "max_radius_error": 8.881784197001252e-16,
+      "continuous_pair_bound_estimate": 0.1601638217463063,
+      "pairs": 36,
+      "sha256": "86d92987a8f599b461b2ec176b1715f0674a20ff58df1d212b98b9ddd0304e3f"
+    },
+    "seam_sample": {
+      "boundary": 4,
+      "frames": 6,
+      "size": [
+        360,
+        640
+      ],
+      "rgb_mae": [
+        0.0012355324074074074,
+        0.0005483217592592592,
+        0.03184027777777778,
+        0.00802806712962963,
+        0.002941261574074074
+      ],
+      "sha256": "a946b9b2a62129ea6397bb9ba4fb7ca2bfe5f5a4d136089c9efc4844bb322163",
+      "scope": "sampled RGB; audio seam and lossless assembly not tested"
+    },
+    "mobile_proxy": {
+      "frames": 2,
+      "size": [
+        360,
+        640
+      ],
+      "sha256": "f48c02f0b84322689e6b8c458f67485ca8205ef0a3f366a51ad5dd6180eb40b2"
+    },
+    "receipt_bundle_sha256": "02474280b5dfd5d083b1e00d3bfd580897d939e41055eaac36400ef69a018b6c",
+    "receipt_bundle_bytes": 2964420,
+    "oom_kill_new": 0,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "full_4k_audio": "NOT_RUN",
     "physical_phone": "NOT_RUN",
     "formal_master": "NOT_RUN"
   }
