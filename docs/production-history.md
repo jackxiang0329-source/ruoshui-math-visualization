@@ -389,3 +389,8 @@ python -m engine.recover_archive episodes/EP008/manifest.json --groups native_4k
 ```
 
 预检通过后才使用M2.30的完整清单拼接入口。当前未运行正式Blender/Manim/Sculta生产链、未执行物理手机或90分艺术质量门，正式0/5、0/100不变。下一步实际取得历史凭据ZIP/原件和连续源音轨，避免重复渲染已经记录的区间。
+
+
+## M2.32 EP021 原生4K60分段入口与真实开场渲染
+
+基线 main 883f94682534f4a308c0479fccb27ebbdc306dcf。复用数学内核、VTK三维管线、共享BT.709转换、TeX及原创音轨，升级现有lorenz_preview入口；真实本地0–3秒2160×3840/60fps 180帧有声工程片段，105.26秒，严格解码/PTS/限定安全区检查通过，3条真实公式编译。三张手机尺寸实际截图已检查，轨迹偏暗、构图留白大、图表偏小，真机、Blender/Manim/Sculta正式链路和艺术终审未执行。完整证据与命令见 [EP021 QA](../episodes/EP021/qa.md) 和 [清单](../episodes/EP021/manifest.json)。凭据包会话交付，不入普通Git。EP021 4K历史记录180/2700帧，仍为PREVIEW_RENDERED；EP008原件未恢复，正式0/5、0/100。未执行全仓测试。
