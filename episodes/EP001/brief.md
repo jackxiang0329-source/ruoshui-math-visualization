@@ -4,8 +4,8 @@
 - 受众：普通数学爱好者；核心问题：怎样把四维超立方体投影到可见三维空间？
 - 核心结论：16个顶点、32条棱；真实四维旋转保持距离，中心投影不保持距离，画面不等于直接观察四维实体。
 - 目标45秒，原生2160×3840/60fps正式母版，1080×1920发布版。
-- 当前 PREVIEW_RENDERED：完整45秒原生1080×1920/60fps有声工程预览；正式4K60全片、物理手机及90分艺术质量门未通过或未执行。
-- 实际后端：真实Sculta 0.4.7导出节点GLB、VTK/EGL本地原生渲染、pdfLaTeX、FFmpeg、原创音轨。真实Sculta资产接入Blender的9个1080p样本帧已云端实渲染并验收技术边界；不是连续动画。Manim独立公式与此前SVG合成已实测，不冒充本集完整Blender/Manim正式成片。
+- 当前 PREVIEW_RENDERED：完整45秒原生1080×1920/60fps混合有声工程预览（3–16秒Blender，其余VTK）；19秒原生4K60无损几何覆盖；正式4K60全片、物理手机及90分艺术质量门未通过或未执行。
+- 实际后端：真实Sculta 0.4.7导出节点GLB、VTK/EGL本地原生渲染、pdfLaTeX、FFmpeg、原创音轨。真实Sculta资产接入Blender的9个抽样时刻、90个连续运动帧及196个连续生长帧已实际云端渲染并复核，生长素材已进入3–16秒有声预览；非全长Blender。Manim独立公式与此前SVG合成已实测，不冒充本集完整Blender/Manim正式成片。
 - 品牌：三千弱水杂谈。数学模型、脚本、配乐均项目原创；最终素材许可与发布授权待核验。
 - 制作依据：[百集总纲](../../docs/master-plan.md)、[制作标准](../../docs/production-standard.md)、[单集模板](../../docs/episode-template.md)。
 - 数学定义、证明及公式帧区间见 [math.md](math.md)；公式真源 [formulas.tex](formulas.tex)；实际分镜 [storyboard.md](storyboard.md)；证据 [qa.md](qa.md)；产物 [manifest.json](manifest.json)；发布 [publish.md](publish.md)。
