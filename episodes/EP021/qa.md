@@ -42,3 +42,16 @@
 复用join_preview位置参数模式实际拼接0–5秒两个相邻片段，旧180帧与新120帧全部解码YUV像素序列一致，逐帧PTS严格60fps，源音轨[0,240000)样本一次AAC编码，音轨start_pts=0、duration_ts=240000、time_base=1/48000。全长5秒300帧严格解码及限定亮像素横向越界0帧；-15.10 LUFS-I、-3.87 dBTP，输出3115475字节SHA256 9627d10b42eb17fce6314a0e275118a61dbe61706ae49cee1d0891e1abf6adbe，解码序列SHA256 98e50498bd59d473239262784102fcf85b1a21ac26193bca395bb906ba3177de。拼接不重复计为新增渲染，未用完整45秒归档门禁放行部分素材。凭据包39项ZIP完整性检查通过，12457957字节SHA256 cd49c45a4629f29cd28eb18951d618ed1215d21ce7feb7a53178f90bc334eec6，会话交付不进入普通Git。
 
 复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.lorenz_preview --width 2160 --fps 60 --start 3 --end 5 --out renders/EP021_M233/4k03-05`；复用 `python -m engine.join_preview --score /path/to/score.wav --out renders/EP021_M233/4k00-05 /path/to/4k00-03 /path/to/4k03-05`。累计原生4K记录300/2700帧，剩余2400帧。未执行本集正式Blender/Manim/Sculta、校准色彩、全仓测试、真机或90分质量门，状态PREVIEW_RENDERED，正式0/5、0/100。
+
+
+## M2.34 续渲染5–9秒、真实色彩/接缝复验与连续9秒归档
+
+基线 main 4af3e5f54f265e64ccecaf9c44aad585c0985087。沿用现有 lorenz_preview.py（blob b2236037b31bcec8dafebc4342c84d8c2b0162ff）及数学、公式、音轨、拼接源码，不重绘旧300帧。核对0–3、3–5秒原始视频、0–5秒拼接视频及两份历史凭据ZIP散列与清单一致。当前容器本地 VTK 9.6.2、NumPy 2.3.5、SciPy 1.17.0、FFmpeg 7.1.5、pdfTeX 1.40.26；Blender/Manim/Sculta CLI未安装或未检测到。渲染器、数学内核、latex.py、score.py、formulas.tex、join_preview.py、qa_story.py与主分支blob一致；VTK/timeline等仍为本地辅助摘录，非完整克隆。新增检查复用原qa_color.py（725522df4f089be28f87718a2b03884cfe4f0dd2）、qa_seams.py（606a28df4210da866259c838deeed4c8bf48b82a），完整color_pipeline.py（b5447ae9478c6119da993a363a9d5e4fce144d24）用于参考帧复验。
+
+真实本地5–9秒原生2160×3840/60fps、240帧，118.38秒含计算编译渲染编码；H264/yuv420p、BT.709标签、AAC 48kHz双声道。输出2138148字节，SHA256 33b0ebe7cc2dd1c668c0f81e4b4d6be0c2386d66a21a94ecdc393c686dee265a。数学7001时刻×2条轨迹，四步长DOP853短程最大误差0.029066727701391754、0.0009573357668688412、4.948803922315022e-5、3.072963750940337e-6；轨迹NPZ SHA256 ed3ec7e1a6982ff1a0a136c32d133d7a57a43dcffead9f0b071e720bad833437与历史一致。三条真实standalone pdfLaTeX编译通过，无Missing character/LaTeX Error。240帧透明几何边界断言通过，跨帧最小[462,1418,1385,2412]、最大[487,1439,1389,2416]；qa_story严格解码及限定亮像素横向零越界，-14.87 LUFS-I、-3.63 dBTP。2张实际RGB参考帧（全局300、539）解码YCbCr比对最大MAE 0.174423225308642码值、P95 1码值，10色块自检通过，非校准显示或线性色彩终审。3张实际360×640压缩画面截图已生成，人工查看1.9秒截图：方程、水印完整，双翼可辨但轨迹偏暗、图表与标记偏小、留白大，未通过艺术终审。5秒边界RGB代理MAE 0.14396267361111112码值，邻近四步0.0701–0.1024；分段音轨边界PCM跳变0.002707049250602722，邻域P95 0.005913645029067993，分别256/512尾部填充；仅诊断，不保证无缝播放。
+
+复用join_preview位置参数模式拼接全部三个原件0–9秒540帧，严格解码YUV像素序列逐帧一致，PTS严格60fps、连续原PCM一次AAC编码，源样本[0,432000)，音轨start_pts=0、duration_ts=432000、time_base=1/48000。严格解码、限定亮像素横向零越界；-14.98 LUFS-I、-3.70 dBTP。输出5252089字节，SHA256 ba2ddee66e17ca88fc55e46efb6bc9b484c881741da2dc564bd795e43e7c44b5；解码序列SHA256 0533a9427cb0f20a854be02f2c751dc233072b8a27d852440c9a92d50dedc056。原三组归档测试20/20通过（五个测试/实现源码blob已与main核对，非全仓测试），日志SHA256 b78ca9f694733160ee16f68c18960f3c74d05fec71b0389e9cd2e9c4dadb5b69。
+
+凭据ZIP 55项完整性测试通过，17530531字节，SHA256 c7ef488c2195a7b84da332473e579d577aa778429beda4152c5c419589e6e855；此次包含三个原始视频及对应报告、9秒合并片段、当轮完整TeX及日志、NPZ、连续音轨、截图、实际运行源码和回归测试。会话交付，普通Git仅记录收据与源码，不存媒体原件。累计540/2700帧，剩2160帧；正式全长、Blender/Manim/Sculta生产链、物理真机、艺术90分及发布均未验收，仍PREVIEW_RENDERED、正式0/5、0/100。
+
+复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.lorenz_preview --width 2160 --fps 60 --start 5 --end 9 --out renders/EP021_M234/4k05-09`；按时间顺序用join_preview提供三个原始目录与完整score.wav。新增渲染240帧，拼接不重复计数。
