@@ -209,3 +209,14 @@ python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out rende
 python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out /path/to/EP001_M215/job24-42 --start 24 --end 42 --width 2160 --fps 60 --chunk-seconds 2 --growth --geometry-only --chunk-range 2 3
 ```
 上述2 3是下一个28–30秒任务，尚未实际执行。历史资产恢复使用 engine.geometry_inventory，输入可信manifest派生pins（含manifest_commit、node_asset和各section的interval、frames、source_path、sha256、report_sha256、distinct_renders、alpha_bounds_min/max、可选geometry_decoded_sequence_sha256），执行 `python -m engine.geometry_inventory /path/to/pins.json /path/to/reconciled`。实际核对九个媒体，恢复两个缺失或改变的报告为独立来源记录，非重新全量解码，不冒充原报告；实际全片拼接仍须验证输出解码像素。31秒1860帧合格几何，剩余28–42秒840帧。四条公式真实重新编译通过。正式标杆0/5、百集0/100；未执行新有声合成、全长Blender和物理手机验收。
+
+
+## M2.16 原生4K几何推进至35秒
+
+基于 main eb4971f491681c9655555354bb2817e5520e074a，恢复12个任务锁源码及真实GLB，原job_spec全部字段复核一致。直接使用既有alpha_pass两阶段串行命令，28–30、30–32秒共240个独立原生4K60状态实际渲染、无损编码及完整RGBA散列复验通过，无新增OOM。未伪造自动任务intent或receipt。28、30秒两处接缝前后三帧缩小后像素变化和数学顶点步进均处于邻域正常范围。11个几何源文件散列及媒体规格核对通过，累计35秒2100帧，剩余32–42秒600帧。见[质检](../episodes/EP001/qa.md)及[清单](../episodes/EP001/manifest.json)。源码恢复包仅为本地交付，12个锁定源码、GLB和原任务配置均保持原始字节，不在普通Git重复存储源码。
+
+本轮实测每段先执行--defer-encode再执行--resume-encode，复用原alpha_pass。新建剩余独立任务配置（只计划，尚未执行）：
+```sh
+python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out /path/to/EP001_M216/job32-42 --start 32 --end 42 --width 2160 --fps 60 --chunk-seconds 2 --growth --geometry-only --plan-only
+```
+下一实际区间使用同一配置去除--plan-only并添加--chunk-range 0 1。此前已合格媒体只复用，完整几何拼接必须逐段验证输出解码像素。未重新编译不变公式、未新增有声合成，正式0/5、0/100，统一Blender、4K全长母版、真机与90分艺术终审尚未完成。
