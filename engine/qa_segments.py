@@ -89,9 +89,15 @@ def main():
     p.add_argument('--groups', nargs='+', required=True)
     p.add_argument('--root', type=Path, help='Archive root; omit for record-only audit')
     p.add_argument('--chunk-seconds', default='3')
+    p.add_argument('--require-complete', action='store_true',
+                   help='Fail unless the entire timeline is covered by hash-matched originals; requires --root')
     a = p.parse_args()
+    if a.require_complete and a.root is None:
+        p.error('--require-complete requires --root')
     report = audit(json.loads(a.manifest.read_text(encoding='utf-8')), a.groups, a.root, a.chunk_seconds)
     print(json.dumps(report, indent=2, ensure_ascii=False))
+    if a.require_complete and not report['archive_coverage_complete']:
+        return 1
     if a.root is not None and any(s['archive'] != 'HASH_MATCH' for s in report['sections']):
         return 1
     return 0

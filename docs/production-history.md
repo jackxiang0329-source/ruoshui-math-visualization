@@ -320,3 +320,17 @@ python -m engine.qa_story --path renders/EP008_4k00-03/preview.mp4 --width 2160 
 凭据ZIP SHA256 249840211408992251154fd9f457f028aef01cd89b453d3e7a97a13849854761，2661888字节、52项ZIP完整性通过，含真实MP4、真实Sculta GLB、公式编译日志、截图、实际源码、归档报告与回归测试。正式全长拼接、Blender/Manim正式链路、真机和90分艺术门未执行，仍0/5、0/100。
 
 复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.hopf_preview --width 2160 --fps 60 --glb /path/to/verified-sphere.glb --start 29 --end 34 --out renders/EP008_M229/4k29-34`。回归：`python -m unittest discover -s tests -v`。归档检查：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 native_4k_m227 native_4k_m228 native_4k_m229a --root /path/to/archive`。缺失原件返回非零，仍输出恢复清单。
+
+## M2.29B 拼接前强制完整性门禁与数学/公式复验
+
+基线 main a175f73210bed229b0c5540b6315655d9f36c1cd。复用 engine/qa_segments.py，新增可选 `--require-complete`；必须同时给出 `--root`，且全部目标帧均有字节数和 SHA-256 匹配的原件时才返回 0。缺段或损坏/缺失原件返回 1；缺少 root 返回参数错误 2。默认阶段性审计语义不变。此门仅检查清单和原件散列，不代替解码、时序、接缝、色彩、音轨和正式质量门。
+
+本地实际复验：原始 qa_segments.py、test_qa_segments.py、hopf.py、formulas.tex 的 Git blob 与基线一致；修改后 engine blob d614a8e025392f0896d71558d676a834c03b7145、tests blob 340dd4452064c97164055396e7d27a32a36bb6d1。仅该测试模块通过5项 unittest（含严格CLI的参数错误、部分覆盖、完整覆盖、坏散列等分支）；非全仓测试。NumPy 2.3.5 执行原版 `python -m engine.hopf`，2304点、36对，单位范数平方误差5.551115123125783e-16，映射误差9.43689570931383e-16，圆半径极差1.5543122344752192e-15，细网格链接误差0.0001633145970643124，非链接对照 -5.53258108042665e-19。pdfTeX 1.40.26 实际逐条编译 F01–F05（article + amsmath, amssymb，独立临时文档），5/5成功，日志未见 Missing character 或 LaTeX Error；不是正式合成图层编译。未访问物理手机，未重新取得历史媒体、未新渲染、未运行完整 Blender/Manim/Sculta；记录覆盖仍2040/2700帧，正式0/5、0/100。
+
+已读取实际 manifest，历史记录完整覆盖 [0,34)，剩余 [34,45) 即660帧。待恢复旧原件和续渲染后，以包含所有实际分段组的严格命令替代阶段性命令用于全片拼接前置条件：
+
+```sh
+python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 native_4k_m227 native_4k_m228 native_4k_m229a --root /path/to/archive --require-complete
+```
+
+当前命令预期失败（尚缺34–45秒及本会话未取得的原件）；后续须纳入新分段组并先通过此门，再做媒体拼接/严格解码及人工验收。不得用此门单独认定成片。

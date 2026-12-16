@@ -1,5 +1,8 @@
 """Regression tests for recorded coverage vs actual archive availability."""
 import hashlib
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,6 +60,25 @@ class ArchiveCoverageTests(unittest.TestCase):
             self.assertTrue(result['archive_coverage_complete'])
             self.assertEqual(result['archive_recovery_required'], [])
             self.assertEqual(result['archive_unverified_recorded_frames'], 0)
+
+    def test_strict_cli_requires_full_hash_matched_archive(self):
+        with tempfile.TemporaryDirectory() as root:
+            p = Path(root)
+            f = p/'manifest.json'
+            cmd = [sys.executable, '-m', 'engine.qa_segments', str(f), '--groups', 'parts']
+            f.write_text(json.dumps(manifest([receipt('a.mp4', 0, 1)])))
+            (p/'a.mp4').write_bytes(b'good')
+            def run(*args):
+                return subprocess.run(cmd+list(args), capture_output=True, text=True)
+            self.assertEqual(run('--require-complete').returncode, 2)
+            self.assertEqual(run('--root', root).returncode, 0)
+            strict = run('--root', root, '--require-complete')
+            self.assertEqual(strict.returncode, 1)
+            self.assertEqual(json.loads(strict.stdout)['recorded_gap_frames'], 240)
+            f.write_text(json.dumps(manifest([receipt('a.mp4', 0, 5)])))
+            self.assertEqual(run('--root', root, '--require-complete').returncode, 0)
+            (p/'a.mp4').write_bytes(b'bad!')
+            self.assertEqual(run('--root', root, '--require-complete').returncode, 1)
 
     def test_invalid_intervals_and_paths_rejected(self):
         with self.assertRaises(ValueError):
