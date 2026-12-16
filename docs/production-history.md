@@ -248,3 +248,13 @@ python -m engine.alpha_composite --geometry /path/to/verified-full-geometry --ma
 python -m engine.qa_story --path renders/EP001_full_native4k/preview.mp4 --width 2160 --fps 60
 ```
 原有渲染与合成代码未改动，无新增分支。全部大媒体本地交付，不入普通Git；完整生产验收ZIP含源码快照、原始/恢复凭据及实际媒体审计。当前完整4K版实际后端为Sculta资产+VTK与真实公式，不能冒充全长Blender或电影级终审。仍保持M2、PREVIEW_RENDERED，正式0/5、0/100。下一阶段优先统一电影级视觉与Blender生产、真机及色彩验收，并在不降低正式标准的前提下推进其余四部标杆。
+
+
+## M2.21–M2.23 EP008 高清与原生4K生产
+
+M2.21实际45秒1080p60/2700帧通过工程与抽样BT.709编码色彩审计；M2.22扩展现有hopf_preview.py支持原生2160宽与区间渲染，从唯一TeX真源派生F01两行定义，实际3–4、27–29秒180帧通过。M2.23复用同一渲染器blob 5d2820b53b77e92d3bffae8a0fd1ca0ece302242，不修改已合格镜头的构图，实际新增0–3及4–9秒480帧，五公式每段真实编译、完整媒体解码、三个色彩参考帧及两张手机尺寸抽检通过。累计0–9、27–29秒11秒660帧，未进行整片拼接及音轨接缝验收；尚余9–27、29–45秒2040帧。math.md新增投影圆解析形状与连续间距下界，实际2304点复核通过。参见[EP008质检](../episodes/EP008/qa.md)及[清单](../episodes/EP008/manifest.json)。实测命令：
+```sh
+python -m engine.hopf_preview --glb renders/sculta_input/sphere.glb --width 2160 --fps 60 --start 0 --end 3 --out renders/EP008_4k00-03
+python -m engine.qa_story --path renders/EP008_4k00-03/preview.mp4 --width 2160 --fps 60 --start 0 --end 3
+```
+下一缺失区间9–15秒复用相同参数，只改变start/end和输出目录；未执行。正式全长Blender/Manim、线性色彩、真机及90分艺术门未完成，保持M2、正式0/5及0/100。大媒体本地归档，不进入普通Git。
