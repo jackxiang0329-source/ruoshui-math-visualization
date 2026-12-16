@@ -148,3 +148,27 @@ python -m engine.qa_story --path renders/EP001_blender_section_composite/preview
 python -m engine.static_hold renders/EP001_growth4k_joined/geometry.mkv /path/to/prior-joined-receipt.json renders/EP001_static10-16 --end 16
 ```
 完整细节见 [EP001质检](../episodes/EP001/qa.md) 与 [清单](../episodes/EP001/manifest.json)。仍为M2，正式0/5、0/100；全片母版、完整Blender动态及真机验收未完成。
+
+
+## M2.12 全长混合高清预览与19秒原生4K几何覆盖
+
+实际源媒体哈希匹配，按精确时间轴0–3、3–16、16–45秒组装45秒1080p60有声预览，中间13秒为真实Sculta/Blender，其他为原生VTK。编码前2700个YUV420P像素哈希逐帧一致，完整AAC音轨复制且解码PCM哈希一致，最终完整媒体质检通过。非全长Blender或无损成片。完整4K几何已覆盖0–16秒与42–45秒，共1140帧/19秒；本轮新增开场180个独立状态、结尾1个独立状态及179个同状态静态帧，均独立透明轮廓复验通过。3–16秒780帧无重编码几何拼接采用可信旧序列哈希与完整输出解码验证。参见[EP001质检](../episodes/EP001/qa.md)、[清单](../episodes/EP001/manifest.json)。
+
+复现纯几何模式（使用真实Sculta GLB）：
+```sh
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k00-03 --start 0 --end 3 --width 2160 --fps 60 --growth --geometry-only
+python -m engine.qa_alpha renders/EP001_4k00-03
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k42-45 --start 42 --end 45 --width 2160 --fps 60 --growth --geometry-only
+python -m engine.qa_alpha renders/EP001_4k42-45
+```
+几何拼接使用各自真实 report.json 和 geometry.mkv：
+```sh
+python -m engine.join_alpha --start 3 --end 16 --geometry-only --receipt-sequences --out renders/EP001_4k03-16 /path/to/verified03-10 /path/to/verified10-16
+```
+仅在两个输入report含独立既有审计的geometry_decoded_sequence_sha256时才复用该序列凭据；仍完整解码所有输出帧并按区间核对。否则省略--receipt-sequences，从输入重新解码。旧任务源码锁不可改写，不能将拼接证据冒充原独立分段凭据恢复。
+
+全长混合版用 engine.splice_preview，配置包含width=1080,height=1920,fps=60，segments每项含path,sha256,interval,source_interval,backend；audio含path及sha256。使用manifest中hybrid_hd_full的真实源哈希与对应区间，运行：
+```sh
+python -m engine.splice_preview /path/to/hybrid-config.json renders/EP001_hybrid45
+```
+3–16秒13秒4K有声合成已实际启动，但最后阶段容器访问异常，无法重新读取最终文件或质检报告，本轮记为NOT_VERIFIED，不列成品；仍保留先前7秒4K有声版。下一未覆盖原生几何区间16–42秒；全长Blender材质统一、正式4K母版、色彩、真机及90分艺术门未完成，正式0/5、0/100，保持M2。
