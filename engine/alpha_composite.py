@@ -30,7 +30,8 @@ def render(folder, archive, out, mobile_layout=False):
     growth_subtitles={4.5:'展开至一维 · 2个顶点',6.:'展开至二维 · 4个顶点',7.5:'展开至三维 · 8个顶点',9.:'展开至四维 · 16个顶点'}
     source=folder/'geometry.mkv'
     assert digest(source)==report['geometry_sha256']
-    # This fast compositor is limited to the verified binary-alpha VTK pass.
+    alpha_mode=report.get('alpha_mode','binary')
+    if alpha_mode not in ('binary','straight'): raise ValueError('unsupported alpha mode')
     assert report['frames']==total
     formulas=[s.strip() for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s.strip() and not s.lstrip().startswith('%')]
     eqs,records=formulas_from_manim(archive,formulas,k)
@@ -91,11 +92,18 @@ def render(folder, archive, out, mobile_layout=False):
             canvas=layers[shot].copy()
             # Optical glow derives only from native foreground; never estimate background from compressed RGB.
             band=rgba[top:bottom]; alpha=band[:,:,3]
-            foreground=cv2.bitwise_and(band[:,:,:3],band[:,:,:3],mask=alpha)
+            if alpha_mode=='straight':
+                a=alpha[:,:,None].astype(np.float32)/255
+                foreground=np.rint(band[:,:,:3]*a).astype(np.uint8)
+            else:
+                foreground=cv2.bitwise_and(band[:,:,:3],band[:,:,:3],mask=alpha)
             small=cv2.resize(foreground,(135,95),interpolation=cv2.INTER_AREA)
             glow=cv2.resize(cv2.GaussianBlur(small,(0,0),1.8),(w,bottom-top),interpolation=cv2.INTER_LINEAR)
             base=cv2.addWeighted(canvas[top:bottom],1.,glow,.70 if mobile_layout else .55,0)
-            cv2.copyTo(foreground,alpha,base)
+            if alpha_mode=='straight':
+                base=np.clip(base*(1-a)+foreground,0,255).astype(np.uint8)
+            else:
+                cv2.copyTo(foreground,alpha,base)
             canvas[top:bottom]=base
             if shot[3]>=0:
                 idx=shot[3]; mask=masks[idx]; eh,ew=mask.shape; x=cx-ew//2; y=round((192 if mobile_layout else 211)*k)+(round((83 if mobile_layout else 57)*k)-eh)//2
@@ -114,7 +122,7 @@ def render(folder, archive, out, mobile_layout=False):
     finally:
         dec.stdout.close(); enc.stdin.close(); codes=[dec.wait(),enc.wait()]
         if any(codes): raise RuntimeError(f'codec failure {codes}')
-    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':total,'source_interval':interval,'width':w,'height':h,'fps':fps,'geometry':'native RGBA VTK + real Sculta GLB','formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'coordinate_growth':growth,'growth_seconds':GROW_SECONDS if growth else None,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
+    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':total,'source_interval':interval,'width':w,'height':h,'fps':fps,'geometry':report.get('geometry_backend','native RGBA VTK + real Sculta GLB'),'alpha_mode':alpha_mode,'formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'coordinate_growth':growth,'growth_seconds':GROW_SECONDS if growth else None,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
     (out/'composite.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n'); print(result,flush=True)
 
 
