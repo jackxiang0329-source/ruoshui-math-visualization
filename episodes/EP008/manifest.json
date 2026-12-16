@@ -82,7 +82,7 @@
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
     "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
     "native_4k_samples": "PASS_180_PARTIAL_FRAMES",
-    "native_4k_production": "PASS_PARTIAL_840_RECORDED_FRAMES"
+    "native_4k_production": "PASS_PARTIAL_1200_RECORDED_FRAMES"
   },
   "published": false,
   "hd_preview": {
@@ -614,6 +614,197 @@
     "receipt_bundle_bytes": 1809034,
     "oom_kill_new": 0,
     "source_note": "Renderer and mathematical, formula, score, asset, media/color QA modules byte-identical to main; local VTK helper and timeline extracts use the main functions/constants; color_pipeline local whitespace differs. Source extracts preserved in receipt ZIP, not changes to repository.",
+    "physical_phone": "NOT_RUN",
+    "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "full_4k_audio": "NOT_RUN"
+  },
+  "native_4k_m226": {
+    "status": "PASS_PARTIAL_360_NEW_FRAMES",
+    "baseline_commit": "e1bfc1b142f6cd229c8f9c101f14dc7eb29ba8f5",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "frames": 360,
+    "coverage_intervals": [
+      [
+        12,
+        18
+      ]
+    ],
+    "coverage_seconds": 6,
+    "cumulative_recorded_frames": 1200,
+    "cumulative_recorded_intervals": [
+      [
+        0,
+        18
+      ],
+      [
+        27,
+        29
+      ]
+    ],
+    "cumulative_remaining_frames": 1500,
+    "cumulative_remaining_intervals": [
+      [
+        18,
+        27
+      ],
+      [
+        29,
+        45
+      ]
+    ],
+    "backend": "NumPy + VTK native offscreen + recovered real Sculta GLB + pdfLaTeX",
+    "asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "rechecked_previous_video_sha256": "54565385ccafc6993aa329344339335863c5deb5bf9e2086a5e42f466212be34",
+    "rechecked_previous_receipt_bundle_sha256": "e32f56e62f37824664ea57c88b4bb8fefecce761e194bc03dd15a5c4bf48e59d",
+    "sections": [
+      {
+        "interval": [
+          12,
+          15
+        ],
+        "frames": 180,
+        "bytes": 295504,
+        "sha256": "d5cb4ccc0fa586699412988f9eb9674ec38284b57b90ce3a147cd2a72e6f82bc",
+        "path": "EP008_M226/4k12-15/preview.mp4",
+        "elapsed_seconds": 53.19,
+        "marker_map_error": 1.3877787807814457e-15,
+        "alpha_bounds_min": [
+          599,
+          1298,
+          1537,
+          2268
+        ],
+        "alpha_bounds_max": [
+          602,
+          1301,
+          1539,
+          2270
+        ],
+        "lufs_i": -15.16,
+        "true_peak_dbtp": -4.44,
+        "report_sha256": "c08a90475808fbe731236a9d6583951bb819de3e24f3737831a2fa69ce861656",
+        "media_audit_sha256": "31d2fdab292a4c46140196442c510e6e21f7b49ba7e5cbdfe40214786cd74da1",
+        "color_audit_sha256": "5435d1eef99a223e2160c6fb8017788e3f048c1fecfb801615574a25042ac803",
+        "color_max_mae": 0.08331597222222223,
+        "color_max_p95": 1,
+        "color_reference_frames": 1,
+        "seam_audit_sha256": "fc7f559a278254b54d78c6edc7ec213ecc5fc48e24c561d97f314d9a7e5b5721",
+        "mobile_sha256": [
+          "3ddd6638d634ac9b1a69444f4cff193ce10e6223f4fb7ea68f82b929931894af",
+          "b4692acc62b602a0a711ca282a596e05dd6e4f9210e669fcde5268c4edb32438"
+        ],
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242"
+      },
+      {
+        "interval": [
+          15,
+          18
+        ],
+        "frames": 180,
+        "bytes": 413572,
+        "sha256": "a7f9119eeb1e1d1dab1bea26d7a223220a47a8c0038a1360c508bf02f02f7e1d",
+        "path": "EP008_M226/4k15-18/preview.mp4",
+        "elapsed_seconds": 51.01,
+        "marker_map_error": 2.3869795029440866e-15,
+        "alpha_bounds_min": [
+          281,
+          1607,
+          1603,
+          2212
+        ],
+        "alpha_bounds_max": [
+          292,
+          1618,
+          1627,
+          2231
+        ],
+        "lufs_i": -15.84,
+        "true_peak_dbtp": -3.64,
+        "report_sha256": "1fa5a8ee753979979351cb0f39a3b47a0b632fa7a1511a158212b6807ced14b1",
+        "media_audit_sha256": "6d93b52a45472d37ba365e405de41d96b7d2905746368a89b2586677a4c97b94",
+        "color_audit_sha256": "9dcf2264b4d8f376498618fbb1ed4f5001ca9559f41cbbf6a10fa1a1a641958b",
+        "color_max_mae": 0.09134982638888889,
+        "color_max_p95": 1,
+        "color_reference_frames": 2,
+        "seam_audit_sha256": "fbd430b315f467578c856ddc4de6ee926c314228898e21a199879ece4131d038",
+        "mobile_sha256": [
+          "d0f08d74036cb6d380bb09961dd4fa89c46ba8dcbfeb5ed2f274bcdef71d4337",
+          "23e5fd74a45f68c9fa569f1d06c3e27d6d046afab2b2aeb3dc9508de84118f5a"
+        ],
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242"
+      }
+    ],
+    "math": {
+      "samples_per_run": 2304,
+      "pairs_per_run": 36,
+      "norm_error": 5.551115123125783e-16,
+      "map_error": 9.43689570931383e-16,
+      "link_fine_error": 0.0001633145970643124
+    },
+    "formula_compile": "PASS_5_PER_SECTION",
+    "decoded_frames": 360,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "color": {
+      "status": "PASS_SAMPLED_ENCODED_COLOR",
+      "reference_frames": 3,
+      "max_mae": 0.09134982638888889,
+      "max_p95": 1,
+      "scope": "not calibrated display or linear-light production"
+    },
+    "seams": {
+      "source_blob": "606a28df4210da866259c838deeed4c8bf48b82a",
+      "status": "MEASURED_NOT_FINAL_APPROVAL",
+      "boundary_12": {
+        "rgb_mae": 0.028835358796296295,
+        "nearby_rgb_mae": [
+          0.00035734953703703704,
+          0.00006799768518518518,
+          0.007045717592592593,
+          0.003057002314814815
+        ],
+        "pcm_jump": 0.010375164449214935,
+        "nearby_pcm_p95": 0.006910222768783569,
+        "nearby_pcm_max": 0.0277148075401783
+      },
+      "boundary_15": {
+        "rgb_mae": 6.065730613425926,
+        "nearby_rgb_mae": [
+          0.0012630208333333332,
+          0.001009837962962963,
+          0.023446180555555557,
+          0.017486979166666666
+        ],
+        "pcm_jump": 0.0017844662070274353,
+        "nearby_pcm_p95": 0.008757519163191318,
+        "nearby_pcm_max": 0.028535805642604828,
+        "planned_shot_cut": true
+      },
+      "decoded_samples_per_channel": 144384,
+      "expected_samples_per_channel": 144000,
+      "diagnostic_trim_samples": 384,
+      "negative_tests": {
+        "incompatible_video": "PASS",
+        "invalid_window": "PASS"
+      },
+      "scope": "edge measurements only; not final mux approval"
+    },
+    "mobile_proxy": {
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY",
+      "dimensions": [
+        360,
+        640
+      ],
+      "frames": 4
+    },
+    "receipt_sha256": "a49e688ba4eab62e880f01d962ab09dc6e58a4fa1d63799c0e8fc33154528533",
+    "receipt_bundle_sha256": "20e5aa343ef87c680e652a76969cbec94d1ea4c09c5c2f826150c1ac8856871a",
+    "receipt_bundle_bytes": 3184377,
+    "oom_kill_new": 0,
+    "source_note": "Unchanged main renderer and principal modules. Reused M2.25 local VTK helper/timeline extracts and whitespace variant of color_pipeline; exact executed local sources in receipt ZIP. New qa_seams.py local Git blob verified against repository object.",
     "physical_phone": "NOT_RUN",
     "full_blender_manim": "NOT_RUN",
     "formal_master": "NOT_RUN",

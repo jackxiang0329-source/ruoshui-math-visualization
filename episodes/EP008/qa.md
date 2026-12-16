@@ -47,3 +47,15 @@
 累计历史记录840帧/14秒（0–12、27–29秒），剩1860帧/31秒（12–27、29–45秒）。本轮仅新180帧，不重新核验历史660帧、不做全长拼接、音频接缝、完整Blender/Manim、物理手机或90分正式质量门。正式仍0/5、0/100。
 
 复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.hopf_preview --width 2160 --fps 60 --glb /path/to/verified-sphere.glb --start 9 --end 12 --out renders/EP008_M225/4k09-12`。续渲染清单：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 --chunk-seconds 3`。归档路径以manifest为准。
+
+## M2.26 原生4K续渲染12–18秒与可复用接缝质检
+
+基线 main e1bfc1b142f6cd229c8f9c101f14dc7eb29ba8f5。本地实际复核M2.25媒体、凭据ZIP及Sculta GLB SHA256均匹配清单，其他历史四段媒体未取得，未重绘。保持hopf_preview.py blob 5d2820b53b77e92d3bffae8a0fd1ca0ece302242及数学、公式、音频、资产、QA模块，复用M2.25实际运行的VTK辅助与timeline摘录及color_pipeline空白变体；未修改正式渲染器，实际运行源码留于凭据包。
+
+实际两段原生2160×3840/60fps、H264/AAC 48kHz双声道：12–15秒180帧53.19秒/295504字节/SHA256 d5cb4ccc0fa586699412988f9eb9674ec38284b57b90ce3a147cd2a72e6f82bc；15–18秒180帧51.01秒/413572字节/SHA256 a7f9119eeb1e1d1dab1bea26d7a223220a47a8c0038a1360c508bf02f02f7e1d。每段真实编译5条公式并通过2304点数学采样、36组链接积分回归，细网格积分误差0.0001633145970643124、相位映射误差最大2.3869795029440866e-15。360帧实际透明几何轮廓、限定亮像素横向安全区与完整解码通过；响度分别-15.16/-15.84 LUFS-I、真峰值-4.44/-3.64 dBTP。BT.709标签齐全，3张实际RGB参考帧色彩核验最大YCbCr MAE 0.09134982638888889、P95 1码值，色卡自检通过。四张实际360×640解码截图目检，公式完整、品牌清晰，球面偏小、后侧节点遮挡、圆环较清晰但构图留白大、15秒硬切；未做电影级艺术终审。截图提取一次因FFmpeg时间参数 .7 格式无效，改为0.7后成功，无视频重绘、无新增OOM。
+
+新增共享 engine/qa_seams.py（本地实测Git blob 606a28df4210da866259c838deeed4c8bf48b82a），FFmpeg解码相邻段边缘各3帧及浮点PCM，对分辨率、fps、像素格式、编解码、音频规格与采样网格作检查，输出接缝和邻域RGB差、PCM幅度变化；实际两组相邻段正例及不兼容视频规格、非法音频窗口两个负例通过。12秒接缝RGB MAE 0.028835358796296295码值、PCM跳变0.010375164449214935（邻域P95 0.006910222768783569，最大0.0277148075401783）；15秒原计划镜头硬切RGB MAE 6.065730613425926码值，PCM跳变0.0017844662070274353。各段解码144384采样/声道，目标144000，诊断按视频时长去除384个尾部采样。未宣称无缝拼接；建议全长使用连续源音轨一次编码，不直接拼接分段AAC，再验收同步与响度。该工具仅为边缘诊断，未检验全长PTS连续性或实际真机播放。
+
+凭据ZIP SHA256 20e5aa343ef87c680e652a76969cbec94d1ea4c09c5c2f826150c1ac8856871a，3184377字节，ZIP完整性通过；含真实MP4、公式编译日志、参考帧、截图、实测报告及源码。本轮新360帧/6秒，累计记录1200帧/20秒（0–18、27–29秒），余1500帧/25秒（18–27、29–45秒）。历史原件仅复验M2.25段，不宣称所有历史文件已恢复；正式Blender/Manim、全长拼接、手机真机与90分艺术门未执行，正式仍0/5、0/100。
+
+续渲染清单：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 --chunk-seconds 3`。接缝检查：`python -m engine.qa_seams /path/to/left.mp4 /path/to/right.mp4`；先用清单校验源区间相邻，工具本身不推断全局时间轴。
