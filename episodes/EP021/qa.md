@@ -55,3 +55,18 @@
 凭据ZIP 55项完整性测试通过，17530531字节，SHA256 c7ef488c2195a7b84da332473e579d577aa778429beda4152c5c419589e6e855；此次包含三个原始视频及对应报告、9秒合并片段、当轮完整TeX及日志、NPZ、连续音轨、截图、实际运行源码和回归测试。会话交付，普通Git仅记录收据与源码，不存媒体原件。累计540/2700帧，剩2160帧；正式全长、Blender/Manim/Sculta生产链、物理真机、艺术90分及发布均未验收，仍PREVIEW_RENDERED、正式0/5、0/100。
 
 复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.lorenz_preview --width 2160 --fps 60 --start 5 --end 9 --out renders/EP021_M234/4k05-09`；按时间顺序用join_preview提供三个原始目录与完整score.wav。新增渲染240帧，拼接不重复计数。
+
+
+## M2.35 续渲染9–15秒、双轨迹数学复验及连续15秒合并
+
+基线 main c4a4c69fda0bd248e1b268228c9bab12014671b0。重读百集总纲、制作标准、单集模板及本集分镜，复用 lorenz_preview.py blob b2236037b31bcec8dafebc4342c84d8c2b0162ff、数学内核、TeX、音轨、媒体及拼接工具，本地核心源码blob均与远端一致；VTK/timeline辅助仍沿用以前的摘录，非完整克隆。核对上一轮三个原件、9秒拼接视频及55项凭据ZIP的SHA256均与清单一致，不重绘旧540帧。当前容器可用VTK 9.6.2、NumPy 2.3.5、SciPy 1.17.0、pdfLaTeX、FFmpeg；未检测到Blender/Manim/Sculta CLI，仍为后备渲染。
+
+新9–15秒真实原生2160×3840/60fps、360帧，169.99秒（含计算、编译、渲染与编码），H264/yuv420p、BT.709标签、AAC 48kHz双声道。文件2518450字节，SHA256 b273b0d7709a4e3db92436ffc33dc02fe10cce5bcd56380d6d8249620838758a。7001时刻×2轨迹数学回归通过，原始轨迹NPZ散列 ed3ec7e1a6982ff1a0a136c32d133d7a57a43dcffead9f0b071e720bad833437 与历史一致，完整原创PCM音轨SHA256 5cb0526c4a78e9542399b48cdc9c75d64cee100461e6543bdec9b8e615556c89 与历史一致。三条真实standalone pdfLaTeX编译无Missing character/LaTeX Error。360帧透明几何边界断言通过，跨帧最小[458,1432,1389,2412]、最大[469,1443,1389,2412]；qa_story严格解码、限定亮像素横向越界0帧，-14.92 LUFS-I/-4.61 dBTP。三张真实RGB参考帧（全局540、582、899）解码YCbCr比对最大MAE 0.1594458912037037码值、P95 1，色块自检通过，非校准显示或线性色彩终审。四张360×640实际压缩视频截图已生成，人工查看2.9秒截图，参数公式、水印及双翼完整，轨迹偏暗、图表标记偏小、留白较多。9秒为分镜规定的标题及公式换镜，RGB代理边界MAE 2.076697048611111，邻近四步0.0246–0.0422；分段音轨边界PCM跳变0.006464879494160414，邻域P95 0.007470671366900205，分别512/768尾部填充；仅诊断，非物理手机无缝播放保证。
+
+新增 tests/test_lorenz.py（blob 5e07e21290a20eeaafe8113d1a4c42b90fd67d5f，远端与本地一致），实际独立求解两组DOP853参考路径，验证生产步长两路径网格误差及图表log10距离的收敛。前8个模型时间单位，两路径最大误差4.948803922315022e-5、4.9488017070097144e-5；四步长log10距离最大误差0.0009731747167229798、2.4777424145305815e-5、1.0435051933654904e-6、5.9311040523368774e-8。新增2/2通过，日志SHA256 4d7231125bf8190a45b3aff8be77cecd557f835af0b39bac2c024ed6c53490da；原三组归档20/20通过，日志SHA256 98c17de434e2e2448036433525ccdfaab9eb1ae0f52b700a9c5cca9c0960efb4。合计22项，非全仓测试，不证明全程误差或李雅普诺夫指数。
+
+复用join_preview位置参数模式实际拼接四个原件0–15秒900帧，解码YUV逐帧序列完全一致，PTS严格60fps，原PCM源样本[0,720000)一次AAC编码，音轨start_pts=0、duration_ts=720000、time_base=1/48000；严格完整解码、限定亮像素横向越界0帧，-14.92 LUFS-I/-3.70 dBTP。输出7768932字节，SHA256 d34b84f5a3bd13eca38398525f8d6f3eb23b1daf259cedd95f39ca41d9f05e05；解码序列SHA256 c0f79a81610bfd6a58846ca2179b2f8277092f87b8154f6aec597cdb370fbd92。
+
+凭据ZIP62项完整性通过，23577721字节SHA256 3d79a03061648762e3cd7185eb6bc4487e8bea951bc87285f7a3bca013f27b9a，包括四个原件和报告、15秒合并片段、新片段真实TeX/PDF/日志、NPZ、完整原创音轨、截图、实际运行源码、回归日志。会话交付，普通Git保存源码和收据，未发布。累计900/2700帧（33.33%），剩1800帧；正式全长、Blender/Manim/Sculta生产链、校准色彩、物理真机、艺术90分质量门及发布仍未验收。PREVIEW_RENDERED，正式0/5、0/100。
+
+复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.lorenz_preview --width 2160 --fps 60 --start 9 --end 15 --out renders/EP021_M235/4k09-15`；按时间顺序用join_preview提供四个原始目录及完整score.wav；`python -m unittest discover -s tests -p test_lorenz.py -v`。仅新增360帧，拼接不重复计数。
