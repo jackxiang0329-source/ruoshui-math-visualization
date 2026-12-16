@@ -83,7 +83,8 @@
     "native_4k_opening": "PASS_180_ALPHA_FRAMES",
     "native_4k_join_03_16": "PASS_780_DECODED_FRAMES",
     "native_4k_composite_03_16": "PASS_PARTIAL_780_FRAMES",
-    "native_4k_rotation_16_20": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH"
+    "native_4k_rotation_16_20": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
+    "native_4k_rotation_20_24": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -1036,21 +1037,107 @@
           "followup_source_blob": "04e189816ca72dc986d8d69463a47ec10e501aa0",
           "followup_validation": "PY_COMPILE_AND_AST_ONLY",
           "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            20,
+            22
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M214/4k20-22/geometry.mkv",
+            "bytes": 37507933,
+            "sha256": "74fe8ba785767cce33eb6e6a01e5e6463a0bb02c7ddb268617460240ef1de3d5",
+            "decoded_sequence_sha256": "0f21420ca7817753ee73295c497d8112a5c4a050f02b6a5b0500bf0a7c43c170"
+          },
+          "alpha_bounds_min": [
+            355,
+            1500,
+            1392,
+            2464
+          ],
+          "alpha_bounds_max": [
+            400,
+            1545,
+            1452,
+            2524
+          ],
+          "render_stage_seconds": 54.68,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "fad9860c75ec5687b99de7377dcb270a15580223f6283699dae0ac8306bb9f5d",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "c300ace91ba354f08a117937e512f47eaeadc624b29fb936140cef520333413c",
+          "alpha_audit_sha256": "33f13a8aed4893a9600232e58cc3db1772352abaaeab6311cd3ee2cd3582ab16",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "ec7145701b200bd7f99c334e34dd134105cdb628",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
+          },
+          "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            22,
+            24
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M214/4k22-24/geometry.mkv",
+            "bytes": 35698057,
+            "sha256": "85d304f72aae57e1c0a0c6b5e8fdd03ee477b59771cd71c712a6d8fc8b8c12e6",
+            "decoded_sequence_sha256": "e32825908b5b1d94037d9e7aef436e09f4ec3b1077de1f24d9c87ced711b21eb"
+          },
+          "alpha_bounds_min": [
+            400,
+            1465,
+            1391,
+            2524
+          ],
+          "alpha_bounds_max": [
+            435,
+            1499,
+            1392,
+            2525
+          ],
+          "render_stage_seconds": 44.7,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "502f66d11d9d4fc59dfb7e343b3d0c6c9ceafa4233d5e965feb7829611122ed0",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "2b30a4f35bee97010f6f9cb36117e31343a8f6606d0ad852e08a779a88a5b6d2",
+          "alpha_audit_sha256": "8f272764e0792622ca4a0455b467d78e84ced1593303a5dd6ad839a6002581af",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "ec7145701b200bd7f99c334e34dd134105cdb628",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
+          },
+          "formal_master": "NOT_RUN"
         }
       ],
       "coverage_intervals": [
         [
           0,
-          20
+          24
         ],
         [
           42,
           45
         ]
       ],
-      "coverage_seconds": 23,
-      "coverage_frames": 1380,
-      "remaining_seconds": 22,
+      "coverage_seconds": 27,
+      "coverage_frames": 1620,
+      "remaining_seconds": 18,
       "source_blobs": {
         "engine/alpha_pass.py": "8ad3a4b678267b477fb7dd4f25ebb1710adbe242",
         "engine/qa_alpha.py": "4d7a1908601127b6fb1387499592973d120ea4ac"
@@ -1058,7 +1145,7 @@
       "formal_master": "NOT_RUN",
       "distinct_rendered_states_this_round": 181,
       "new_frames_this_round": 360,
-      "remaining_frames": 1320,
+      "remaining_frames": 1080,
       "last_round_new_frames": 240,
       "last_round_distinct_verified_renders": 240
     },
@@ -1187,6 +1274,53 @@
         "physical_phone": "NOT_RUN",
         "formal_master": "NOT_RUN"
       }
+    },
+    "m214_recovery": {
+      "status": "PASS_TWO_MANUAL_DURABLE_CHUNKS",
+      "source_index_sha256": "e40942ef0bd20fbf06e498004a587fa2c7eb4baab30dfa7f6c0df0fcfac72206",
+      "receipt_bundle_sha256": "516a610449c1ee1bbb5e938c160a80786427343308de7e976a9b773cfaecc61a",
+      "valid_source_sections": 7,
+      "invalid_joined_copy": {
+        "expected_sha256": "042c05dd101538aeb6792b80126e2f7ea2a15156bd7187449b95ad97fb1c405d",
+        "actual_sha256": "770c72e0a22956dfeca28e9a11b771dffd60c29736dfd1abc56fe3e411265adc",
+        "actual_bytes": 158121984,
+        "status": "REJECTED_CURRENT_COPY",
+        "original_03_10_sha256": "ee39d0ebe5a06604a93a46f900ea898f2735f183154797bfda47214cb110dc2d",
+        "original_10_16_sha256": "6de900dc1377a73d3bd6f0fee1984966874763d88ba8222ebd3f7d1c7e3a53d1",
+        "source_hashes_verified": true,
+        "rejoin": "NOT_RUN"
+      },
+      "durable_chunk_orchestrator": {
+        "source_blob": "754beb7617502a73a0fe0c9462d68967eb8f5452",
+        "test_scope": "actual audited media receipts and mocked subprocess dispatch; plan-only actual run",
+        "end_to_end_new_job": "NOT_RUN",
+        "remaining_plan": {
+          "interval": [
+            24,
+            42
+          ],
+          "chunks": 9,
+          "frames": 1080,
+          "sha256": "4c7fc4a335fe72ac63c9bd8361eabc228d820b19265e09073e256aaccf2675c3",
+          "status": "PLAN_ONLY"
+        }
+      },
+      "math_crosscheck": {
+        "interval": [
+          20,
+          42
+        ],
+        "samples": 1320,
+        "projection_max_abs_error": 0,
+        "vertex_norm_max_abs_error": 4.440892098500626e-16,
+        "edge_length_max_abs_error": 4.440892098500626e-16,
+        "min_denominator": 2.5857865234253063,
+        "min_projected_edge": 0.8304691956944958
+      },
+      "oom_kill_before": 1,
+      "oom_kill_after": 1,
+      "formula_recompile": "NOT_RUN_GEOMETRY_ONLY",
+      "phone": "NOT_RUN"
     }
   },
   "blender_growth_candidate": {
