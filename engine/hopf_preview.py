@@ -26,17 +26,21 @@ def markers_at(t):
     return z,project(z)
 
 
-def render(width,fps,out,glb=None):
-    start=time.monotonic(); W,H,FPS=width,width*16//9,fps; k=W/540; total=45*FPS
+def render(width,fps,out,glb=None,first=0,last=45):
+    if not 0<=first<last<=45 or any(round(t*fps)!=t*fps for t in (first,last)): raise ValueError("invalid frame interval")
+    start=time.monotonic(); W,H,FPS=width,width*16//9,fps; k=W/540; total=round((last-first)*FPS)
     curves,base,math=verify(); out=Path(out); out.mkdir(parents=True,exist_ok=True)
     pending=out/'preview.pending.mp4'; pending.unlink(missing_ok=True); (out/'report.json').unlink(missing_ok=True)
     np.savez_compressed(out/'fibers.npz',curves=curves,base=base)
     eqs=[]; formulas=[]; text_boxes=[]
     for i,s in enumerate(Path('episodes/EP008/formulas.tex').read_text().splitlines()):
-        path=out/f'F{i+1:02}.png'; eq=compile_formula(s,path); scale=min(368*k/eq.width,91*k/eq.height)
+        path=out/f'F{i+1:02}.png'; display=s
+        if i==0:
+            display=r'\begin{gathered}S^3=\{(z_1,z_2)\in\mathbb C^2:\\|z_1|^2+|z_2|^2=1\}\end{gathered}'
+        eq=compile_formula(display,path); scale=min(368*k/eq.width,91*k/eq.height)
         eq=eq.resize((max(1,round(eq.width*scale)),max(1,round(eq.height*scale))),Image.Resampling.LANCZOS); eqs.append(eq)
-        formulas.append({'tex':s,'png_sha256':digest(path),'display_size':list(eq.size)})
-    yy,xx=np.mgrid[:H,:W]; glow=np.exp(-(((xx-238*k)/(215*k))**2+((yy-470*k)/(300*k))**2))
+        formulas.append({'tex':s,'display_tex':display,'png_sha256':digest(path),'display_size':list(eq.size)})
+    yy,xx=np.ogrid[:H,:W]; glow=np.exp(-(((xx-238*k)/(215*k))**2+((yy-470*k)/(300*k))**2))
     bg=Image.fromarray(np.stack([5+glow*12,10+glow*18,23+glow*38],-1).astype(np.uint8)).convert('RGBA'); del yy,xx,glow
     layers=[]
     for s in SHOTS:
@@ -64,12 +68,12 @@ def render(width,fps,out,glb=None):
     cam=r.GetActiveCamera(); cam.ParallelProjectionOn(); cam.SetWindowCenter(.12,0)
     grab=vtk.vtkWindowToImageFilter(); grab.SetInput(win); grab.SetInputBufferTypeToRGBA(); grab.ReadFrontBufferOff()
     score=make_score(out/'score.wav'); target=out/'preview.mp4'
-    enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',str(score),'-filter_threads','1','-vf',MATRIX_FILTER,'-c:v','libx264','-threads','2','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',*COLOR_ARGS,'-af','volume=10.4dB','-c:a','aac','-b:a','192k','-movflags','+faststart',str(pending)],stdin=subprocess.PIPE)
-    bounds=[]; marker_error=0.; capture=[round((s[0]+.7)*FPS) for s in SHOTS]+[total-1]
+    enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-ss',str(first),'-t',str(last-first),'-i',str(score),'-filter_threads','1','-vf',MATRIX_FILTER,'-c:v','libx264','-threads','1' if W==2160 else '2','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',*COLOR_ARGS,'-af','volume=10.4dB','-c:a','aac','-b:a','192k','-movflags','+faststart',str(pending)],stdin=subprocess.PIPE)
+    bounds=[]; marker_error=0.; capture=[round((s[0]+.7)*FPS) for s in SHOTS if first<=s[0]+.7<last]+[round(last*FPS)-1]
     try:
         try:
-            for f in range(total):
-                t=f/FPS; j=next(i for i,s in enumerate(SHOTS) if s[0]<=t<s[1]); s=SHOTS[j]; count=s[2]; angle=.65+.42*np.sin(2*np.pi*t/45); back=np.array([np.cos(angle),np.sin(angle),.6]); back/=np.linalg.norm(back); right=np.cross([0.,0.,1.],back); right/=np.linalg.norm(right); up=np.cross(back,right)
+            for local in range(total):
+                f=round(first*FPS)+local; t=f/FPS; j=next(i for i,s in enumerate(SHOTS) if s[0]<=t<s[1]); s=SHOTS[j]; count=s[2]; angle=.65+.42*np.sin(2*np.pi*t/45); back=np.array([np.cos(angle),np.sin(angle),.6]); back/=np.linalg.norm(back); right=np.cross([0.,0.,1.],back); right/=np.linalg.norm(right); up=np.cross(back,right)
                 z,points=markers_at(t); marker_error=max(marker_error,float(np.max(np.abs(hopf(z)-base))))
                 assert marker_error<1e-12
                 for i in range(len(curves)):
@@ -90,12 +94,12 @@ def render(width,fps,out,glb=None):
             if code: raise RuntimeError('encoder failed')
         info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(pending)])); v=next(s for s in info['streams'] if s['codec_type']=='video'); a=next(s for s in info['streams'] if s['codec_type']=='audio')
         assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(W,H,f'{FPS}/1',total)
-        assert abs(float(a['duration'])-45)<.05 and abs(float(info['format']['duration'])-45)<.05
+        assert abs(float(a['duration'])-(last-first))<.05 and abs(float(info['format']['duration'])-(last-first))<.05
         metadata=assert_metadata(v); pending.replace(target)
     finally: pending.unlink(missing_ok=True)
-    report={'status':'PREVIEW_ONLY','frames':len(bounds),'width':W,'height':H,'fps':FPS,'duration':45,'math':math,'marker_map_error':marker_error,'node_asset':asset,'formulas':formulas,'text_boxes':text_boxes,'reference_frames':capture,'color_metadata':metadata,'alpha_bounds_min':np.min(bounds,0).tolist(),'alpha_bounds_max':np.max(bounds,0).tolist(),'sha256':digest(target),'fibers_sha256':digest(out/'fibers.npz'),'elapsed_seconds':round(time.monotonic()-start,2)}
+    report={'status':'PREVIEW_ONLY','frames':len(bounds),'width':W,'height':H,'fps':FPS,'duration':last-first,'source_interval':[first,last],'math':math,'marker_map_error':marker_error,'node_asset':asset,'formulas':formulas,'text_boxes':text_boxes,'reference_frames':capture,'color_metadata':metadata,'alpha_bounds_min':np.min(bounds,0).tolist(),'alpha_bounds_max':np.max(bounds,0).tolist(),'sha256':digest(target),'fibers_sha256':digest(out/'fibers.npz'),'elapsed_seconds':round(time.monotonic()-start,2)}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(report,flush=True)
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--width',type=int,choices=[540,720,1080],default=540); p.add_argument('--fps',type=int,choices=[30,60],default=30); p.add_argument('--out',default='renders/EP008_hopf'); p.add_argument('--glb',type=Path); a=p.parse_args(); render(a.width,a.fps,a.out,a.glb)
+    p=argparse.ArgumentParser(); p.add_argument('--width',type=int,choices=[540,720,1080,2160],default=540); p.add_argument('--fps',type=int,choices=[30,60],default=30); p.add_argument('--out',default='renders/EP008_hopf'); p.add_argument('--glb',type=Path); p.add_argument('--start',type=float,default=0); p.add_argument('--end',type=float,default=45); a=p.parse_args(); render(a.width,a.fps,a.out,a.glb,a.start,a.end)
