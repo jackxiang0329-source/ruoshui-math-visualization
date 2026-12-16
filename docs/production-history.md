@@ -200,3 +200,12 @@ render_chunks.py 已接入--geometry-only持久两阶段任务管理，实际媒
 python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out renders/EP001_4k24-42 --start 24 --end 42 --width 2160 --fps 60 --chunk-seconds 2 --growth --geometry-only --plan-only
 ```
 实际执行时去除--plan-only，并用--chunk-range 0 1等半开区间逐段推进；保持源码、环境、任务配置不变且串行执行。当前正式标杆0/5、百集0/100，完整4K成片、统一Blender、物理手机、色彩及90分艺术门未完成。
+
+
+## M2.15 自动分段生产实际运行
+
+实际运行24–42秒锁定任务的首两个两秒分段，240个原生4K60独立数学状态，持久原始帧、串行编码、独立RGBA一致性审计均通过；同任务再次运行2段直接复用、0段重绘。新版任务锁SHA256 2ea0398c7db0304436b4eaf6cb42852d25dfdb44652ceb00508f5a9b80033b3d（同步公共VTK模块后新建，不篡改旧锁）。实际媒体与凭据见[清单](../episodes/EP001/manifest.json)和[质检](../episodes/EP001/qa.md)。保留任务目录后，同环境与源码执行：
+```sh
+python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out /path/to/EP001_M215/job24-42 --start 24 --end 42 --width 2160 --fps 60 --chunk-seconds 2 --growth --geometry-only --chunk-range 2 3
+```
+上述2 3是下一个28–30秒任务，尚未实际执行。历史资产恢复使用 engine.geometry_inventory，输入可信manifest派生pins（含manifest_commit、node_asset和各section的interval、frames、source_path、sha256、report_sha256、distinct_renders、alpha_bounds_min/max、可选geometry_decoded_sequence_sha256），执行 `python -m engine.geometry_inventory /path/to/pins.json /path/to/reconciled`。实际核对九个媒体，恢复两个缺失或改变的报告为独立来源记录，非重新全量解码，不冒充原报告；实际全片拼接仍须验证输出解码像素。31秒1860帧合格几何，剩余28–42秒840帧。四条公式真实重新编译通过。正式标杆0/5、百集0/100；未执行新有声合成、全长Blender和物理手机验收。
