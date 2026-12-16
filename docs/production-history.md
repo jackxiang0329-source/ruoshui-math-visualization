@@ -370,3 +370,22 @@ python -m engine.join_preview --manifest episodes/EP008/manifest.json --groups n
 ```
 
 本轮Blender/Manim/Sculta CLI不在PATH，未运行正式三维渲染、真机、艺术终审或发布；正式0/5、0/100，EP008保持PREVIEW_RENDERED。下一步恢复全部14段媒体与报告及连续音轨，再执行上述入口。
+
+
+## M2.31 历史原件按散列恢复与端到端复验
+
+基线 main baa623a614ed6bd516ef583126ea8f3cd2991e90。复核上一轮 qa_segments、join_preview 和 test_manifest_join 三个本地文件的 Git blob 与远程一致；本地 FFmpeg 7.1.5、VTK 9.6.2、NumPy 2.3.5、pdfTeX 1.40.26 可用，Blender/Manim/Sculta CLI 不在 PATH，GitHub 直连 DNS 未返回地址。读取 EP008 最新清单确认8组14段、时间轴2700帧的历史记录；本地检索与文件库标题检索未取得历史成片原件（不代表其他存储不存在），本轮没有新增EP008数学场景帧或45秒拼接。
+
+新增共享 engine/recover_archive.py（blob 0a254fe04369930b700eef398da7fa17e3e4f91e），复用 qa_segments 的时间轴和完整归档门禁。可扫描目录与单独指定的ZIP，按字节数和SHA256识别改名媒体；不直接解压ZIP成员路径，只写清单固定路径。默认dry-run不写入；--apply只创建缺失文件，不覆盖冲突原件或报告；报告必须与清单的区间、帧数、媒体规格和散列一致才可复制，不能凭空生成。恢复后再次审计并执行join_folders预检；原件完整但报告缺失时仍禁止拼接。仅支持常规MP4/ZIP、同目录report.json；未验证嵌套ZIP、Windows/非硬链接文件系统、并发归档写入或超大文件的内存占用，运行时应保持源目录稳定。不是完整媒体解码或正式质量门。
+
+新增 tests/test_recover_archive.py（blob 3f51a1280eef84232f602e958139caa705328751），本地实际运行现有两组归档测试及新增七项，共20/20通过（非全仓测试），包括dry-run、改名恢复、重复执行、ZIP穿越成员不解压、错散列拒绝、冲突原件/报告保留、报告不符不放行。测试日志SHA256 6d687779c9713efe21b7fbf61cd5e0e2a9f3ae971f9e12fefa3dd2d0b885c4e4。使用上一轮真实540×960/60fps两段各60帧的合成测试矩形MP4，改名打包ZIP（SHA256 8543c834ee4decef4311876a6fd2885b09db8a5e1a83ff04cd86fa4f0908287a），从空目录恢复120/120帧及两份报告，预检通过；随后复用join_preview实际合成，120帧解码像素序列散列与M2.30一致 de99fa0a8a3f55ad75cbb8686bfa75c500e1b7a899b558c54d4dbf6b06ce3983，PTS精确60fps，48kHz双声道AAC一次编码，duration_ts=96000、time_base=1/48000，限定亮像素横向零越界。默认增益实测-11.42 LUFS-I，偏离目标；测试音轨改用--gain-db 6.8后实测-15.01 LUFS-I、-14.01 dBTP，输出SHA256 42907d52fae1b340c6a2a19e8b694e4c0c2348aa02ab1130f5681abe66a10e5a。该增益只适用于测试素材，不更改EP008正式音轨增益。以上为恢复与拼接集成测试，不是EP008成片或新增数学场景渲染。
+
+EP008 hopf.py（blob 29a0931e506105bbf1a4bd052abaa0372fff4d7d）实际重跑2304点、36对Gauss积分，单位范数平方误差5.551115123125783e-16、映射误差9.43689570931383e-16、投影圆半径极差1.5543122344752192e-15、细网格链接误差0.0001633145970643124。公式真源 blob ea70a5318e8a01723117317c6c34518545d65f55，复用上一轮从该真源生成的五份独立article测试TeX实际重新编译5/5，未见Missing character或LaTeX Error；非正式Manim合成图层。
+
+恢复实际历史包的命令（将路径替换为真实下载目录或ZIP，可重复--source；先dry-run，再加--apply）：
+
+```sh
+python -m engine.recover_archive episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 native_4k_m227 native_4k_m228 native_4k_m229a native_4k_m229c --root /path/to/archive --source /path/to/old-bundle.zip
+```
+
+预检通过后才使用M2.30的完整清单拼接入口。当前未运行正式Blender/Manim/Sculta生产链、未执行物理手机或90分艺术质量门，正式0/5、0/100不变。下一步实际取得历史凭据ZIP/原件和连续源音轨，避免重复渲染已经记录的区间。
