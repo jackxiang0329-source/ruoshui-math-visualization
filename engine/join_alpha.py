@@ -67,6 +67,23 @@ def probe(path, spec, frames, codec, pixel_format, count=True):
         raise ValueError('media timing mismatch')
 
 
+def pinned_geometry_sequence(folder, report):
+    proof=report.get('geometry_decoded_sequence_sha256')
+    path=folder/'alpha-audit.json'
+    if path.exists():
+        audit=json.loads(path.read_text())
+        if (audit.get('status') not in ('PASS_GEOMETRY_ALPHA_ONLY','PASS_PREVIEW_ALPHA_ONLY')
+                or audit.get('source_report_sha256')!=digest(folder/'report.json')
+                or audit.get('geometry_sha256')!=report['geometry_sha256']
+                or audit.get('decoded_alpha_frames')!=report['frames']
+                or audit.get('decoded_pixel_format')!='bgra'):
+            raise ValueError('independent alpha audit does not match source receipt')
+        audited=audit['geometry_decoded_sequence_sha256']
+        if proof is not None and proof!=audited: raise ValueError('conflicting sequence receipts')
+        proof=audited
+    return proof
+
+
 def join(folders, out, start, end, geometry_only=False, receipt_sequences=False):
     folders=[Path(p).resolve() for p in folders]; out=Path(out).resolve()
     if out in folders or len(set(folders))!=len(folders):
@@ -85,7 +102,7 @@ def join(folders, out, start, end, geometry_only=False, receipt_sequences=False)
                 src=p/name
                 if digest(src)!=r[key]: raise ValueError(f'input hash mismatch: {src}')
                 probe(src,spec,r['frames'],codec,fmt,count=False)
-                proof=r.get('geometry_decoded_sequence_sha256') if receipt_sequences and name=='geometry.mkv' else None
+                proof=pinned_geometry_sequence(p,r) if receipt_sequences and name=='geometry.mkv' else None
                 if proof is not None:
                     if len(proof)!=64 or any(c not in '0123456789abcdef' for c in proof): raise ValueError('invalid pinned sequence hash')
                     method='pinned receipt'
