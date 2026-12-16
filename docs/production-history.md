@@ -131,3 +131,20 @@ python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out rende
 ```
 当前任务本地job.json、7个receipt.json及对应实际媒体必须保留，才能断点复用；后续同环境/同源码执行 --chunk-range 0 3、--chunk-range 10 45（也可进一步细分）。全长拼接仅在45段齐备时自动执行。任意改变已锁源文件、工具版本、字体或模型会拒绝当前任务，不可伪造凭据。当前真实资产及各段哈希已写入 [EP001清单](../episodes/EP001/manifest.json)。
 独立[Blender增长矩阵](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49595565240) 接入同一数学构造函数、相机投影居中与边界回读，4个增长段各49个原生1080p60连续帧，64样本；本轮尚未取得此新任务产物。完整Blender 4K与真机未执行。五部完整预览、正式0/5，仍处于M2。
+
+
+## M2.11 正式Blender生长复验与13秒实际合成
+
+四组[Blender生长任务](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/runs/49595565240) 全部成功，原196张1080p60/64样本RGBA与原FFV1本地独立复验通过。按共享数学状态复用停留帧，3–16秒780帧由196个真实来源帧和584个精确静态停留组成，扩展公共直通Alpha合成器后实际生成13秒有声1080p60，完整媒体工程质检通过。原7秒4K拼接资产仍可访问，独立7段媒体未恢复；用其终态原生4K帧进行10–16秒360帧精确静态复用，数学与像素检查通过。原4K几何覆盖3–16秒共13秒，未进行13秒4K视频拼接/有声合成。不能冒充原45段任务全部通过。
+
+复现需实际四个GitHub归档及对应manifest中的report/motion/asset哈希。用 engine.audit_growth_archive 分别复验，收集四份audit记录为按STARTS顺序排列的JSON数组，再执行：
+```sh
+python -m engine.blender_growth_pass --audits /path/to/blender-audits.json --out renders/EP001_blender_section /path/to/point-to-line.zip /path/to/line-to-square.zip /path/to/square-to-cube.zip /path/to/cube-to-tesseract.zip
+python -m engine.alpha_composite --geometry renders/EP001_blender_section --manim-zip /path/to/manim.zip --out renders/EP001_blender_section_composite --mobile-layout
+python -m engine.qa_story --path renders/EP001_blender_section_composite/preview.mp4 --width 1080 --fps 60 --start 3 --end 16
+```
+原生4K静态延伸使用实际原始拼接几何及与manifest相符的receipt JSON（source_interval、width、height、fps、frames、growth、node_asset、geometry_sha256）：
+```sh
+python -m engine.static_hold renders/EP001_growth4k_joined/geometry.mkv /path/to/prior-joined-receipt.json renders/EP001_static10-16 --end 16
+```
+完整细节见 [EP001质检](../episodes/EP001/qa.md) 与 [清单](../episodes/EP001/manifest.json)。仍为M2，正式0/5、0/100；全片母版、完整Blender动态及真机验收未完成。
