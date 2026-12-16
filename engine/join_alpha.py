@@ -31,6 +31,8 @@ def validate(reports, start, end):
             raise ValueError('mixed specification or asset')
         if bool(r.get('growth',False)) != growth:
             raise ValueError('mixed coordinate growth modes')
+        if r.get('alpha_mode','binary') != first.get('alpha_mode','binary'):
+            raise ValueError('mixed alpha conventions')
         cursor = b
     if cursor != end:
         raise ValueError('incomplete interval')
@@ -61,7 +63,7 @@ def probe(path, spec, frames, codec, pixel_format):
         raise ValueError('media timing mismatch')
 
 
-def join(folders, out, start, end):
+def join(folders, out, start, end, geometry_only=False):
     folders=[Path(p).resolve() for p in folders]; out=Path(out).resolve()
     if out in folders or len(set(folders))!=len(folders):
         raise ValueError('duplicate input or output aliases input')
@@ -69,9 +71,11 @@ def join(folders, out, start, end):
     spec=validate(reports,start,end); frames=sum(r['frames'] for r in reports)
     out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
     checks=[]
+    media=[('geometry.mkv','geometry_sha256','ffv1','bgra')]
+    if not geometry_only: media.append(('preview.mp4','preview_sha256','h264','yuv420p'))
     with tempfile.TemporaryDirectory(dir=out,prefix='join-') as temp:
         tmp=Path(temp)
-        for name, key, codec, fmt in [('geometry.mkv','geometry_sha256','ffv1','bgra'),('preview.mp4','preview_sha256','h264','yuv420p')]:
+        for name, key, codec, fmt in media:
             expected=[]; listing=[]
             for p,r in zip(folders,reports):
                 src=p/name
@@ -83,6 +87,7 @@ def join(folders, out, start, end):
                 # ffconcat uses single-quoted paths with escaped embedded apostrophes.
                 listing.append("file '"+str(src).replace("'","'\\''")+"'\n")
                 listing.append(f"duration {r['frames']/spec[2]:.9f}\n")
+                print(f'checked {p.name} {name} {len(hashes)} frames',flush=True)
             playlist=tmp/'inputs.txt'; playlist.write_text(''.join(listing))
             target=tmp/name
             subprocess.run(['ffmpeg','-y','-v','error','-xerror','-f','concat','-safe','0','-i',str(playlist),'-map','0:v:0','-c','copy',str(target)],check=True)
@@ -95,14 +100,15 @@ def join(folders, out, start, end):
             'width':spec[0],'height':spec[1],'fps':spec[2], 'node_asset':reports[0]['node_asset'],
             'alpha_bounds_min':[min(r['alpha_bounds_min'][i] for r in reports) for i in range(4)],
             'alpha_bounds_max':[max(r['alpha_bounds_max'][i] for r in reports) for i in range(4)],
-            'geometry_sha256':checks[0]['sha256'],'preview_sha256':checks[1]['sha256'],
-            'chunks':[{'interval':r['source_interval'],'geometry_sha256':r['geometry_sha256'],'preview_sha256':r['preview_sha256']} for r in reports],
-            'decoded_sequence_checks':checks,'growth':bool(reports[0].get('growth',False)),'status':'JOINED_PREVIEW_ONLY'}
+            'geometry_sha256':checks[0]['sha256'],
+            'chunks':[{'interval':r['source_interval'],'geometry_sha256':r['geometry_sha256'],**({'preview_sha256':r['preview_sha256']} if 'preview_sha256' in r else {})} for r in reports],
+            'decoded_sequence_checks':checks,'growth':bool(reports[0].get('growth',False)),'alpha_mode':reports[0].get('alpha_mode','binary'),'status':'JOINED_GEOMETRY_ONLY' if geometry_only else 'JOINED_PREVIEW_ONLY'}
+    if not geometry_only: report['preview_sha256']=checks[1]['sha256']
     pending=out/'report.json.tmp'; pending.write_text(json.dumps(report,indent=2)+'\n'); pending.replace(out/'report.json')
     print(json.dumps(report,indent=2),flush=True)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--start',type=int,required=True); p.add_argument('--end',type=int,required=True)
-    p.add_argument('--out',required=True); p.add_argument('chunks',nargs='+'); a=p.parse_args()
-    join(a.chunks,a.out,a.start,a.end)
+    p.add_argument('--out',required=True); p.add_argument('--geometry-only',action='store_true'); p.add_argument('chunks',nargs='+'); a=p.parse_args()
+    join(a.chunks,a.out,a.start,a.end,a.geometry_only)
