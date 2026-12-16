@@ -93,5 +93,42 @@
     "sculta_blender_manim": "NOT_RUN",
     "formal_score": "NOT_RUN"
   },
-  "published": false
+  "published": false,
+  "native_4k_m232": {
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "backend": "VTK 9.6.2 + NumPy + SciPy RK4 + pdfLaTeX + FFmpeg; no Blender/Manim/Sculta execution",
+    "sections": [
+      {
+        "path": "EP021_M232/4k00-03/preview.mp4",
+        "interval": [
+          0,
+          3
+        ],
+        "frames": 180,
+        "bytes": 1855654,
+        "sha256": "7681c15b85fb93a48109efad3abcac1a683e1d33837fd43b2cab56f31db97425",
+        "elapsed_seconds": 105.26,
+        "lufs_i": -14.89,
+        "true_peak_dbtp": -3.87,
+        "qa": "PARTIAL_PREVIEW_CHECKS_PASS",
+        "video_pts_grid_exact": true,
+        "geometry_unsafe_frames": 0,
+        "bright_band_unsafe_x_frames": 0,
+        "physical_phone": "NOT_RUN",
+        "formal_master": "NOT_RUN"
+      }
+    ],
+    "formula_compile": "PASS_3_FORMULAS",
+    "source_blob": "b2236037b31bcec8dafebc4342c84d8c2b0162ff",
+    "source_commit": "ed5046ec84bf33ae2f418ec8da4fba232525cabf",
+    "trajectory_sha256": "ed3ec7e1a6982ff1a0a136c32d133d7a57a43dcffead9f0b071e720bad833437",
+    "evidence": {
+      "filename": "EP021_M232_evidence.zip",
+      "bytes": 10019497,
+      "sha256": "7af3dbced3a3b68e760bab590f8fce51a6dc8676cfc0d189d1dbb3ed442a5b93",
+      "storage": "conversation delivery; not tracked by Git"
+    }
+  }
 }
