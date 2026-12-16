@@ -49,21 +49,25 @@ def frame_hashes(path, pixel_format):
             if line and not line.startswith('#')]
 
 
-def probe(path, spec, frames, codec, pixel_format):
-    p = subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format',
+def sequence_digest(hashes):
+    return hashlib.sha256(('\n'.join(hashes)+'\n').encode()).hexdigest()
+
+
+def probe(path, spec, frames, codec, pixel_format, count=True):
+    p = subprocess.run(['ffprobe','-v','error',*(['-count_frames'] if count else []),'-show_streams','-show_format',
                         '-of','json',str(path)],check=True,stdout=subprocess.PIPE,text=True)
     j=json.loads(p.stdout); streams=j['streams']; w,h,fps=spec
     if len(streams)!=1:
         raise ValueError('expected one silent video stream')
     s=streams[0]
-    if (s['width'],s['height'],s['codec_name'],s['pix_fmt'],int(s['nb_read_frames'])) != (w,h,codec,pixel_format,frames):
+    if (s['width'],s['height'],s['codec_name'],s['pix_fmt']) != (w,h,codec,pixel_format) or (count and int(s['nb_read_frames'])!=frames):
         raise ValueError('media specification mismatch')
     from fractions import Fraction
     if Fraction(s['r_frame_rate']) != fps or abs(float(j['format']['duration'])-frames/fps) > .002:
         raise ValueError('media timing mismatch')
 
 
-def join(folders, out, start, end, geometry_only=False):
+def join(folders, out, start, end, geometry_only=False, receipt_sequences=False):
     folders=[Path(p).resolve() for p in folders]; out=Path(out).resolve()
     if out in folders or len(set(folders))!=len(folders):
         raise ValueError('duplicate input or output aliases input')
@@ -80,27 +84,37 @@ def join(folders, out, start, end, geometry_only=False):
             for p,r in zip(folders,reports):
                 src=p/name
                 if digest(src)!=r[key]: raise ValueError(f'input hash mismatch: {src}')
-                probe(src,spec,r['frames'],codec,fmt)
-                hashes=frame_hashes(src,fmt)
-                if len(hashes)!=r['frames']: raise ValueError('input decode count mismatch')
-                expected.extend(hashes)
+                probe(src,spec,r['frames'],codec,fmt,count=False)
+                proof=r.get('geometry_decoded_sequence_sha256') if receipt_sequences and name=='geometry.mkv' else None
+                if proof is not None:
+                    if len(proof)!=64 or any(c not in '0123456789abcdef' for c in proof): raise ValueError('invalid pinned sequence hash')
+                    method='pinned receipt'
+                else:
+                    hashes=frame_hashes(src,fmt)
+                    if len(hashes)!=r['frames']: raise ValueError('input decode count mismatch')
+                    proof=sequence_digest(hashes); method='fresh decode'
+                expected.append((r['frames'],proof,method))
                 # ffconcat uses single-quoted paths with escaped embedded apostrophes.
                 listing.append("file '"+str(src).replace("'","'\\''")+"'\n")
                 listing.append(f"duration {r['frames']/spec[2]:.9f}\n")
-                print(f'checked {p.name} {name} {len(hashes)} frames',flush=True)
+                print(f'checked {p.name} {name} {r["frames"]} frames ({method})',flush=True)
             playlist=tmp/'inputs.txt'; playlist.write_text(''.join(listing))
             target=tmp/name
             subprocess.run(['ffmpeg','-y','-v','error','-xerror','-f','concat','-safe','0','-i',str(playlist),'-map','0:v:0','-c','copy',str(target)],check=True)
-            probe(target,spec,frames,codec,fmt)
+            probe(target,spec,frames,codec,fmt,count=False)
             actual=frame_hashes(target,fmt)
-            if actual!=expected: raise ValueError(f'decoded pixel sequence mismatch: {name}')
-            checks.append({'name':name,'decoded_frames':len(actual),'sequence_sha256':hashlib.sha256(('\n'.join(actual)+'\n').encode()).hexdigest(),'sha256':digest(target)})
+            if len(actual)!=frames: raise ValueError('output decode count mismatch')
+            cursor=0; proofs=[]
+            for count,proof,method in expected:
+                if sequence_digest(actual[cursor:cursor+count])!=proof: raise ValueError(f'decoded pixel sequence mismatch: {name}')
+                cursor+=count; proofs.append({'frames':count,'sequence_sha256':proof,'method':method})
+            checks.append({'name':name,'decoded_frames':len(actual),'sequence_sha256':sequence_digest(actual),'sha256':digest(target),'section_proofs':proofs})
         for c in checks: (tmp/c['name']).replace(out/c['name'])
     report={'source_interval':[start,end],'frames':frames,'distinct_renders':sum(r['distinct_renders'] for r in reports),
             'width':spec[0],'height':spec[1],'fps':spec[2], 'node_asset':reports[0]['node_asset'],
             'alpha_bounds_min':[min(r['alpha_bounds_min'][i] for r in reports) for i in range(4)],
             'alpha_bounds_max':[max(r['alpha_bounds_max'][i] for r in reports) for i in range(4)],
-            'geometry_sha256':checks[0]['sha256'],
+            'geometry_sha256':checks[0]['sha256'],'geometry_decoded_sequence_sha256':checks[0]['sequence_sha256'],
             'chunks':[{'interval':r['source_interval'],'geometry_sha256':r['geometry_sha256'],**({'preview_sha256':r['preview_sha256']} if 'preview_sha256' in r else {})} for r in reports],
             'decoded_sequence_checks':checks,'growth':bool(reports[0].get('growth',False)),'alpha_mode':reports[0].get('alpha_mode','binary'),'status':'JOINED_GEOMETRY_ONLY' if geometry_only else 'JOINED_PREVIEW_ONLY'}
     if not geometry_only: report['preview_sha256']=checks[1]['sha256']
@@ -110,5 +124,5 @@ def join(folders, out, start, end, geometry_only=False):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--start',type=int,required=True); p.add_argument('--end',type=int,required=True)
-    p.add_argument('--out',required=True); p.add_argument('--geometry-only',action='store_true'); p.add_argument('chunks',nargs='+'); a=p.parse_args()
-    join(a.chunks,a.out,a.start,a.end,a.geometry_only)
+    p.add_argument('--out',required=True); p.add_argument('--geometry-only',action='store_true'); p.add_argument('--receipt-sequences',action='store_true',help='Use independently trusted decoded BGRA sequence SHA256 receipts; always decode and verify every output frame'); p.add_argument('chunks',nargs='+'); a=p.parse_args()
+    join(a.chunks,a.out,a.start,a.end,a.geometry_only,a.receipt_sequences)
