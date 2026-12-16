@@ -82,7 +82,7 @@
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
     "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
     "native_4k_samples": "PASS_180_PARTIAL_FRAMES",
-    "native_4k_production": "PASS_PARTIAL_2040_RECORDED_FRAMES"
+    "native_4k_production": "PASS_2700_RECORDED_FRAMES_ARCHIVE_INCOMPLETE"
   },
   "published": false,
   "hd_preview": {
@@ -1246,6 +1246,213 @@
     "receipt_bundle_bytes": 2661888,
     "oom_kill_new": 0,
     "source_note": "Renderer unchanged; reused previous helper extracts and color_pipeline whitespace variant. Actual local source and original verified Sculta GLB included in receipt ZIP.",
+    "physical_phone": "NOT_RUN",
+    "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "full_4k_audio": "NOT_RUN"
+  },
+  "native_4k_m229c": {
+    "status": "PASS_PARTIAL_660_NEW_FRAMES",
+    "baseline_commit": "b72f6ab0cfb00511126b41a31588eb877909424e",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "frames": 660,
+    "coverage_intervals": [
+      [
+        34,
+        45
+      ]
+    ],
+    "coverage_seconds": 11,
+    "cumulative_recorded_frames": 2700,
+    "cumulative_recorded_intervals": [
+      [
+        0,
+        45
+      ]
+    ],
+    "cumulative_remaining_frames": 0,
+    "cumulative_remaining_intervals": [],
+    "backend": "NumPy 2.3.5 + VTK 9.6.2 offscreen + recovered Sculta GLB + pdfLaTeX + FFmpeg 7.1.5",
+    "asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "sections": [
+      {
+        "interval": [
+          34,
+          35
+        ],
+        "frames": 60,
+        "bytes": 365505,
+        "sha256": "b1d6b36317a0ad566bcd232bca494a133f8be38bcd9c3377f67480993ba67422",
+        "path": "EP008_M229C/4k34-35/preview.mp4",
+        "elapsed_seconds": 17.29,
+        "marker_map_error": 2.3869795029440866e-15,
+        "alpha_bounds_min": [
+          277,
+          1623,
+          1388,
+          2449
+        ],
+        "alpha_bounds_max": [
+          277,
+          1623,
+          1389,
+          2450
+        ],
+        "lufs_i": -15.27,
+        "true_peak_dbtp": -5.97,
+        "max_mae": 0.16566502700617283,
+        "max_p95": 1,
+        "report_sha256": "c6e024dc965ec9a5785fb2faa1ed67e5254e75790801e05867087c8f811e000d",
+        "audit_sha256": "31bc683706d9e38109d593a65a8015020a090278ba61925804dbd9becdc793af"
+      },
+      {
+        "interval": [
+          35,
+          38
+        ],
+        "frames": 180,
+        "bytes": 1196039,
+        "sha256": "cc13dd71d990a34cb9c2b13bcc96e1fa76802330b3856e9c989cdf882c04b1fa",
+        "path": "EP008_M229C/4k35-38/preview.mp4",
+        "elapsed_seconds": 40.38,
+        "marker_map_error": 2.4980018054066022e-15,
+        "alpha_bounds_min": [
+          271,
+          1623,
+          1387,
+          2441
+        ],
+        "alpha_bounds_max": [
+          277,
+          1629,
+          1398,
+          2450
+        ],
+        "lufs_i": -15.25,
+        "true_peak_dbtp": -3.5,
+        "max_mae": 0.182235725308642,
+        "max_p95": 1,
+        "report_sha256": "775f30a77df3c150d854aedfaf86867547b50194dc0496e8190bc18b5075135a",
+        "audit_sha256": "708ea54decfe7928a6186c334cac0cb369f143dc98125f30399c7166953a2a62"
+      },
+      {
+        "interval": [
+          38,
+          42
+        ],
+        "frames": 240,
+        "bytes": 1769910,
+        "sha256": "cd05c60135aaab884d2300da30c9e0c82f716fffe9f8fe8910bd2253d982584a",
+        "path": "EP008_M229C/4k38-42/preview.mp4",
+        "elapsed_seconds": 53.66,
+        "marker_map_error": 4.385380947269368e-15,
+        "alpha_bounds_min": [
+          271,
+          1623,
+          1398,
+          2419
+        ],
+        "alpha_bounds_max": [
+          277,
+          1629,
+          1419,
+          2441
+        ],
+        "lufs_i": -15.19,
+        "true_peak_dbtp": -3.51,
+        "max_mae": 0.18129918981481483,
+        "max_p95": 1,
+        "report_sha256": "3e21987b6139e1623d66aa0632adbb561b933b91f52655175da02bdf9c8b49ae",
+        "audit_sha256": "9f4ca25b082e98511e075594ea6e0e1c586b90367ab9b228e8b62ff8c0c9637b"
+      },
+      {
+        "interval": [
+          42,
+          45
+        ],
+        "frames": 180,
+        "bytes": 1395689,
+        "sha256": "15aa0377c6d81f899df186c1577b0d5478b03d8fb9e42781f2e0d7f5afd53844",
+        "path": "EP008_M229C/4k42-45/preview.mp4",
+        "elapsed_seconds": 39.93,
+        "marker_map_error": 3.9968028886505635e-15,
+        "alpha_bounds_min": [
+          271,
+          1623,
+          1419,
+          2400
+        ],
+        "alpha_bounds_max": [
+          277,
+          1623,
+          1438,
+          2419
+        ],
+        "lufs_i": -14.92,
+        "true_peak_dbtp": -3.23,
+        "max_mae": 0.17755208333333333,
+        "max_p95": 1,
+        "report_sha256": "f3d7f2507420a8387eca53e8d1b8503bdb9d00347c58ca74ea9cc54abeb1b36e",
+        "audit_sha256": "c2766fd233510e15807594e6ae36837a3f2096fbc7c77f832df437f285fd9759"
+      }
+    ],
+    "math": {
+      "samples": 2304,
+      "pairs": 36,
+      "norm_error": 5.551115123125783e-16,
+      "map_error": 9.43689570931383e-16,
+      "link_fine_error": 0.0001633145970643124
+    },
+    "formula_compile": "PASS_5_FORMULAS_PER_SEGMENT",
+    "decoded_frames": 660,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "color": {
+      "reference_frames": 12,
+      "max_mae": 0.182235725308642,
+      "max_p95": 1,
+      "scope": "sampled decoded reference; not calibrated display or linear-light production"
+    },
+    "mobile_proxy": {
+      "dimensions": [
+        360,
+        640
+      ],
+      "generated_frames": 12,
+      "visually_reviewed_frames": 4,
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY"
+    },
+    "assembly": {
+      "interval": [
+        34,
+        45
+      ],
+      "frames": 660,
+      "video_packet_hash_differences": 4,
+      "vcl_nal_hashes_identical": true,
+      "video_pts_exact_60fps": true,
+      "audio_duration": 11,
+      "sha256": "0583ba22836b5f9403865ec38598cbd2ec133b04fb2569b1d1c7e642617f27ba",
+      "bytes": 4727990,
+      "path": "EP008_M229C/EP008_34-45_4k60.mp4",
+      "scope": "partial 11-second assembly; strict decode passed; no video reencoding"
+    },
+    "archive_scope": {
+      "current_session_hash_matched_frames": 660,
+      "current_session_unavailable_recorded_frames": 2040,
+      "previous_session_hash_matched_frames": 1380,
+      "previous_session_missing_frames": 660,
+      "full_archive_coverage": "NOT_VERIFIED"
+    },
+    "receipt_bundle_sha256": "b993649532ccc8b09093f8a7508d401b682c209123e9969de483fd7400fc6a5c",
+    "receipt_bundle_bytes": 25686580,
+    "receipt_bundle_storage": "local conversation delivery; not tracked by Git",
+    "local_render_source_sha256": "7b87a186d6a1f09e9abc371f28f79381f5bdc7a0e3fc72f7854b02bfbdd932dd",
+    "local_audit_source_sha256": "6ae3d598f2a24214e59347af88a625c1a506a05cbfea3758eeae052c2902e22d",
+    "source_note": "Local adaptation of existing renderer and audit, not identical source blobs; first one-second script was parameterized for remaining intervals with same 34–35s computation. Math and formula blobs matched main. No duplicate engine committed.",
+    "oom_kill_new": 0,
     "physical_phone": "NOT_RUN",
     "full_blender_manim": "NOT_RUN",
     "formal_master": "NOT_RUN",
