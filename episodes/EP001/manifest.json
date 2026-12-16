@@ -77,7 +77,9 @@
     "blender_growth": "PASS_196_RENDERED_FRAMES_LOCAL_REAUDIT",
     "growth_4k_composite": "PASS_PARTIAL_420_FRAMES",
     "blender_growth_section": "PASS_PARTIAL_780_FRAMES",
-    "growth_4k_static_extension": "PASS_360_STATIC_REUSED_FRAMES"
+    "growth_4k_static_extension": "PASS_360_STATIC_REUSED_FRAMES",
+    "hybrid_hd_full": "PASS_2700_FRAMES",
+    "native_4k_ending": "PASS_180_ALPHA_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -919,6 +921,54 @@
       "joined_13s": "NOT_RUN",
       "audio_4k_extension": "NOT_RUN",
       "formal_master": "NOT_RUN"
+    },
+    "native_4k_additional_sections": {
+      "status": "PARTIAL_GEOMETRY_ONLY",
+      "sections": [
+        {
+          "interval": [
+            42,
+            45
+          ],
+          "frames": 180,
+          "distinct_renders": 1,
+          "exact_static_holds": 179,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M212/4k42-45/geometry.mkv",
+            "sha256": "380390f1630c4d190bdd42c754257323794bf4b45b33ad4bb6b10d173bb84689",
+            "bytes": 61924094
+          },
+          "alpha_bounds": [
+            356,
+            1544,
+            1418,
+            2498
+          ],
+          "render_and_encode_seconds": 101.87,
+          "full_alpha_audit": "PASS"
+        }
+      ],
+      "coverage_intervals": [
+        [
+          3,
+          16
+        ],
+        [
+          42,
+          45
+        ]
+      ],
+      "coverage_seconds": 16,
+      "coverage_frames": 960,
+      "remaining_seconds": 29,
+      "source_blobs": {
+        "engine/alpha_pass.py": "8ad3a4b678267b477fb7dd4f25ebb1710adbe242",
+        "engine/qa_alpha.py": "4d7a1908601127b6fb1387499592973d120ea4ac"
+      },
+      "formal_master": "NOT_RUN"
     }
   },
   "blender_growth_candidate": {
@@ -1090,5 +1140,83 @@
       "engine/alpha_composite.py": "a02f929818a83685ab8e7ca066a4b23ae06f309d"
     },
     "formal_master": "NOT_RUN"
+  },
+  "hybrid_hd_full": {
+    "status": "HYBRID_PREVIEW_CHECKS_PASS",
+    "path": "EP001_M212/hybrid45/preview.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "frames": 2700,
+    "duration_seconds": 45,
+    "bytes": 10112826,
+    "sha256": "990f1a53ce2df656f8bace68749a882f8104c078be450fcad6cb3618e91e7c4b",
+    "segments": [
+      {
+        "interval": [
+          0,
+          3
+        ],
+        "backend": "VTK/Sculta",
+        "source_frame_range": [
+          0,
+          180
+        ],
+        "sha256": "97fbd8de4484fba4e8ce970b809b30ecbfd4e98f0e8eb1f5d280667d381d4f93"
+      },
+      {
+        "interval": [
+          3,
+          16
+        ],
+        "backend": "Blender Cycles/Sculta",
+        "source_frame_range": [
+          0,
+          780
+        ],
+        "sha256": "a2a15e28191e74ed6f3e60f735be2a78c49c5c9803400ac355b9062836ef7b5e"
+      },
+      {
+        "interval": [
+          16,
+          45
+        ],
+        "backend": "VTK/Sculta",
+        "source_frame_range": [
+          960,
+          2700
+        ],
+        "sha256": "97fbd8de4484fba4e8ce970b809b30ecbfd4e98f0e8eb1f5d280667d381d4f93"
+      }
+    ],
+    "preencode_pixels_match": true,
+    "preencode_sequence_sha256": "22268047536cbf29e7296afe26a08bf77d240f46f4889a3062938cb9aae9e281",
+    "audio_decoded_sha256": "27d319f33c45f3489150149db5c42314854e45468d0b7cc9caade3a484c7aace",
+    "video_reencoded": true,
+    "limited_bright_band_unsafe_x": 0,
+    "bounds_min": [
+      107,
+      592,
+      634,
+      1073
+    ],
+    "bounds_max": [
+      360,
+      845,
+      842,
+      1287
+    ],
+    "lufs_i": -15.05,
+    "true_peak_dbtp": -2.66,
+    "visual_review_frames": 12,
+    "source_blob": "46a85d6f76ac16ff42ffe65b68a6ee4cb78d8a17",
+    "qa_source_blob": "8492cd9d1a37e6b27a07973cb03c6a21106abe6a",
+    "physical_phone": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "limitations": [
+      "mixed renderer appearance",
+      "second generation H264",
+      "limited bright pixel band only"
+    ]
   }
 }
