@@ -185,5 +185,76 @@
       "sha256": "cd49c45a4629f29cd28eb18951d618ed1215d21ce7feb7a53178f90bc334eec6",
       "storage": "conversation delivery; not tracked by Git"
     }
+  },
+  "native_4k_m234": {
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "backend": "VTK 9.6.2 + RK4 + pdfLaTeX + FFmpeg",
+    "sections": [
+      {
+        "path": "EP021_M234/4k05-09/preview.mp4",
+        "interval": [
+          5,
+          9
+        ],
+        "frames": 240,
+        "bytes": 2138148,
+        "sha256": "33b0ebe7cc2dd1c668c0f81e4b4d6be0c2386d66a21a94ecdc393c686dee265a",
+        "elapsed_seconds": 118.38,
+        "lufs_i": -14.87,
+        "true_peak_dbtp": -3.63,
+        "qa": "PARTIAL_PREVIEW_CHECKS_PASS",
+        "geometry_unsafe_frames": 0,
+        "bright_band_unsafe_x_frames": 0,
+        "color_reference_frames": 2,
+        "color_max_ycbcr_mae": 0.174423225308642,
+        "color_p95_max": 1
+      }
+    ],
+    "source_blob": "b2236037b31bcec8dafebc4342c84d8c2b0162ff",
+    "trajectory_sha256": "ed3ec7e1a6982ff1a0a136c32d133d7a57a43dcffead9f0b071e720bad833437",
+    "formula_compile": "PASS_3_FORMULAS",
+    "regression": {
+      "tests": 20,
+      "passed": 20,
+      "scope": "three archive test modules only",
+      "log_sha256": "b78ca9f694733160ee16f68c18960f3c74d05fec71b0389e9cd2e9c4dadb5b69"
+    },
+    "seam_05": {
+      "video_boundary_mae": 0.14396267361111112,
+      "audio_boundary_jump": 0.002707049250602722,
+      "nearby_audio_jump_p95": 0.005913645029067993,
+      "status": "MEASURED_NOT_FINAL_APPROVAL"
+    },
+    "joined_preview": {
+      "path": "EP021_M234/4k00-09/preview.mp4",
+      "interval": [
+        0,
+        9
+      ],
+      "frames": 540,
+      "bytes": 5252089,
+      "sha256": "ba2ddee66e17ca88fc55e46efb6bc9b484c881741da2dc564bd795e43e7c44b5",
+      "decoded_sequence_sha256": "0533a9427cb0f20a854be02f2c751dc233072b8a27d852440c9a92d50dedc056",
+      "video_reencoded": false,
+      "video_pts_grid_exact": true,
+      "continuous_audio_encoded_once": true,
+      "source_audio_samples": [
+        0,
+        432000
+      ],
+      "lufs_i": -14.98,
+      "true_peak_dbtp": -3.7
+    },
+    "physical_phone": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "evidence": {
+      "filename": "EP021_M234_evidence.zip",
+      "bytes": 17530531,
+      "sha256": "c7ef488c2195a7b84da332473e579d577aa778429beda4152c5c419589e6e855",
+      "storage": "conversation delivery; not tracked by Git",
+      "includes_all_three_original_media_and_reports": true
+    }
   }
 }
