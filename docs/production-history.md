@@ -189,3 +189,14 @@ python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/
 python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k20-24 --start 20 --end 24 --width 2160 --fps 60 --growth --geometry-only --resume-encode
 ```
 只有同一源码锁和原始数据SHA256匹配才能恢复编码；成功独立解码与RGBA原始字节哈希匹配后才清理暂存。新alpha-audit.json记录完整媒体/报告散列及BGRA解码序列哈希，join_alpha --receipt-sequences校验独立凭据后可复用，最终拼接仍解码全部输出帧。正式0/5、0/100，母版、统一Blender、真机、艺术质量门尚未完成。
+
+
+## M2.14 持久两阶段流程实测与剩余任务锁
+
+最新版持久检查点20–22、22–24秒两段实际原生4K60各120帧，均一次生成检查点、串行编码并独立完整解码通过，原始RGBA SHA256逐段一致，零越界、零新增OOM。当前有效几何源文件共七个，覆盖0–24秒及42–45秒，1620帧/27秒；剩余24–42秒1080帧。原13秒拼接无损副本本轮哈希不符，拒绝该副本；对应3–10、10–16秒原始几何及13秒有声预览仍通过实际哈希检查，后续使用两个有效源文件直接拼接，不重复渲染。独立数学复核20–42秒1320个采样状态通过。
+
+render_chunks.py 已接入--geometry-only持久两阶段任务管理，实际媒体凭据检查与模拟派发、恢复及拒绝测试通过，实际生成9个2秒分段计划；新版管理器尚未完成新任务全流程实渲染。本轮实际新段用alpha_pass两阶段命令完成。详见[实际质检](../episodes/EP001/qa.md)与[清单](../episodes/EP001/manifest.json)。
+```sh
+python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out renders/EP001_4k24-42 --start 24 --end 42 --width 2160 --fps 60 --chunk-seconds 2 --growth --geometry-only --plan-only
+```
+实际执行时去除--plan-only，并用--chunk-range 0 1等半开区间逐段推进；保持源码、环境、任务配置不变且串行执行。当前正式标杆0/5、百集0/100，完整4K成片、统一Blender、物理手机、色彩及90分艺术门未完成。
