@@ -3,27 +3,16 @@ import hashlib,json,subprocess,time
 from pathlib import Path
 import numpy as np
 import vtk
-from vtk.util.numpy_support import numpy_to_vtk,vtk_to_numpy
+from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image,ImageDraw,ImageFont
 from engine.fourier import verify,reconstruct
 from engine.latex import compile_formula
 from engine.score import make_score
-from engine.vtk_preview import actor
+from engine.vtk_preview import actor, set_lines
 
 W,H,FPS=540,960,30
 FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 SHOTS=[(0,3,64,2,'旋转的圆，画出一只水獭','原创闭合轮廓 · 64个旋转项'),(3,8,1,0,'先从一个旋转向量开始','一个非零频率 · 加上常数项'),(8,14,5,1,'把轮廓分解为频率','离散系数 · 按幅值排序'),(14,22,20,2,'让二十个向量一起旋转','向量首尾相接 · 同一周期'),(22,37,64,2,'从圆环中重建水獭','64个非零频率 · 实际重构'),(37,42,64,3,'越多项，误差越小','原始轮廓与有限和对照'),(42,45,64,3,'数学可以画出形状','三千弱水杂谈 · 傅里叶级数')]
-
-
-def set_lines(poly,curves):
-    lengths=[len(c) for c in curves]; xyz=np.concatenate(curves) if lengths else np.empty((0,3))
-    p=vtk.vtkPoints(); p.SetData(numpy_to_vtk(np.ascontiguousarray(xyz),deep=True)); lines=vtk.vtkCellArray(); offset=0
-    for n in lengths:
-        if n>1:
-            lines.InsertNextCell(n)
-            for i in range(n): lines.InsertCellPoint(offset+i)
-        offset+=n
-    poly.SetPoints(p); poly.SetLines(lines); poly.Modified()
 
 
 def xyz(z): return np.column_stack((np.real(z),np.imag(z),np.zeros(len(z))))

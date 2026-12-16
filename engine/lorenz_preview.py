@@ -3,30 +3,16 @@ import hashlib,json,subprocess,time
 from pathlib import Path
 import numpy as np
 import vtk
-from vtk.util.numpy_support import numpy_to_vtk,vtk_to_numpy
+from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image,ImageDraw,ImageFont
 from engine.lorenz import verify,DT,T
 from engine.latex import compile_formula
 from engine.score import make_score
-from engine.vtk_preview import actor
+from engine.vtk_preview import actor, set_path, tube
 
 W,H,FPS=540,960,30
 FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 SHOTS=[(0,3,19,23,2,'微小差异，巨大分离','两条轨迹 · 初值相差十万分之一'),(3,9,0,4,0,'确定的三条方程','同一规则 · 两组初值'),(9,15,4,10,1,'吸引子的双翼','经典参数 · RK4 数值轨迹'),(15,33,10,28,2,'微扰如何被放大','模型时间与画面时间不同'),(33,42,28,35,2,'确定性不等于可预测','距离曲线 · 非李雅普诺夫指数'),(42,45,35,35,2,'混沌中的秩序','有限时间数值示意')]
-
-
-def set_path(poly,points):
-    p=vtk.vtkPoints(); p.SetData(numpy_to_vtk(np.ascontiguousarray(points),deep=True))
-    line=vtk.vtkCellArray()
-    if len(points)>1:
-        line.InsertNextCell(len(points))
-        for i in range(len(points)): line.InsertCellPoint(i)
-    poly.SetPoints(p); poly.SetLines(line); poly.Modified()
-
-
-def tube(poly,color,radius):
-    source=vtk.vtkTubeFilter(); source.SetInputData(poly); source.SetRadius(radius); source.SetNumberOfSides(8); source.CappingOn()
-    obj=actor(source,color,.1); obj.GetProperty().SetAmbient(.4); return obj
 
 
 def main():

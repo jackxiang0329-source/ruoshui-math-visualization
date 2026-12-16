@@ -5,7 +5,7 @@ import argparse
 import json
 import numpy as np
 import vtk
-from vtk.util.numpy_support import vtk_to_numpy
+from vtk.util.numpy_support import numpy_to_vtk,vtk_to_numpy
 from PIL import Image, ImageDraw, ImageFont
 from engine.scene_data import sample_ep001, verify_scene
 from engine.latex import compile_formula
@@ -17,6 +17,31 @@ def actor(source, color, metallic=.3):
     prop=obj.GetProperty(); prop.SetInterpolationToPBR(); prop.SetColor(*color)
     prop.SetMetallic(metallic); prop.SetRoughness(.28)
     return obj
+
+
+def set_path(poly,points):
+    p=vtk.vtkPoints(); p.SetData(numpy_to_vtk(np.ascontiguousarray(points),deep=True))
+    line=vtk.vtkCellArray()
+    if len(points)>1:
+        line.InsertNextCell(len(points))
+        for i in range(len(points)): line.InsertCellPoint(i)
+    poly.SetPoints(p); poly.SetLines(line); poly.Modified()
+
+
+def tube(poly,color,radius):
+    source=vtk.vtkTubeFilter(); source.SetInputData(poly); source.SetRadius(radius); source.SetNumberOfSides(8); source.CappingOn()
+    obj=actor(source,color,.1); obj.GetProperty().SetAmbient(.4); return obj
+
+
+def set_lines(poly,curves):
+    lengths=[len(c) for c in curves]; xyz=np.concatenate(curves) if lengths else np.empty((0,3))
+    p=vtk.vtkPoints(); p.SetData(numpy_to_vtk(np.ascontiguousarray(xyz),deep=True)); lines=vtk.vtkCellArray(); offset=0
+    for n in lengths:
+        if n>1:
+            lines.InsertNextCell(n)
+            for i in range(n): lines.InsertCellPoint(offset+i)
+        offset+=n
+    poly.SetPoints(p); poly.SetLines(lines); poly.Modified()
 
 
 def main():

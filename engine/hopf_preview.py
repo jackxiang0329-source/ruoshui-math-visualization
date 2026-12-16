@@ -6,8 +6,7 @@ import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image,ImageDraw,ImageFont
 from engine.hopf import verify
-from engine.lorenz_preview import set_path,tube
-from engine.vtk_preview import actor
+from engine.vtk_preview import actor, set_path, tube
 from engine.latex import compile_formula
 from engine.score import make_score
 
