@@ -83,6 +83,37 @@ def audit(manifest, keys, root=None, chunk_seconds=3):
             'scope': 'Manifest intervals and optional file hashes only; no decode, seam, or final-master approval.'}
 
 
+def join_folders(manifest, keys, root):
+    """Return timeline-ordered folders only after manifest and report validation."""
+    root = Path(root).resolve()
+    result = audit(manifest, keys, root)
+    if not result['archive_coverage_complete']:
+        raise ValueError(f"archive incomplete: {result['archive_hash_matched_frames']}/{result['target_frames']} frames hash-matched")
+    receipts = {Path(s['path']): s for key in keys for s in manifest[key]['sections']}
+    target = manifest['target']
+    fps = target['fps']
+    folders = []
+    for section in result['sections']:
+        path = Path(section['path'])
+        if path.name != 'preview.mp4':
+            raise ValueError(f'join requires preview.mp4: {path}')
+        folder = (root / path.parent).resolve()
+        report_path = (folder / 'report.json').resolve()
+        if not report_path.is_relative_to(root) or not report_path.is_file():
+            raise ValueError(f'missing or unsafe report: {path.parent}')
+        report = json.loads(report_path.read_text(encoding='utf-8'))
+        a, b = section['frames']
+        if ([frame(t, fps) for t in report['source_interval']] != [a, b]
+                or type(report['frames']) is not int or report['frames'] != b-a
+                or any(report[k] != target[k] for k in ('width', 'height', 'fps'))
+                or report['sha256'] != receipts[path]['sha256']):
+            raise ValueError(f'report disagrees with manifest: {path.parent}')
+        if folder in folders:
+            raise ValueError(f'duplicate resolved folder: {folder}')
+        folders.append(folder)
+    return folders
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('manifest', type=Path)
