@@ -81,7 +81,8 @@
     "hybrid_hd_full": "PASS_2700_FRAMES",
     "native_4k_ending": "PASS_180_ALPHA_FRAMES",
     "native_4k_opening": "PASS_180_ALPHA_FRAMES",
-    "native_4k_join_03_16": "PASS_780_DECODED_FRAMES"
+    "native_4k_join_03_16": "PASS_780_DECODED_FRAMES",
+    "native_4k_composite_03_16": "PASS_PARTIAL_780_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -921,7 +922,7 @@
       "full_job_receipts_preserved": 7,
       "original_individual_media_restored": false,
       "joined_13s": "PASS_GEOMETRY_780_FRAMES",
-      "audio_4k_extension": "NOT_RUN",
+      "audio_4k_extension": "PASS_13S_COMPOSITE_780_FRAMES",
       "formal_master": "NOT_RUN"
     },
     "native_4k_additional_sections": {
@@ -1057,7 +1058,79 @@
       ],
       "decoded_pixels_match": true,
       "source_blob": "26aa7d5df0e522c8dd1460507b712a8a34b47954",
-      "formal_master": "NOT_RUN"
+      "formal_master": "NOT_RUN",
+      "audio_preview": {
+        "status": "PARTIAL_PREVIEW_CHECKS_PASS",
+        "path": "EP001_M213/composite03-16/preview.mp4",
+        "interval": [
+          3,
+          16
+        ],
+        "width": 2160,
+        "height": 3840,
+        "fps": 60,
+        "frames": 780,
+        "duration_seconds": 13,
+        "bytes": 2594106,
+        "sha256": "a39e4d8e59877262bf446d5524059c3889bd5db883958455157e08af8c028a13",
+        "codec": "h264",
+        "audio_codec": "aac",
+        "audio_sample_rate": 48000,
+        "audio_channels": 2,
+        "source_geometry_sha256": "042c05dd101538aeb6792b80126e2f7ea2a15156bd7187449b95ad97fb1c405d",
+        "formula_assets_verified": 4,
+        "displayed_formulas": [
+          "F01",
+          "F02"
+        ],
+        "formula_display_sizes": [
+          [
+            1460,
+            299
+          ],
+          [
+            856,
+            332
+          ],
+          [
+            1460,
+            210
+          ],
+          [
+            1460,
+            289
+          ]
+        ],
+        "f02_png_sha256": "8f06f81800e13a0f9b965dabc612927307296fb9b28f5f1e89e7090fe3f4730d",
+        "text_boxes": 24,
+        "cached_identical_composites": 508,
+        "transport_crop": [
+          0,
+          1112,
+          2160,
+          2624
+        ],
+        "staged_source": true,
+        "limited_bright_band_unsafe_x": 0,
+        "bounds_min": [
+          352,
+          1308,
+          1378,
+          2257
+        ],
+        "bounds_max": [
+          592,
+          1547,
+          1647,
+          2528
+        ],
+        "lufs_i": -14.82,
+        "true_peak_dbtp": -3.56,
+        "previous_attempt": "FAIL_TRUNCATED_DECODE_643_VIDEO_FRAMES",
+        "source_blob": "4043a4d3ff4c1df88ad29436902853dc84265ed7",
+        "physical_phone": "NOT_RUN",
+        "formal_master": "NOT_RUN"
+      }
     }
   },
   "blender_growth_candidate": {
