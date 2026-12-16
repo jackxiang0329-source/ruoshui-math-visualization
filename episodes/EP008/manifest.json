@@ -1,7 +1,7 @@
 {
   "episode": "EP008",
   "status": "PREVIEW_RENDERED",
-  "version": "M2-preview-0.1",
+  "version": "M2-preview-0.2",
   "target": {
     "duration_seconds": 45,
     "width": 2160,
@@ -78,7 +78,134 @@
     "physical_phone": "NOT_RUN",
     "final_master": "NOT_RUN",
     "sculta_blender_manim": "NOT_RUN",
-    "formal_score": "NOT_RUN"
+    "formal_score": "NOT_RUN",
+    "hd_full": "PASS_ENGINEERING_2700_FRAMES",
+    "hd_color": "PASS_SAMPLED_ENCODED_COLOR"
   },
-  "published": false
+  "published": false,
+  "hd_preview": {
+    "status": "PREVIEW_CHECKS_PASS",
+    "backend": "NumPy + native VTK/EGL + reused real Sculta GLB + pdfLaTeX",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "frames": 2700,
+    "duration_seconds": 45,
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2,
+    "lufs_i": -15.05,
+    "true_peak_dbtp": -2.66,
+    "bytes": 5656935,
+    "sha256": "276f277226cd5fc8bc865fdb958cf4ef6a1c633a22dae8089859478c3958cb62",
+    "path": "EP008_M221/hd/preview.mp4",
+    "elapsed_seconds": 182.03,
+    "marker_map_error": 4.385380947269368e-15,
+    "fibers_sha256": "9edb854c221eb3b45c2e7883e65a018cf54d155f3a0ab4a5c49f327a22332d4a",
+    "continuous_distance_bound_estimate": 0.10112002574042112,
+    "synchronized_marker_min_distance_2700_frames": 0.16016382174630633,
+    "sculta_node_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "sculta_mesh_vertices": 482,
+    "sculta_mesh_triangles": 960,
+    "alpha_bounds_min": [
+      135,
+      647,
+      694,
+      1095
+    ],
+    "alpha_bounds_max": [
+      303,
+      814,
+      824,
+      1225
+    ],
+    "geometry_unsafe_frames": 0,
+    "formula_assets_verified": 5,
+    "formula_display_sizes": [
+      [
+        736,
+        50
+      ],
+      [
+        591,
+        182
+      ],
+      [
+        736,
+        74
+      ],
+      [
+        736,
+        121
+      ],
+      [
+        736,
+        72
+      ]
+    ],
+    "formula_png_sha256": [
+      "aa8885c9fa074b54697dba514c3dcdbda1d821824006ee2ad56599d2f34ab565",
+      "4e6cc4c47cf9aa6344e7b9211e69a8838f0f1c8349a9b5991a1b043e0e4217d2",
+      "4d568a8e6517997ee1e9c7fbaf0cc5d0e1c51c8af5d10bf87e87d4554e8544fd",
+      "c68ef045a174d9b9ec9c3732c53f712bc6cb8045b169ec80acdfa7abd7453472",
+      "7678adfe0f4fc365f24e046b81b5f8d69b6de3eac5a548e8d6c2f424fa217974"
+    ],
+    "text_boxes": 32,
+    "decoded_frames": 2700,
+    "limited_bright_band_unsafe_x": 0,
+    "bounds_min": [
+      135,
+      647,
+      556,
+      1063
+    ],
+    "bounds_max": [
+      303,
+      814,
+      824,
+      1225
+    ],
+    "color": {
+      "metadata": {
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709"
+      },
+      "reference_frames": 9,
+      "max_mae": 0.26123263888888887,
+      "max_p95": 2,
+      "patch_test_max_code_error": 1,
+      "scope": "display-referred RGB to BT709; not calibrated display or linear-light production"
+    },
+    "mobile_proxy": {
+      "frames": 9,
+      "width": 360,
+      "height": 640,
+      "contact_sha256": "5b283a70b3e210181baa9b48dadfa87b6c4e5b4ee6889e2bc7b198ec81a552f9",
+      "source": "decoded MP4",
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY"
+    },
+    "source_blobs": {
+      "engine/hopf.py": "29a0931e506105bbf1a4bd052abaa0372fff4d7d",
+      "engine/hopf_preview.py": "783cc4f3ddd89c7d9adfbded4e57b086a970e46b",
+      "engine/vtk_preview.py": "b507f40bdec6be55b5bb14cb874daf5036789887",
+      "engine/color_pipeline.py": "b5447ae9478c6119da993a363a9d5e4fce144d24",
+      "engine/qa_color.py": "725522df4f089be28f87718a2b03884cfe4f0dd2",
+      "engine/qa_story.py": "8492cd9d1a37e6b27a07973cb03c6a21106abe6a",
+      "episodes/EP008/formulas.tex": "ea70a5318e8a01723117317c6c34518545d65f55"
+    },
+    "render_report_sha256": "7c4a002b05aa05cc86ec526a51ce70a2ab08ad5386fc94c11cdbcb320d14dc5d",
+    "media_audit_sha256": "c6fa109b1a33ad1b30685a45b609a858f4b916934f490686081bd942e660d224",
+    "color_audit_sha256": "02a02277717628d24582085708532c33b9b4e2a2735aae79ba2aa16db37fb33b",
+    "separation_audit_sha256": "c5dd2e3c8efdda810b3ec7c68338e7853f4a4e64fd688b649bc5731a7a711096",
+    "receipt_bundle_sha256": "ed1f1291cc30a3082ec9b51de62800c5e30dfc5bf2280863ffead888bff5fef5",
+    "receipt_bundle_bytes": 3326201,
+    "oom_kill_new": 0,
+    "physical_phone": "NOT_RUN",
+    "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN"
+  }
 }
