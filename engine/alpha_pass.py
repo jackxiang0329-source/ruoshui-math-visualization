@@ -31,6 +31,7 @@ def main():
     p.add_argument('--width',type=int,choices=[540,720,1080,2160],default=540)
     p.add_argument('--fps',type=int,choices=[30,60],default=30)
     p.add_argument('--growth',action='store_true',help='Animate exact coordinate extrusion in four dimension shots')
+    p.add_argument('--geometry-only',action='store_true',help='Write audited native lossless geometry without the redundant silent composite')
     a=p.parse_args(); assert 0<=a.start<a.end<=DURATION
     started=time.monotonic(); selftest();
     if a.growth: verify_construction()
@@ -50,30 +51,32 @@ def main():
     for pos,color,power in [((4,-5,7),(.75,.87,1.),2.),((-5,3,2),(.55,.35,1.),1.4),((2,4,-3),(1.,.61,.26),1.5)]:
         light=vtk.vtkLight(); light.SetLightTypeToSceneLight(); light.SetPosition(*pos); light.SetFocalPoint(0,0,0); light.SetColor(*color); light.SetIntensity(power); r.AddLight(light)
     cam=r.GetActiveCamera(); grab=vtk.vtkWindowToImageFilter(); grab.SetInput(win); grab.SetInputBufferTypeToRGBA(); grab.ReadFrontBufferOff()
-    formulas=[s.strip() for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s.strip() and not s.lstrip().startswith('%')]
-    eqs=[]
-    for i,f in enumerate(formulas):
-        eq=compile_formula(f,out/f'F{i+1:02}.png'); scale=min(365*k/eq.width,64*k/eq.height)
-        eqs.append(eq.resize((max(1,round(eq.width*scale)),max(1,round(eq.height*scale))),Image.Resampling.LANCZOS))
-    font='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'; layers={}
-    yy,xx=np.ogrid[:h,:w]; glow=np.exp(-(((xx-238*k)/(220*k))**2+((yy-465*k)/(300*k))**2))
-    bg=Image.fromarray(np.stack([8+glow*17,13+glow*25,26+glow*42],-1).astype(np.uint8)).convert('RGBA')
+    if not a.geometry_only:
+        formulas=[s.strip() for s in Path('episodes/EP001/formulas.tex').read_text().splitlines() if s.strip() and not s.lstrip().startswith('%')]
+        eqs=[]
+        for i,f in enumerate(formulas):
+            eq=compile_formula(f,out/f'F{i+1:02}.png'); scale=min(365*k/eq.width,64*k/eq.height)
+            eqs.append(eq.resize((max(1,round(eq.width*scale)),max(1,round(eq.height*scale))),Image.Resampling.LANCZOS))
+        font='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'; layers={}
+        yy,xx=np.ogrid[:h,:w]; glow=np.exp(-(((xx-238*k)/(220*k))**2+((yy-465*k)/(300*k))**2))
+        bg=Image.fromarray(np.stack([8+glow*17,13+glow*25,26+glow*42],-1).astype(np.uint8)).convert('RGBA')
     raw=['ffmpeg','-y','-v','error','-filter_threads','1','-f','rawvideo','-pix_fmt','rgba','-s',f'{w}x{h}','-r',str(fps),'-i']
     geom=out/'geometry.mkv'; preview=out/'preview.mp4'
     staged=w==2160
     threads='1' if staged else '2'
     geom_opts=['-c:v','ffv1','-level','3','-pix_fmt','bgra','-threads',threads,str(geom)]
     preview_opts=['-c:v','libx264','-pix_fmt','yuv420p','-threads',threads,'-crf','18','-movflags','+faststart',str(preview)]
+    opts_list=[geom_opts] if a.geometry_only else [geom_opts,preview_opts]
     if staged:
         # Bound disk usage: render long 4K jobs as independently audited chunks.
-        need=2*w*h*4*total
+        need=len(opts_list)*w*h*4*total
         if need>shutil.disk_usage(out).free*.75:
             raise RuntimeError('4K raw staging exceeds disk budget; use shorter intervals')
         spool=tempfile.TemporaryDirectory(dir=out,prefix='raw-')
-        paths=[Path(spool.name)/name for name in ('geometry.rgba','preview.rgba')]
+        paths=[Path(spool.name)/name for name in (('geometry.rgba',) if a.geometry_only else ('geometry.rgba','preview.rgba'))]
         streams=[p.open('wb') for p in paths]; procs=[]
     else:
-        procs=[subprocess.Popen(raw+['-']+opts,stdin=subprocess.PIPE) for opts in (geom_opts,preview_opts)]
+        procs=[subprocess.Popen(raw+['-']+opts,stdin=subprocess.PIPE) for opts in opts_list]
         streams=[p.stdin for p in procs]
     previous=None; bounds=[]; rendered=0
     try:
@@ -97,30 +100,33 @@ def main():
                 assert box[0]>=43*k and box[1]<=432*k and box[2]>=278*k and box[3]<=655*k,(t,box)
                 previous=key; rendered+=1
             bounds.append(box)
-            if f%300==0: print(f'{f}/{total}',flush=True)
-            if shot not in layers:
-                layer=bg.copy(); d=ImageDraw.Draw(layer)
-                for text,y,size,color in [('MATHEMATICAL WONDERS / EP001',123,13,(152,177,204)),(shot[4],154,28,(240,245,255)),(shot[5],680,20,(222,233,248)),('三千弱水杂谈',724,17,(164,185,211))]:
-                    d.text((round(238*k),round(y*k)),text,font=ImageFont.truetype(font,round(size*k)),anchor='mt',fill=color)
-                if shot[3]>=0:
-                    eq=eqs[shot[3]]; layer.alpha_composite(eq,(round(238*k)-eq.width//2,round(209*k)))
-                layers[shot]=layer
-            composite=Image.alpha_composite(layers[shot],Image.fromarray(rgba))
-            if f==0 or abs(t-shot[0])<1e-9: composite.save(out/f'frame_{f:04}.png')
-            streams[0].write(rgba.tobytes()); streams[1].write(composite.tobytes())
+            if f%30==0: print(f'{f}/{total}',flush=True)
+            streams[0].write(rgba.tobytes())
+            if not a.geometry_only:
+                if shot not in layers:
+                    layer=bg.copy(); d=ImageDraw.Draw(layer)
+                    for text,y,size,color in [('MATHEMATICAL WONDERS / EP001',123,13,(152,177,204)),(shot[4],154,28,(240,245,255)),(shot[5],680,20,(222,233,248)),('三千弱水杂谈',724,17,(164,185,211))]:
+                        d.text((round(238*k),round(y*k)),text,font=ImageFont.truetype(font,round(size*k)),anchor='mt',fill=color)
+                    if shot[3]>=0:
+                        eq=eqs[shot[3]]; layer.alpha_composite(eq,(round(238*k)-eq.width//2,round(209*k)))
+                    layers[shot]=layer
+                composite=Image.alpha_composite(layers[shot],Image.fromarray(rgba))
+                if f==0 or abs(t-shot[0])<1e-9: composite.save(out/f'frame_{f:04}.png')
+                streams[1].write(composite.tobytes())
     finally:
         for stream in streams: stream.close()
         codes=[proc.wait() for proc in procs]; win.Finalize()
         if any(codes): raise RuntimeError(f'encoder failed: {codes}')
     if staged:
         assert all(p.stat().st_size==w*h*4*total for p in paths)
-        del rgba,composite,bg,layers,glow,grab,win,r
-        for path,opts in zip(paths,(geom_opts,preview_opts)):
+        del rgba,grab,win,r
+        if not a.geometry_only: del composite,bg,layers,glow
+        for path,opts in zip(paths,opts_list):
             subprocess.run(raw+[str(path)]+opts,check=True)
         spool.cleanup()
     def sha(path):
         with path.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
-    report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),'preview_sha256':sha(preview),'status':'PREVIEW_ONLY','staged_encoding':staged,'elapsed_seconds':round(time.monotonic()-started,2),'growth':a.growth}
+    report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),**({'preview_sha256':sha(preview)} if not a.geometry_only else {}),'status':'GEOMETRY_ONLY' if a.geometry_only else 'PREVIEW_ONLY','staged_encoding':staged,'elapsed_seconds':round(time.monotonic()-started,2),'growth':a.growth,'geometry_only':a.geometry_only,'alpha_mode':'binary'}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(report,flush=True)
 
 if __name__=='__main__': main()
