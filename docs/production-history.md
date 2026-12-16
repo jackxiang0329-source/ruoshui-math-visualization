@@ -232,3 +232,7 @@ python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/
 python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k36-38 --start 36 --end 38 --width 2160 --fps 60 --growth --geometry-only --resume-encode
 ```
 本轮源码恢复与验收包记录在manifest，视频及临时文件不入普通Git。无新增有声合成；全长4K母版、统一Blender、物理手机、色彩与90分艺术门未完成。正式标杆0/5，百集0/100，保持M2。
+
+## 单集资产归类（2026-12-16）
+
+EP001 顶点 Sculta 源码从 `assets/sculta/ep001_vertex.sculta` 无损迁至 [vertex.sculta](../episodes/EP001/vertex.sculta)，原 Git Blob SHA `7914db284d54ffdcb6bf0daca2a71e6b4166364d`；冒烟测试读取此文件，不再内嵌第二份球体定义。迁移前固定提交 `5f6ebeaae2445c00021c13016ac95a788c8e9cd4`，历史渲染、质量记录和正式成片状态不变；本批不代表重新渲染通过。
