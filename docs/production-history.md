@@ -220,3 +220,15 @@ python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out /path
 python -m engine.render_chunks --glb renders/sculta_input/sphere.glb --out /path/to/EP001_M216/job32-42 --start 32 --end 42 --width 2160 --fps 60 --chunk-seconds 2 --growth --geometry-only --plan-only
 ```
 下一实际区间使用同一配置去除--plan-only并添加--chunk-range 0 1。此前已合格媒体只复用，完整几何拼接必须逐段验证输出解码像素。未重新编译不变公式、未新增有声合成，正式0/5、0/100，统一Blender、4K全长母版、真机与90分艺术终审尚未完成。
+
+
+## M2.17 原生4K几何39秒历史验收与当前媒体清点
+
+基线 main 4a55388ef22d459fa9dd81e13422b9670c87dec3。恢复九个实际调用模块并逐一匹配Git blob，复用真实Sculta GLB与既有alpha_pass两阶段串行流程；32–34、34–36秒各120个原生4K60独立状态，完整解码RGBA与原始暂存散列一致，Alpha安全区零越界，无新增OOM。34秒接缝六帧缩小抽检无异常跳变，32–42秒600个数学状态独立复核通过。详见[质检](../episodes/EP001/qa.md)与[清单](../episodes/EP001/manifest.json)。未重复开发渲染器或编译未修改公式。
+
+历史工程验收39秒2340帧，当前容器可访问且SHA256匹配35秒2100帧。M2.16的28–32秒240帧已有历史验收记录但原件未恢复；不把历史记录冒作当前完整媒体，不重复渲染。尚未生产36–42秒360帧。下一阶段继续使用同一主分支渲染入口，先恢复缺失原件并核对SHA256，串行补齐剩余三个两秒区间，再按全部真实源凭据无损拼接；以下命令是36–38秒后续复现示例，本轮未执行：
+```sh
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k36-38 --start 36 --end 38 --width 2160 --fps 60 --growth --geometry-only --defer-encode
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k36-38 --start 36 --end 38 --width 2160 --fps 60 --growth --geometry-only --resume-encode
+```
+本轮源码恢复与验收包记录在manifest，视频及临时文件不入普通Git。无新增有声合成；全长4K母版、统一Blender、物理手机、色彩与90分艺术门未完成。正式标杆0/5，百集0/100，保持M2。
