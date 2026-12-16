@@ -87,7 +87,8 @@
     "native_4k_rotation_20_24": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
     "native_4k_rotation_24_28": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
     "durable_chunk_orchestration": "PASS_TWO_ACTUAL_CHUNKS_AND_REUSE",
-    "native_4k_rotation_28_32": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH"
+    "native_4k_rotation_28_32": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
+    "native_4k_rotation_32_36": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -1302,21 +1303,107 @@
             "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
           },
           "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            32,
+            34
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M217/4k32-34/geometry.mkv",
+            "bytes": 35894807,
+            "sha256": "ac7e4ff0cf387a18ac95cf92729919b1a5e4cceccbee2360c2c5216d9a78b2fa",
+            "decoded_sequence_sha256": "724779818c3b4a8497b6ed48e36262c1a0cf55ff2f3e569de8b547327310a86d"
+          },
+          "alpha_bounds_min": [
+            358,
+            1419,
+            1392,
+            2523
+          ],
+          "alpha_bounds_max": [
+            481,
+            1542,
+            1393,
+            2524
+          ],
+          "render_stage_seconds": 25.74,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "ca0ef2ecf5065e65823c353f4ec8e3fa310397c2df089855c2e1dd66777737f6",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "76ca6803f65572301c6baa889a36d8654c0db1400292b75eac6db291cfc0bd30",
+          "alpha_audit_sha256": "7beeeaab70ba29a3f4eb007b57cf807426c24c0ac39a917f8b98f1089afbf981",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "b507f40bdec6be55b5bb14cb874daf5036789887",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
+          },
+          "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            34,
+            36
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M217/4k34-36/geometry.mkv",
+            "bytes": 34749322,
+            "sha256": "d7e3e5e66c4cd4a1191eb0a138f7a40b666333873c7d6e447906312007a43d2e",
+            "decoded_sequence_sha256": "fbddaac00dbe89d14ad53c168dc835dcdf621ea4e9729f33b68a84edd0c04cd6"
+          },
+          "alpha_bounds_min": [
+            355,
+            1486,
+            1391,
+            2510
+          ],
+          "alpha_bounds_max": [
+            413,
+            1545,
+            1406,
+            2525
+          ],
+          "render_stage_seconds": 23.28,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "2e559ecd56e6edb435666bb141825cc024d114ad9e24cab0f291932aca9f1696",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "f54a640f546b60f0d2526b5e233ea20d9622db6ec233f1f50fb7c0f932cfbc00",
+          "alpha_audit_sha256": "09c1ced46aeab62453eb46b0ef3a5f8e55218b73b1c1e909545906d5b71f6c82",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "b507f40bdec6be55b5bb14cb874daf5036789887",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
+          },
+          "formal_master": "NOT_RUN"
         }
       ],
       "coverage_intervals": [
         [
           0,
-          32
+          36
         ],
         [
           42,
           45
         ]
       ],
-      "coverage_seconds": 35,
-      "coverage_frames": 2100,
-      "remaining_seconds": 10,
+      "coverage_seconds": 39,
+      "coverage_frames": 2340,
+      "remaining_seconds": 6,
       "source_blobs": {
         "engine/alpha_pass.py": "8ad3a4b678267b477fb7dd4f25ebb1710adbe242",
         "engine/qa_alpha.py": "4d7a1908601127b6fb1387499592973d120ea4ac"
@@ -1324,7 +1411,7 @@
       "formal_master": "NOT_RUN",
       "distinct_rendered_states_this_round": 181,
       "new_frames_this_round": 360,
-      "remaining_frames": 600,
+      "remaining_frames": 360,
       "last_round_new_frames": 240,
       "last_round_distinct_verified_renders": 240
     },
@@ -1641,6 +1728,71 @@
       "formula_recompile": "NOT_RUN_GEOMETRY_ONLY_PREVIOUS_PASS_RETAINED",
       "new_audio_composite": "NOT_RUN",
       "physical_phone": "NOT_RUN",
+      "formal_master": "NOT_RUN"
+    },
+    "m217_production": {
+      "status": "PASS_TWO_ACTUAL_DURABLE_CHUNKS",
+      "baseline_commit": "4a55388ef22d459fa9dd81e13422b9670c87dec3",
+      "unchanged_renderer": true,
+      "orchestrator": "direct existing alpha_pass two-stage serial commands",
+      "new_frames": 240,
+      "history_verified_frames": 2340,
+      "accessible_hash_verified_frames": 2100,
+      "missing_historical_media_intervals": [
+        [
+          28,
+          30
+        ],
+        [
+          30,
+          32
+        ]
+      ],
+      "missing_historical_frames": 240,
+      "unrendered_intervals": [
+        [
+          36,
+          42
+        ]
+      ],
+      "unrendered_frames": 360,
+      "old_media_hash_matches": 9,
+      "old_media_fresh_full_decode": "NOT_RUN",
+      "math_audit": {
+        "samples": 600,
+        "interval": [
+          32,
+          42
+        ],
+        "max_projection_error": 0,
+        "max_vertex_norm_error": 4.440892098500626e-16,
+        "max_edge_length_error": 4.440892098500626e-16,
+        "min_denominator": 2.5857884642338007,
+        "sha256": "6b6d7ff00df7cdc1956892dd2879ffb36fa210b378f29c1fe0ad3f5dc93feaf8"
+      },
+      "seam_sample": {
+        "boundary": 34,
+        "frames": 6,
+        "dimensions": [
+          270,
+          480
+        ],
+        "rgb_mean_abs_difference": 0.28066358024691357,
+        "neighbor_range": [
+          0.27898405349794236,
+          0.2846116255144033
+        ],
+        "sha256": "b5b738ed0ae9b0836018dd20cb2588797afa6253e5298cc744ccdd0a7cf4f239",
+        "scope": "sampled continuity only"
+      },
+      "coverage_index_sha256": "0efd028f9a04c50d6e3c6edfa44fa7f9db6ab4182527b9b483e72a9e9c63bba1",
+      "receipt_bundle_sha256": "b0e883a596b6dbd3313493556c3b102fdee3fb570b8e874b41878f132de50db0",
+      "receipt_bundle_bytes": 118087,
+      "oom_kill_before": 0,
+      "oom_kill_after": 0,
+      "formula_recompile": "NOT_RUN_UNCHANGED_FORMULAS",
+      "physical_phone": "NOT_RUN",
+      "new_audio_composite": "NOT_RUN",
       "formal_master": "NOT_RUN"
     }
   },
