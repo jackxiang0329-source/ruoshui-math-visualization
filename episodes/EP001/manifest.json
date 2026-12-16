@@ -89,7 +89,8 @@
     "durable_chunk_orchestration": "PASS_TWO_ACTUAL_CHUNKS_AND_REUSE",
     "native_4k_rotation_28_32": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
     "native_4k_rotation_32_36": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
-    "native_4k_rotation_36_42": "PASS_360_ALPHA_AND_RAW_RGBA_MATCH"
+    "native_4k_rotation_36_42": "PASS_360_ALPHA_AND_RAW_RGBA_MATCH",
+    "historical_media_recovery_28_32": "PASS_PIXEL_IDENTICAL"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -1959,6 +1960,50 @@
       "formula_recompile": "NOT_RUN_UNCHANGED_FORMULAS",
       "physical_phone": "NOT_RUN",
       "new_audio_composite": "NOT_RUN",
+      "formal_master": "NOT_RUN"
+    },
+    "m219_recovery": {
+      "status": "PASS_PIXEL_IDENTICAL_REGENERATION",
+      "baseline_commit": "d21e6658e13559735b340b5b76facb2b59537bda",
+      "source_count": 16,
+      "available_frames": 2700,
+      "new_production_frames": 0,
+      "recovered_frames": 240,
+      "sections": [
+        {
+          "interval": [
+            28,
+            30
+          ],
+          "path": "EP001_M218/recovered28-30/geometry.mkv",
+          "bytes": 36148841,
+          "old_container_sha256": "d97c8b5942f708232e30389164392b949577f60d958a9d99b332b86386d9399d",
+          "sha256": "4f9a979db56eeba377dfb0795d2de0b8ac56c2a96a35794f2481997606ad08c4",
+          "decoded_sequence_sha256": "0677bb7b3ffa889ccea2b78e962d72f3832b2bd220b85ec4cfa774ef3ab611ce",
+          "raw_rgba_sha256": "8ad849f83fd4ca3f54f752fa6cf35fe39071c5cbd07cff46e93b8f4aefcdfa25",
+          "report_sha256": "9ae30675faa5c8a758e8c1a689321f837265e69ff011f55b0f71e6426ede2008",
+          "audit_sha256": "1e2bd7323c4ae430f54e83c8ba4133fdd1d7c4b8fa9b9002b92fd39ed9278ec1"
+        },
+        {
+          "interval": [
+            30,
+            32
+          ],
+          "path": "EP001_M218/recovered30-32/geometry.mkv",
+          "bytes": 33535183,
+          "old_container_sha256": "9252bf3e141202cfa7a3ecd86f6cf491b0f8ec6e3e8ea93e9eca88960b30891c",
+          "sha256": "ce2f30850929f3690be6112fcc2827d63e6a13a1f276105606080a059cf8c27e",
+          "decoded_sequence_sha256": "b04463ec218515ef2cb2978ac13d4604c5113088ff69e501232368abf61af69f",
+          "raw_rgba_sha256": "acbe0de013e87066880c509dd02b62e45dc5b8564f5e6a305ce10435e8c08267",
+          "report_sha256": "882b5f48b9f65c09d4a2fa3cb2825f9a797dc60ffa0c284671cdf106c2a2032c",
+          "audit_sha256": "0b4cfa18857f43e59f4ac7140113d7800808cc82258fb6471a2d29c7f59fbd9c"
+        }
+      ],
+      "formula_recompile": {
+        "status": "PASS_4_PDFLATEX_AND_MANIM_SOURCE_MATCH",
+        "audit_sha256": "64fcc6af67fa661aff8c8800c2cd1eb03ff0868b93ffe244cc93ff5af2211e50"
+      },
+      "full_join": "PENDING_RUNTIME_EVIDENCE",
       "formal_master": "NOT_RUN"
     }
   },
