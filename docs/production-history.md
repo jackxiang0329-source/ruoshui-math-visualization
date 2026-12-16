@@ -394,3 +394,8 @@ python -m engine.recover_archive episodes/EP008/manifest.json --groups native_4k
 ## M2.32 EP021 原生4K60分段入口与真实开场渲染
 
 基线 main 883f94682534f4a308c0479fccb27ebbdc306dcf。复用数学内核、VTK三维管线、共享BT.709转换、TeX及原创音轨，升级现有lorenz_preview入口；真实本地0–3秒2160×3840/60fps 180帧有声工程片段，105.26秒，严格解码/PTS/限定安全区检查通过，3条真实公式编译。三张手机尺寸实际截图已检查，轨迹偏暗、构图留白大、图表偏小，真机、Blender/Manim/Sculta正式链路和艺术终审未执行。完整证据与命令见 [EP021 QA](../episodes/EP021/qa.md) 和 [清单](../episodes/EP021/manifest.json)。凭据包会话交付，不入普通Git。EP021 4K历史记录180/2700帧，仍为PREVIEW_RENDERED；EP008原件未恢复，正式0/5、0/100。未执行全仓测试。
+
+
+## M2.33 EP021 续渲染及连续5秒预览
+
+基线 main 87eacd5277464fa7977604a65ffaf5f3c6cf17cd。沿用M2.32引擎不修改数学或镜头，恢复旧180帧并核对原件散列，新渲染3–5秒120帧原生2160×3840/60fps，58.71秒，3条真实TeX编译及7001时刻×2轨迹数学复验通过。复用join_preview无视频重编码拼接前5秒，300帧解码像素序列一致、PTS精确、连续音轨一次AAC编码；实际QA见 [EP021 QA](../episodes/EP021/qa.md)。凭据ZIP会话交付。累计300/2700帧，正式0/5、0/100，未完成艺术精修、真机、正式Blender/Manim/Sculta链路或全仓测试。
