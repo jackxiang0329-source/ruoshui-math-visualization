@@ -172,3 +172,20 @@ python -m engine.join_alpha --start 3 --end 16 --geometry-only --receipt-sequenc
 python -m engine.splice_preview /path/to/hybrid-config.json renders/EP001_hybrid45
 ```
 3–16秒13秒4K有声合成已实际启动，但最后阶段容器访问异常，无法重新读取最终文件或质检报告，本轮记为NOT_VERIFIED，不列成品；仍保留先前7秒4K有声版。下一未覆盖原生几何区间16–42秒；全长Blender材质统一、正式4K母版、色彩、真机及90分艺术门未完成，正式0/5、0/100，保持M2。
+
+
+## M2.13 13秒原生4K有声复验与持久原始帧恢复
+
+上轮643帧截断视频不得计为780帧成品。合成器增加源文件暂存、已验收透明前景区间传输、精确帧数/音轨时长校验及临时文件原子发布。本轮实际3–16秒13秒4K有声780帧完整解码和限定亮像素范围通过，响度-14.82 LUFS-I。16–20秒首次240状态渲染后并行编码OOM；重试240状态原始帧完整但凭据写入同名函数遮蔽报错。独立原始RGBA审计后恢复凭据，串行resume-encode成功，全部240帧解码RGBA与原始字节哈希一致，未第三次渲染。几何覆盖23秒1380帧，20–42秒仍缺1320帧。详见[实际质检](../episodes/EP001/qa.md)与[清单](../episodes/EP001/manifest.json)。
+
+13秒合成实测复现：
+```sh
+python -m engine.alpha_composite --geometry /path/to/verified03-16 --manim-zip /path/to/manim.zip --out renders/EP001_4k03-16_composite --mobile-layout --stage-source
+python -m engine.qa_story --path renders/EP001_4k03-16_composite/preview.mp4 --width 2160 --fps 60 --start 3 --end 16
+```
+下一缺失区间可使用持久原始帧两阶段模式（以下20–24秒是候选命令，未运行；最后一次同名函数修复已通过静态检查，尚未新渲染验证）。禁止与另一4K编码器并发，原始帧暂存需预检空间：
+```sh
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k20-24 --start 20 --end 24 --width 2160 --fps 60 --growth --geometry-only --defer-encode
+python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/EP001_4k20-24 --start 20 --end 24 --width 2160 --fps 60 --growth --geometry-only --resume-encode
+```
+只有同一源码锁和原始数据SHA256匹配才能恢复编码；成功独立解码与RGBA原始字节哈希匹配后才清理暂存。新alpha-audit.json记录完整媒体/报告散列及BGRA解码序列哈希，join_alpha --receipt-sequences校验独立凭据后可复用，最终拼接仍解码全部输出帧。正式0/5、0/100，母版、统一Blender、真机、艺术质量门尚未完成。
