@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageFont
 from engine.lorenz import verify,DT,T
 from engine.latex import compile_formula
 from engine.score import make_score
-from engine.vtk_preview import actor, set_path, tube
+from engine.vtk_preview import actor, set_path, tube, transparent_scene
 
 W,H,FPS=540,960,30
 FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
@@ -29,8 +29,7 @@ def main():
             d.text((238,y),text,font=ImageFont.truetype(FONT,size),anchor='mt',fill=col)
         eq=eqs[shot[4]]; layer.alpha_composite(eq,(238-eq.width//2,200)); box=layer.getbbox(); assert box[0]>=43 and box[2]<=432 and box[1]>=115 and box[3]<=758,box
         layers.append(Image.alpha_composite(bg,layer))
-    r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0); r.AutomaticLightCreationOff()
-    win=vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetAlphaBitPlanes(1); win.SetMultiSamples(0); win.SetSize(W,H); win.AddRenderer(r)
+    r,win=transparent_scene(W,H)
     coords=(paths-np.array([0,0,25]))/8; colors=[(.09,.85,1.),(1.,.43,.12)]
     context=vtk.vtkPolyData(); set_path(context,coords[::3,0]); r.AddActor(tube(context,(.08,.23,.37),.022))
     markers=[]; trails=[]

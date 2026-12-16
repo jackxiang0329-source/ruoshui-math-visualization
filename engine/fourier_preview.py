@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageFont
 from engine.fourier import verify,reconstruct
 from engine.latex import compile_formula
 from engine.score import make_score
-from engine.vtk_preview import actor, set_lines
+from engine.vtk_preview import actor, set_lines, transparent_scene
 
 W,H,FPS=540,960,30
 FONT='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
@@ -37,7 +37,7 @@ def main():
             d.text((238,y),text,font=ImageFont.truetype(FONT,size),anchor='mt',fill=col)
         eq=eqs[s[3]]; layer.alpha_composite(eq,(238-eq.width//2,207)); box=layer.getbbox(); assert box[0]>=43 and box[2]<=432 and box[1]>=115 and box[3]<=748,box
         layers.append(Image.alpha_composite(bg,layer))
-    r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0); win=vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetAlphaBitPlanes(1); win.SetMultiSamples(0); win.SetSize(W,H); win.AddRenderer(r)
+    r,win=transparent_scene(W,H, automatic_lights=True)
     polys=[vtk.vtkPolyData() for _ in range(4)]
     for p,col,width in zip(polys,[(.22,.38,.54),(.19,.69,.89),(1.,.65,.23),(.4,1.,.79)],[1.,1.5,2.,3.]): r.AddActor(line_actor(p,col,width))
     sph=vtk.vtkSphereSource(); sph.SetRadius(.045); sph.SetThetaResolution(16); sph.SetPhiResolution(12); tip=actor(sph,(1.,.8,.32),.05); r.AddActor(tip)

@@ -44,6 +44,14 @@ def set_lines(poly,curves):
     poly.SetPoints(p); poly.SetLines(lines); poly.Modified()
 
 
+def transparent_scene(width,height,automatic_lights=False):
+    """Create the common transparent offscreen VTK scene for episode previews."""
+    renderer=vtk.vtkRenderer(); renderer.SetBackground(0,0,0); renderer.SetBackgroundAlpha(0)
+    if not automatic_lights: renderer.AutomaticLightCreationOff()
+    window=vtk.vtkRenderWindow(); window.SetOffScreenRendering(1); window.SetAlphaBitPlanes(1); window.SetMultiSamples(0); window.SetSize(width,height); window.AddRenderer(renderer)
+    return renderer,window
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--glb',type=Path)

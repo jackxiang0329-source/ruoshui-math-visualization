@@ -6,7 +6,7 @@ import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from PIL import Image,ImageDraw,ImageFont
 from engine.hopf import verify
-from engine.vtk_preview import actor, set_path, tube
+from engine.vtk_preview import actor, set_path, tube, transparent_scene
 from engine.latex import compile_formula
 from engine.score import make_score
 
@@ -30,8 +30,7 @@ def main():
             d.text((238,y),txt,font=ImageFont.truetype(FONT,size),anchor='mt',fill=color)
         eq=eqs[s[3]]; layer.alpha_composite(eq,(238-eq.width//2,195)); box=layer.getbbox(); assert box[0]>=43 and box[2]<=432 and box[1]>=115 and box[3]<=748,box
         layers.append(Image.alpha_composite(bg,layer))
-    r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0); r.AutomaticLightCreationOff()
-    win=vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetAlphaBitPlanes(1); win.SetMultiSamples(0); win.SetSize(W,H); win.AddRenderer(r)
+    r,win=transparent_scene(W,H)
     palette=[(.07,.8,1.),(1.,.56,.13),(.64,.32,1.)]; rings=[]; markers=[]; base_nodes=[]
     for i,c in enumerate(curves):
         p=vtk.vtkPolyData(); set_path(p,np.vstack([c,c[0]])); obj=tube(p,palette[i%3],.028); r.AddActor(obj); rings.append(obj)

@@ -8,6 +8,7 @@ from PIL import Image,ImageDraw,ImageFont
 from engine.fractal import field,selftest
 from engine.latex import compile_formula
 from engine.score import make_score
+from engine.vtk_preview import transparent_scene
 
 W,H,FPS=540,960,30
 RES,LIMIT=193,256
@@ -43,8 +44,7 @@ def main():
         eq=compile_formula(formulas[j],out/f'F{j+1:02}.png'); k=min(370/eq.width,63/eq.height); eq=eq.resize((max(1,round(eq.width*k)),max(1,round(eq.height*k))),Image.Resampling.LANCZOS)
         layer.alpha_composite(eq,(238-eq.width//2,211)); box=layer.getbbox(); assert box[0]>=43 and box[2]<=432 and box[1]>=115 and box[3]<=748,box
         overlays.append(Image.alpha_composite(bg,layer))
-    r=vtk.vtkRenderer(); r.SetBackground(0,0,0); r.SetBackgroundAlpha(0); r.AutomaticLightCreationOff()
-    win=vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetAlphaBitPlanes(1); win.SetMultiSamples(0); win.SetSize(W,H); win.AddRenderer(r)
+    r,win=transparent_scene(W,H)
     for pos,color,power in [((-3,-4,8),(.85,.97,1),1.1),((4,1,5),(1,.81,.48),.7)]:
         light=vtk.vtkLight(); light.SetLightTypeToSceneLight(); light.SetPosition(*pos); light.SetFocalPoint(0,0,0); light.SetColor(*color); light.SetIntensity(power); r.AddLight(light)
     cam=r.GetActiveCamera(); cam.ParallelProjectionOn(); cam.SetWindowCenter(.12,.02)
