@@ -79,7 +79,9 @@
     "blender_growth_section": "PASS_PARTIAL_780_FRAMES",
     "growth_4k_static_extension": "PASS_360_STATIC_REUSED_FRAMES",
     "hybrid_hd_full": "PASS_2700_FRAMES",
-    "native_4k_ending": "PASS_180_ALPHA_FRAMES"
+    "native_4k_ending": "PASS_180_ALPHA_FRAMES",
+    "native_4k_opening": "PASS_180_ALPHA_FRAMES",
+    "native_4k_join_03_16": "PASS_780_DECODED_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -918,13 +920,44 @@
       },
       "full_job_receipts_preserved": 7,
       "original_individual_media_restored": false,
-      "joined_13s": "NOT_RUN",
+      "joined_13s": "PASS_GEOMETRY_780_FRAMES",
       "audio_4k_extension": "NOT_RUN",
       "formal_master": "NOT_RUN"
     },
     "native_4k_additional_sections": {
       "status": "PARTIAL_GEOMETRY_ONLY",
       "sections": [
+        {
+          "interval": [
+            0,
+            3
+          ],
+          "frames": 180,
+          "distinct_renders": 180,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M212/4k00-03/geometry.mkv",
+            "sha256": "6aaec091163846596189895aa1c5c2e7c677f4467ab7e45fe1df2de50125f3de",
+            "bytes": 54235030
+          },
+          "alpha_bounds_min": [
+            355,
+            1465,
+            1391,
+            2498
+          ],
+          "alpha_bounds_max": [
+            435,
+            1544,
+            1418,
+            2525
+          ],
+          "render_and_encode_seconds": 133.16,
+          "full_alpha_audit": "PASS"
+        },
         {
           "interval": [
             42,
@@ -953,7 +986,7 @@
       ],
       "coverage_intervals": [
         [
-          3,
+          0,
           16
         ],
         [
@@ -961,13 +994,69 @@
           45
         ]
       ],
-      "coverage_seconds": 16,
-      "coverage_frames": 960,
-      "remaining_seconds": 29,
+      "coverage_seconds": 19,
+      "coverage_frames": 1140,
+      "remaining_seconds": 26,
       "source_blobs": {
         "engine/alpha_pass.py": "8ad3a4b678267b477fb7dd4f25ebb1710adbe242",
         "engine/qa_alpha.py": "4d7a1908601127b6fb1387499592973d120ea4ac"
       },
+      "formal_master": "NOT_RUN",
+      "distinct_rendered_states_this_round": 181,
+      "new_frames_this_round": 360
+    },
+    "joined_4k_03_16": {
+      "status": "JOINED_GEOMETRY_ONLY",
+      "interval": [
+        3,
+        16
+      ],
+      "width": 2160,
+      "height": 3840,
+      "fps": 60,
+      "frames": 780,
+      "distinct_rendered_states": 199,
+      "exact_static_reused_frames": 581,
+      "geometry": {
+        "path": "EP001_M212/4k_joined/geometry.mkv",
+        "sha256": "042c05dd101538aeb6792b80126e2f7ea2a15156bd7187449b95ad97fb1c405d",
+        "bytes": 164249988,
+        "decoded_sequence_sha256": "075a2af80d7f5d02341cf8eb2a8ff5496f252c52db89e57178610951e903c5d3"
+      },
+      "section_proofs": [
+        {
+          "interval": [
+            3,
+            10
+          ],
+          "frames": 420,
+          "source_sha256": "ee39d0ebe5a06604a93a46f900ea898f2735f183154797bfda47214cb110dc2d",
+          "sequence_sha256": "31bc88494b699d7db8f054027645e3a3ee9d83e7011c2bc11e7a5b478e192161"
+        },
+        {
+          "interval": [
+            10,
+            16
+          ],
+          "frames": 360,
+          "source_sha256": "6de900dc1377a73d3bd6f0fee1984966874763d88ba8222ebd3f7d1c7e3a53d1",
+          "sequence_sha256": "2e61a987d2219612b58af252d68962513a3a1b5e318484c3cfa7a785503833b9"
+        }
+      ],
+      "alpha_bounds_min": [
+        363,
+        1283,
+        1392,
+        2246
+      ],
+      "alpha_bounds_max": [
+        617,
+        1537,
+        1670,
+        2524
+      ],
+      "decoded_pixels_match": true,
+      "source_blob": "26aa7d5df0e522c8dd1460507b712a8a34b47954",
       "formal_master": "NOT_RUN"
     }
   },
