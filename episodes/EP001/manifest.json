@@ -74,8 +74,10 @@
     "growth_geometry": "PASS_2700_FRAMES",
     "growth_composite": "PASS_REAUDIT_2700_FRAMES",
     "growth_4k_chunks": "PASS_PARTIAL_7_OF_45",
-    "blender_growth": "PENDING_RUNTIME_EVIDENCE",
-    "growth_4k_composite": "PASS_PARTIAL_420_FRAMES"
+    "blender_growth": "PASS_196_RENDERED_FRAMES_LOCAL_REAUDIT",
+    "growth_4k_composite": "PASS_PARTIAL_420_FRAMES",
+    "blender_growth_section": "PASS_PARTIAL_780_FRAMES",
+    "growth_4k_static_extension": "PASS_360_STATIC_REUSED_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -865,10 +867,62 @@
         },
         "formal_status": "PARTIAL_PREVIEW_ONLY"
       }
+    },
+    "growth_4k_static_extension": {
+      "status": "STATIC_REUSE_VERIFIED",
+      "source_interval": [
+        10,
+        16
+      ],
+      "width": 2160,
+      "height": 3840,
+      "fps": 60,
+      "frames": 360,
+      "distinct_renders": 0,
+      "reused_native_frames": 360,
+      "math_states_verified": 360,
+      "geometry": {
+        "path": "EP001_M211/static10-16/geometry.mkv",
+        "bytes": 95921758,
+        "sha256": "6de900dc1377a73d3bd6f0fee1984966874763d88ba8222ebd3f7d1c7e3a53d1"
+      },
+      "source_archive_sha256": "ee39d0ebe5a06604a93a46f900ea898f2735f183154797bfda47214cb110dc2d",
+      "source_receipt_sha256": "193563b1919dd0be133707114c7e318b289d1eb581c1945f66856bafaf69c074",
+      "source_frame": 419,
+      "source_time": 9.983333333333333,
+      "source_frame_md5": "662b4866df5a832b8047bfdb19f0948b",
+      "alpha_bounds": [
+        433,
+        1466,
+        1392,
+        2524
+      ],
+      "source_blob": "5cbdf80db6b87657a51792fc4508b8b00c30bc2b",
+      "negative_tests": [
+        "incomplete growth source",
+        "target crosses rotation",
+        "growing source"
+      ],
+      "geometry_coverage": {
+        "interval": [
+          3,
+          16
+        ],
+        "frames": 780,
+        "seconds": 13,
+        "remaining_seconds": 32,
+        "distinct_rendered_states": 199,
+        "exact_reused_frames": 581
+      },
+      "full_job_receipts_preserved": 7,
+      "original_individual_media_restored": false,
+      "joined_13s": "NOT_RUN",
+      "audio_4k_extension": "NOT_RUN",
+      "formal_master": "NOT_RUN"
     }
   },
   "blender_growth_candidate": {
-    "status": "PENDING_RUNTIME_EVIDENCE",
+    "status": "PASS_196_RENDERED_FRAMES_LOCAL_REAUDIT",
     "run_id": 49595565240,
     "source_commit": "21ae331e0321f2c8ad856b0ede2bc709f5217825",
     "workflow_commit": "ee51155cae2ce24e955beab10821a2dc020857e9",
@@ -897,6 +951,144 @@
     "total_planned_frames": 196,
     "qa_source_blob": "1f0835bffdb9ac8a9e2a6f6ec138a78333bada3a",
     "legacy_nine_frame_regression": "PASS",
-    "full_master": "NOT_RUN"
+    "full_master": "NOT_RUN",
+    "actual_frames": 196,
+    "unique_rgba_frames": 196,
+    "render_seconds_sum": 2243.922385529,
+    "archive_audit_source_blob": "957239c3b49bdae441cdeb3e36023510674af854",
+    "results": [
+      {
+        "name": "point-to-line",
+        "artifact_id": 16908551338,
+        "first": 271,
+        "last": 319,
+        "report_sha256": "6c723e5c3c0c554faea93bb7a54845c2b69ff3b3bec4651b92ca81f5bf68f5e6",
+        "motion_sha256": "97d0b0f4e4e28f6c79f9b4e0ea4197a0f48ed471e89404231567e3792c55c630",
+        "archive_sha256": "8b431ce82eef89d9ddb6b456e9cdefd5426c7f99408d05c3747068403b60832a",
+        "scene_sha256": "f568f37efc17849b0ae80bb02d83c913a73ae77b5de7df4fa65d2ced73542b87",
+        "alpha_union": [
+          128,
+          711,
+          823,
+          1209
+        ],
+        "render_seconds": 460.777643921
+      },
+      {
+        "name": "line-to-square",
+        "artifact_id": 16906673382,
+        "first": 361,
+        "last": 409,
+        "report_sha256": "499d5802a51d260b9e781afbec8054f3ed32df939476ddfce216e4e5c4fbeac2",
+        "motion_sha256": "fddda7c37b2b912369ebbaddb1b5a0b4c200fbd54d7b8a45a770f1ead588607d",
+        "archive_sha256": "0a8df4ac8f514ef86e049fe02cd7e05dbffbaa599a12c29492bcfb6799fdc723",
+        "scene_sha256": "4b1693facf63c8685b3f87dc108154a2c0c66f6620891a53b6dabfc26c91ba5f",
+        "alpha_union": [
+          111,
+          716,
+          839,
+          1204
+        ],
+        "render_seconds": 445.155538807
+      },
+      {
+        "name": "square-to-cube",
+        "artifact_id": 16908543385,
+        "first": 451,
+        "last": 499,
+        "report_sha256": "a18bb4db3f57d3d1017fa82daf9ed953e937d22970436cd55c035d66f0976bd5",
+        "motion_sha256": "25310fc7e635baacb5cba78dd3a8f6100faa2d97e81eaaf261f9a8774f273ed6",
+        "archive_sha256": "597d6fa2fd168ba39653ded5124c36161463fcc59bfbe13c30049e60603778f7",
+        "scene_sha256": "0fb3f95e88fc3887fe2f84bf32c91f6a39bdd5d5839ce973ccad1e2099b90fae",
+        "alpha_union": [
+          123,
+          649,
+          828,
+          1271
+        ],
+        "render_seconds": 509.098191135
+      },
+      {
+        "name": "cube-to-tesseract",
+        "artifact_id": 16907179869,
+        "first": 541,
+        "last": 589,
+        "report_sha256": "da8a4d11e35a3f6fb97597ac810326924a4b95c2149cd3afd2940801c91eb197",
+        "motion_sha256": "d2311b129ef81a865f42051264a58c314f5156252ce3a0c2fb218f111894f076",
+        "archive_sha256": "eadc6e0e9c8dcf0ce6a311e9f6c88a9530cda7bb87ca674bd1c52cf374a3a4c0",
+        "scene_sha256": "4e7c223d10871f6537074da6d64718a2b1b3b6ca4589c95c6697189a3703e3c0",
+        "alpha_union": [
+          186,
+          643,
+          765,
+          1277
+        ],
+        "render_seconds": 828.891011666
+      }
+    ]
+  },
+  "blender_growth_section": {
+    "status": "PARTIAL_PREVIEW_CHECKS_PASS",
+    "source_interval": [
+      3,
+      16
+    ],
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "frames": 780,
+    "duration_seconds": 13,
+    "rendered_source_frames": 196,
+    "exact_hold_frames": 584,
+    "math_states_verified": 780,
+    "alpha_union": [
+      111,
+      643,
+      839,
+      1277
+    ],
+    "geometry": {
+      "path": "EP001_M211/blender_section/geometry.mkv",
+      "bytes": 452760279,
+      "sha256": "e69b4b3b0426f5a942dba157707a3080647a7492a8e1e91515b85a7185044dee",
+      "codec": "ffv1",
+      "pixel_format": "bgra",
+      "decoded_pixels_match": true
+    },
+    "composite": {
+      "path": "EP001_M211/blender_composite/preview.mp4",
+      "bytes": 1441148,
+      "sha256": "a2a15e28191e74ed6f3e60f735be2a78c49c5c9803400ac355b9062836ef7b5e",
+      "lufs_i": -14.82,
+      "true_peak_dbtp": -3.56,
+      "limited_bright_band_unsafe_x": 0,
+      "bounds_min": [
+        106,
+        591,
+        634,
+        1073
+      ],
+      "bounds_max": [
+        360,
+        845,
+        842,
+        1286
+      ],
+      "cached_identical_composites": 508,
+      "visual_review_frames": 18,
+      "formula_assets_verified": 4,
+      "displayed_formulas": [
+        "F01",
+        "F02"
+      ],
+      "manim_svg_not_video": true,
+      "alpha_mode": "straight",
+      "physical_phone": "NOT_RUN"
+    },
+    "source_blobs": {
+      "engine/blender_growth_pass.py": "2f89d90c00070bf3dae29c1df1845e6918c5e210",
+      "engine/alpha_composite.py": "a02f929818a83685ab8e7ca066a4b23ae06f309d"
+    },
+    "formal_master": "NOT_RUN"
   }
 }
