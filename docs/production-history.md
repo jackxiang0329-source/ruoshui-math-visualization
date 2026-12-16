@@ -258,3 +258,13 @@ python -m engine.hopf_preview --glb renders/sculta_input/sphere.glb --width 2160
 python -m engine.qa_story --path renders/EP008_4k00-03/preview.mp4 --width 2160 --fps 60 --start 0 --end 3
 ```
 下一缺失区间9–15秒复用相同参数，只改变start/end和输出目录；未执行。正式全长Blender/Manim、线性色彩、真机及90分艺术门未完成，保持M2、正式0/5及0/100。大媒体本地归档，不进入普通Git。
+
+## M2.24 分段续渲染清单及归档预检
+
+基线 main c62c6e0efbff27f4b3decb76c9b59ca5537ade37。新增共享 engine/qa_segments.py：使用整数帧半开区间检查规格、帧数、越界、重叠、路径与SHA256格式；区分清单已记录帧数和本地实际文件散列匹配帧数，并输出缺口的可重入分段计划（默认3秒）。归档缺失、大小或散列不匹配时CLI返回非零；缺口本身不是媒体验收通过。实际本地Python测试：以四段同区间的合成字节文件验证660帧记录、2040帧缺口、12个计划分段及660帧散列匹配；缺失、大小不匹配、同大小散列不匹配三类负例均正确区分；7个非法输入（错误区间长度、非帧网格、越界、错误帧数、非法散列、路径穿越、重叠）均拒绝。测试文件不是视频，不计入渲染。源码本地Git blob为424079651e4303147539bfada62f30b5733d0275。
+
+实际EP008清单复核：M2.22与M2.23四段合计660帧，缺口[540,1620)、[1740,2700)，即9–27秒与29–45秒。历史媒体及真实Sculta GLB未在本轮本地环境取得，未重新核验原件或渲染、编译、手机终审，不改变历史覆盖和正式0/5、0/100。此工具不是媒体解码、色彩、接缝或正式质量门。
+
+`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production --chunk-seconds 3`
+
+恢复历史原件后追加 `--root /path/to/archive`；root下需保留清单记录的相对路径。先检查归档状态，再依照render_plan_seconds补缺口；不能把缺失的历史文件视为已恢复。完成后继续现有qa_story、qa_color及全长音视频接缝验收。
