@@ -82,7 +82,7 @@
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
     "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
     "native_4k_samples": "PASS_180_PARTIAL_FRAMES",
-    "native_4k_production": "PASS_PARTIAL_1380_RECORDED_FRAMES"
+    "native_4k_production": "PASS_PARTIAL_1740_RECORDED_FRAMES"
   },
   "published": false,
   "hd_preview": {
@@ -963,6 +963,157 @@
     "receipt_bundle_bytes": 2611748,
     "oom_kill_new": 0,
     "source_note": "Unchanged renderer and reused local helper extracts; new join_preview.py byte-identical to tested source, reuses join_alpha digest and frame_hashes helpers (local extracts). Exact local source in receipt ZIP. WAV excluded; regenerate with existing score.py.",
+    "physical_phone": "NOT_RUN",
+    "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "full_4k_audio": "NOT_RUN"
+  },
+  "native_4k_m228": {
+    "status": "PASS_PARTIAL_360_NEW_FRAMES",
+    "baseline_commit": "f95e66f9de2431a10e309d99a388e3beed510f37",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "frames": 360,
+    "coverage_intervals": [
+      [
+        21,
+        27
+      ]
+    ],
+    "coverage_seconds": 6,
+    "cumulative_recorded_frames": 1740,
+    "cumulative_recorded_intervals": [
+      [
+        0,
+        29
+      ]
+    ],
+    "cumulative_remaining_frames": 960,
+    "cumulative_remaining_intervals": [
+      [
+        29,
+        45
+      ]
+    ],
+    "backend": "NumPy + VTK native offscreen + recovered real Sculta GLB + pdfLaTeX",
+    "asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "sections": [
+      {
+        "interval": [
+          21,
+          27
+        ],
+        "frames": 360,
+        "bytes": 1304100,
+        "sha256": "b113b96a7fa87da30a2bdcf22be02c617bb8aedc194d3796f988e6ab24c56916",
+        "path": "EP008_M228/4k21-27/preview.mp4",
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242",
+        "elapsed_seconds": 115.84,
+        "marker_map_error": 2.4424906541753444e-15,
+        "alpha_bounds_min": [
+          279,
+          1609,
+          1558,
+          2262
+        ],
+        "alpha_bounds_max": [
+          291,
+          1620,
+          1577,
+          2280
+        ],
+        "lufs_i": -15.3,
+        "true_peak_dbtp": -4.35,
+        "report_sha256": "d38de4fba925551cbdc9bbec78005e2d38a08645c09083b2c9dbe9bcd5e10f9e",
+        "media_audit_sha256": "9d8fd4607f65d8cdc8f154aab854f023eb964d45fad67af83d5f3b456dd3007d",
+        "color_audit_sha256": "7dba6bafec5d7414c6357db4d929ae6b5f1f206a82ec0f3f14f1018953c49b70",
+        "seam_audit_sha256": "d0fea1c2251a93e0bb12f8993af783ba2993c180be2a6db22fc651a9fc38519a"
+      }
+    ],
+    "math": {
+      "samples": 2304,
+      "pairs": 36,
+      "norm_error": 5.551115123125783e-16,
+      "map_error": 9.43689570931383e-16,
+      "link_fine_error": 0.0001633145970643124
+    },
+    "formula_compile": "PASS_5_FORMULAS",
+    "decoded_frames": 360,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "color": {
+      "status": "PASS_SAMPLED_ENCODED_COLOR",
+      "reference_frames": 2,
+      "max_mae": 0.11332224151234568,
+      "max_p95": 1,
+      "scope": "not calibrated display or linear-light production"
+    },
+    "seam21": {
+      "rgb_mae": 6.491592881944444,
+      "pcm_jump": 0.003989968448877335,
+      "nearby_pcm_p95": 0.004499235004186629,
+      "decoded_audio_samples": [
+        144384,
+        288768
+      ],
+      "expected_samples": [
+        144000,
+        288000
+      ],
+      "planned_shot_cut": true,
+      "scope": "edge measurements only"
+    },
+    "mobile_proxy": {
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY",
+      "dimensions": [
+        360,
+        640
+      ],
+      "frames": 3,
+      "sha256": [
+        "57aa70c9280468b5a5eb0e8aa504d414c907e8b3a35c6401d0209ab82cd94eff",
+        "f8cbf8deb23b876a1356ec2109f4928e7f037122b641a26f7d212099362d2f81",
+        "6b1a5f8837a2017f442a0b0c61d53a699f711db6871d15daaee1700b2b12bb81"
+      ]
+    },
+    "joined_preview": {
+      "status": "JOINED_PREVIEW_CHECKS_PASS",
+      "interval": [
+        9,
+        27
+      ],
+      "frames": 1080,
+      "bytes": 2701647,
+      "path": "EP008_M228/join09-27/preview.mp4",
+      "sha256": "367d4600b2c8af23cb070d1cfbd146b522c60293ad098a2144f4cd2669b0ac39",
+      "report_sha256": "59886596ac6933c592f13eb242c845562897c91accdebaf6754f4cf0184bb01a",
+      "decoded_sequence_sha256": "7b96029f071e3c6b407fc3670ce027186c7f56037d4967ed5aa2e30246c34225",
+      "source_blob": "bc4657d07f903ba5741767724fa2646cc9498c18",
+      "score_sha256": "5cb0526c4a78e9542399b48cdc9c75d64cee100461e6543bdec9b8e615556c89",
+      "source_audio_samples": [
+        432000,
+        1296000
+      ],
+      "video_pts_grid_exact": true,
+      "video_reencoded": false,
+      "continuous_audio_encoded_once": true,
+      "audio_track_timing": {
+        "start_pts": 0,
+        "duration_ts": 864000,
+        "time_base": "1/48000",
+        "expected_pcm_samples": 864000,
+        "scope": "muxed track timestamps; decoded AAC may contain tail padding"
+      },
+      "unsafe_x": 0,
+      "lufs_i": -15.13,
+      "true_peak_dbtp": -3.56,
+      "scope": "Five existing sections, no new frames counted for assembly; not full timeline or final master."
+    },
+    "receipt_bundle_sha256": "f77ae0b328aec36a9ad5f222e463ba27f3eb572e33296bb8336ae14996596ed9",
+    "receipt_bundle_bytes": 5440862,
+    "oom_kill_new": 0,
+    "source_note": "Renderer unchanged; reused local helper extracts and color_pipeline whitespace variant; updated join_preview.py byte-identical to tested source. Exact local source in receipt ZIP. WAV excluded; regenerate with existing score.py.",
     "physical_phone": "NOT_RUN",
     "full_blender_manim": "NOT_RUN",
     "formal_master": "NOT_RUN",
