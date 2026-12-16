@@ -80,7 +80,8 @@
     "sculta_blender_manim": "NOT_RUN",
     "formal_score": "NOT_RUN",
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
-    "hd_color": "PASS_SAMPLED_ENCODED_COLOR"
+    "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
+    "native_4k_samples": "PASS_180_PARTIAL_FRAMES"
   },
   "published": false,
   "hd_preview": {
@@ -206,6 +207,130 @@
     "oom_kill_new": 0,
     "physical_phone": "NOT_RUN",
     "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN"
+  },
+  "native_4k_samples": {
+    "status": "PASS_PARTIAL_180_FRAMES",
+    "baseline_commit": "9c429b8ce6b2886e17a461807ffcef1e2834161d",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "frames": 180,
+    "coverage_intervals": [
+      [
+        3,
+        4
+      ],
+      [
+        27,
+        29
+      ]
+    ],
+    "coverage_seconds": 3,
+    "full_45_seconds": "NOT_RUN",
+    "backend": "native VTK/EGL with real Sculta GLB and pdfLaTeX",
+    "formula_layout": {
+      "source": "episodes/EP008/formulas.tex",
+      "first_display": "\\begin{gathered}S^3=\\{(z_1,z_2)\\in\\mathbb C^2:\\\\|z_1|^2+|z_2|^2=1\\}\\end{gathered}",
+      "old_display_size_1080": [
+        736,
+        50
+      ],
+      "new_display_size_4k": [
+        1164,
+        364
+      ],
+      "new_display_size_1080_equivalent": [
+        582,
+        182
+      ],
+      "png_sha256": "064fa682286fcfbcdb9de8c505e57dd491057b039f9ff3120a01fdb84b90f1b2",
+      "compiled_formulas": 5
+    },
+    "sections": [
+      {
+        "interval": [
+          3,
+          4
+        ],
+        "frames": 60,
+        "bytes": 135185,
+        "sha256": "916bafb599d96453c811b096a7d3f3143983618a7396907f1544275599c904e6",
+        "path": "EP008_M222/4k03-04/preview.mp4",
+        "source_blob": "6dad27160f557d0e6b331e1bfe228ddad2dc988f",
+        "report_sha256": "6046afa80800150294d8ba3e85d6c3865b2e66ba0f865f4746cd6572b8d5ba82",
+        "media_audit_sha256": "0316f03ee039d51da9479bb992b183473ba1f8f674bdfe7503046e23cc970c46",
+        "color_audit_sha256": "d1ec6c4d8271738cca85268be7c9b51725c87cb693cfe9cac260860b4a326a98",
+        "elapsed_seconds": 19.37,
+        "lufs_i": -15.26,
+        "true_peak_dbtp": -5.65,
+        "alpha_bounds_min": [
+          605,
+          1294,
+          1574,
+          2264
+        ],
+        "alpha_bounds_max": [
+          606,
+          1295,
+          1575,
+          2265
+        ],
+        "marker_map_error": 9.43689570931383e-16
+      },
+      {
+        "interval": [
+          27,
+          29
+        ],
+        "frames": 120,
+        "bytes": 706223,
+        "sha256": "cbdd77ce62f966f46b887d19b9720c2dff0037bb5879efd71bf5b366778b1ba7",
+        "path": "EP008_M222/4k27-29/preview.mp4",
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242",
+        "report_sha256": "cadb6585cd874f151788f34ac011288105363aee06aad1fdd03ecc6f3455024b",
+        "media_audit_sha256": "8175fbc49a2a1c46e630fdf9334ee2c66e7fc8eacf8e9d66564b17efec46e449",
+        "color_audit_sha256": "655ce7ab5d5c9764f2b5c7e3f74ac4c9b32084aa7c262fdc55636d47277e5624",
+        "elapsed_seconds": 30.92,
+        "lufs_i": -15.08,
+        "true_peak_dbtp": -2.94,
+        "alpha_bounds_min": [
+          276,
+          1616,
+          1475,
+          2353
+        ],
+        "alpha_bounds_max": [
+          284,
+          1616,
+          1486,
+          2357
+        ],
+        "marker_map_error": 2.4424906541753444e-15
+      }
+    ],
+    "color": {
+      "status": "PASS_SAMPLED_ENCODED_COLOR",
+      "reference_frames": 2,
+      "max_mae": 0.14086130401234567,
+      "max_p95": 1,
+      "scope": "not calibrated display or linear-light rendering"
+    },
+    "mobile_proxy": {
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY",
+      "frames": 2,
+      "dimensions": [
+        360,
+        640
+      ],
+      "contact_sha256": "15f9fa7c1e4380ccc4aa63305517de121f29f89ab46065a822530d27b303a517"
+    },
+    "receipt_bundle_sha256": "37ee57863994728f6a673d736e056a44dd3654908703f5b97cd80b07c0310491",
+    "receipt_bundle_bytes": 924525,
+    "oom_kill_new": 0,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "physical_phone": "NOT_RUN",
     "formal_master": "NOT_RUN"
   }
 }
