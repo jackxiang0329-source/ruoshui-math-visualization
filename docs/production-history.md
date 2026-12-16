@@ -236,3 +236,15 @@ python -m engine.alpha_pass --glb renders/sculta_input/sphere.glb --out renders/
 ## 单集资产归类（2026-12-16）
 
 EP001 顶点 Sculta 源码从 `assets/sculta/ep001_vertex.sculta` 无损迁至 [vertex.sculta](../episodes/EP001/vertex.sculta)，原 Git Blob SHA `7914db284d54ffdcb6bf0daca2a71e6b4166364d`；冒烟测试读取此文件，不再内嵌第二份球体定义。迁移前固定提交 `5f6ebeaae2445c00021c13016ac95a788c8e9cd4`，历史渲染、质量记录和正式成片状态不变；本批不代表重新渲染通过。
+
+
+## M2.19 首个45秒完整原生4K60有声工程预览
+
+基线 d21e6658e13559735b340b5b76facb2b59537bda。28–32秒恢复媒体原始RGBA及历史BGRA序列SHA256完全一致，重新封装的容器哈希另行登记，不增加已完成帧数。16个源文件经实际哈希及规格核验，全长2700帧无重编码FFV1拼接后按16段实际完整解码与像素序列校验全部通过；PTS严格递增。完整750,091,134字节无损几何及完整21,009,770字节4K有声MP4均实际生成。复用现有alpha_composite.py及真实Manim ZIP，四条源公式实际编译、F02两行显示式实际编译，44组文字边界与2700帧最终媒体审计通过，-15.05 LUFS-I、-2.66 dBTP。11张360×640最终MP4解码截图视觉抽检，非真机。math.md新增本集旋转族的连续投影非退化证明。详细散列、来源、审计与限制见[清单](../episodes/EP001/manifest.json)和[质检](../episodes/EP001/qa.md)。
+
+已验收全长无损几何目录应包含与清单匹配的geometry.mkv、report.json；使用完整生产凭据包中的索引与报告。原合成器实测：
+```sh
+python -m engine.alpha_composite --geometry /path/to/verified-full-geometry --manim-zip /path/to/manim-formula-smoke.zip --out renders/EP001_full_native4k --mobile-layout --stage-source
+python -m engine.qa_story --path renders/EP001_full_native4k/preview.mp4 --width 2160 --fps 60
+```
+原有渲染与合成代码未改动，无新增分支。全部大媒体本地交付，不入普通Git；完整生产验收ZIP含源码快照、原始/恢复凭据及实际媒体审计。当前完整4K版实际后端为Sculta资产+VTK与真实公式，不能冒充全长Blender或电影级终审。仍保持M2、PREVIEW_RENDERED，正式0/5、0/100。下一阶段优先统一电影级视觉与Blender生产、真机及色彩验收，并在不降低正式标准的前提下推进其余四部标杆。
