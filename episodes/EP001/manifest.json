@@ -82,7 +82,8 @@
     "native_4k_ending": "PASS_180_ALPHA_FRAMES",
     "native_4k_opening": "PASS_180_ALPHA_FRAMES",
     "native_4k_join_03_16": "PASS_780_DECODED_FRAMES",
-    "native_4k_composite_03_16": "PASS_PARTIAL_780_FRAMES"
+    "native_4k_composite_03_16": "PASS_PARTIAL_780_FRAMES",
+    "native_4k_rotation_16_20": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -983,28 +984,83 @@
           ],
           "render_and_encode_seconds": 101.87,
           "full_alpha_audit": "PASS"
+        },
+        {
+          "interval": [
+            16,
+            20
+          ],
+          "frames": 240,
+          "distinct_renders": 240,
+          "distinct_raw_pixel_frames": 240,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M213/retry16-20/geometry.mkv",
+            "bytes": 71637615,
+            "sha256": "c539c344d178cae847beff9cf5e0a8b3dcbc38e2969036965a2762e7bc73c985",
+            "decoded_sequence_sha256": "f46294d6f580b94beb28d63b9acc8a73d12e3fae667bf4bda89f90feb85f1f46"
+          },
+          "alpha_bounds_min": [
+            355,
+            1466,
+            1392,
+            2440
+          ],
+          "alpha_bounds_max": [
+            433,
+            1545,
+            1475,
+            2524
+          ],
+          "full_alpha_audit": "PASS",
+          "raw_rgba_bytes": 7962624000,
+          "raw_rgba_sha256": "49a8b028a934960f22124e8527ec4c52e69b761152fcff5c017e99dba3ef6ad5",
+          "decoded_rgba_matches_raw": true,
+          "raw_stage_receipt_sha256": "ea3172198d41ee523abd69c3d07f7dda242a53dfa2bbeea4ade1911242121974",
+          "render_report_sha256": "a7e72be95553c6e11bd8c507da5230df9210c5015fa91cb3077e6c67417ccd5e",
+          "alpha_audit_sha256": "e9e8273a367779c25fcf3b355375d06adafc971beca9c018efc9993cf0d74d4e",
+          "source_blobs": {
+            "engine/alpha_pass.py": "09d066901956cc22c471087fcaccf357976b0077",
+            "engine/vtk_preview.py": "603fd4380b098050d14c38a7eb2de9873632d1cf",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
+          },
+          "failures": [
+            "first 240 rendered states lost after concurrent FFV1 OOM",
+            "retry raw frames retained; receipt write failed due to local sha shadowing",
+            "independent raw audit recovered receipt; serial resume encoding passed"
+          ],
+          "source_note": "restored VTK helper blob differs from current main only in other added helper functions; actor implementation used here matches current main",
+          "followup_source_blob": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+          "followup_validation": "PY_COMPILE_AND_AST_ONLY",
+          "formal_master": "NOT_RUN"
         }
       ],
       "coverage_intervals": [
         [
           0,
-          16
+          20
         ],
         [
           42,
           45
         ]
       ],
-      "coverage_seconds": 19,
-      "coverage_frames": 1140,
-      "remaining_seconds": 26,
+      "coverage_seconds": 23,
+      "coverage_frames": 1380,
+      "remaining_seconds": 22,
       "source_blobs": {
         "engine/alpha_pass.py": "8ad3a4b678267b477fb7dd4f25ebb1710adbe242",
         "engine/qa_alpha.py": "4d7a1908601127b6fb1387499592973d120ea4ac"
       },
       "formal_master": "NOT_RUN",
       "distinct_rendered_states_this_round": 181,
-      "new_frames_this_round": 360
+      "new_frames_this_round": 360,
+      "remaining_frames": 1320,
+      "last_round_new_frames": 240,
+      "last_round_distinct_verified_renders": 240
     },
     "joined_4k_03_16": {
       "status": "JOINED_GEOMETRY_ONLY",
