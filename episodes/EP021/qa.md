@@ -31,3 +31,14 @@
 凭据包EP021_M232_evidence.zip（37项，ZIP完整性通过），10019497字节SHA256 7af3dbced3a3b68e760bab590f8fce51a6dc8676cfc0d189d1dbb3ed442a5b93，包含实际MP4、原始3条TeX/PDF/日志、NPZ、连续PCM音轨、真实关键帧、媒体QA及本地源码快照；会话交付，不进普通Git。新增4K记录180/2700帧（剩余2520），非全长正式成片，状态保持PREVIEW_RENDERED。
 
 复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.lorenz_preview --width 2160 --fps 60 --start 0 --end 3 --out renders/EP021_M232/4k00-03`；`python -m engine.qa_story --path renders/EP021_M232/4k00-03/preview.mp4 --width 2160 --fps 60 --start 0 --end 3`。未执行全仓测试，正式标杆仍0/5、百集0/100。
+
+
+## M2.33 续渲染3–5秒与前5秒连续音轨拼接
+
+基线 main 87eacd5277464fa7977604a65ffaf5f3c6cf17cd。复用已验证的 lorenz_preview.py（Git blob b2236037b31bcec8dafebc4342c84d8c2b0162ff，本地与远端一致），不更改原有数学、镜头或色彩代码，避免重绘旧片段；本地辅助函数仍沿用M2.32摘录，非全仓克隆。原lorenz.py、latex.py、formulas.tex及join_preview.py本地blob分别为1241aef8a889531e1250a43d321196cba076cddc、9308bb7f05e198f45447bd9b345660e0e3d025ff、99d768421ec33c313eb361a0498c2e1877e884d3、bcbb59375ebffc3b26931f69abf30097c96da02f。复核上一轮0–3秒原件与凭据ZIP散列匹配，未重绘。
+
+新3–5秒实际原生2160×3840/60fps、120帧，58.71秒，H264/AAC 48kHz双声道，BT.709标签齐全；1261007字节，SHA256 b46868c4df529c7b2f3e3e4e03b99623555aa789f3788e6799d7bec919e98708。7001时刻×2条RK4轨迹数学回归通过，四步长DOP853短程误差0.029066727701391754、0.0009573357668688412、4.948803922315022e-5、3.072963750940337e-6，轨迹NPZ散列与历史一致；三条真实pdfLaTeX standalone编译无Missing character/LaTeX Error。120帧透明几何轮廓断言通过，跨帧包围盒最小[487,1394,1376,2416]、最大[505,1418,1389,2429]；qa_story严格解码及限定亮像素横向越界0帧，-15.94 LUFS-I、-5.65 dBTP。实际360×640截图抽检：三行方程完整可见，双翼可辨，仍偏暗、留白多、图表与标记偏小，尚未进行艺术精修或物理真机验收。
+
+复用join_preview位置参数模式实际拼接0–5秒两个相邻片段，旧180帧与新120帧全部解码YUV像素序列一致，逐帧PTS严格60fps，源音轨[0,240000)样本一次AAC编码，音轨start_pts=0、duration_ts=240000、time_base=1/48000。全长5秒300帧严格解码及限定亮像素横向越界0帧；-15.10 LUFS-I、-3.87 dBTP，输出3115475字节SHA256 9627d10b42eb17fce6314a0e275118a61dbe61706ae49cee1d0891e1abf6adbe，解码序列SHA256 98e50498bd59d473239262784102fcf85b1a21ac26193bca395bb906ba3177de。拼接不重复计为新增渲染，未用完整45秒归档门禁放行部分素材。凭据包39项ZIP完整性检查通过，12457957字节SHA256 cd49c45a4629f29cd28eb18951d618ed1215d21ce7feb7a53178f90bc334eec6，会话交付不进入普通Git。
+
+复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.lorenz_preview --width 2160 --fps 60 --start 3 --end 5 --out renders/EP021_M233/4k03-05`；复用 `python -m engine.join_preview --score /path/to/score.wav --out renders/EP021_M233/4k00-05 /path/to/4k00-03 /path/to/4k03-05`。累计原生4K记录300/2700帧，剩余2400帧。未执行本集正式Blender/Manim/Sculta、校准色彩、全仓测试、真机或90分质量门，状态PREVIEW_RENDERED，正式0/5、0/100。
