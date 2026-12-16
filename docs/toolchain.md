@@ -42,7 +42,7 @@ ffmpeg -v error -i renders/EP001_vtk/preview.mp4 -f null -
 
 ```sh
 mkdir -p renders/sculta_input
-sculta eval --strict --out renders/sculta_input/sphere.glb assets/sculta/ep001_vertex.sculta
+sculta eval --strict --out renders/sculta_input/sphere.glb episodes/EP001/vertex.sculta
 python -m pip install -r requirements/vtk.txt
 python -m engine.vtk_preview --glb renders/sculta_input/sphere.glb --out renders/EP001_sculta_test
 python -m engine.story_preview --glb renders/sculta_input/sphere.glb --width 720 --out renders/EP001_sculta_story

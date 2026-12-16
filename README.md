@@ -32,7 +32,7 @@
 |---|---|
 | [episodes/](episodes/) | 固定 `EP001`—`EP100` 编号；每集按单集模板维护策划、公式、分镜、清单与质检，只按实际制作建立目录 |
 | [engine/](engine/) | 唯一公共生产引擎；Python 模块使用 `snake_case`，单集复用公共计算、渲染、合成和质检代码，不复制引擎 |
-| [assets/](assets/) | 版本化原始资产 |
+| [episodes/EP001/vertex.sculta](episodes/EP001/vertex.sculta) | EP001 专用原始几何；单集资产随集维护，共享资产有实际需求时再建根 `assets/` |
 | [requirements/](requirements/) | 按工具用途维护依赖清单，不按单集复制 |
 | [docs/](docs/) | 制作规范、工具链与历史记录 |
 | [.github/workflows/](.github/workflows/) | 云端验证 |
@@ -40,3 +40,7 @@
 ## 快速复现
 
 [Linux 预览复现及各阶段命令](docs/production-history.md)。生成的视频和临时文件保留在 `renders/`，不进入普通 Git。
+
+### 单集资产归类（2026-12-16）
+
+EP001 顶点 Sculta 源码从 `assets/sculta/ep001_vertex.sculta` 无损迁至 [vertex.sculta](episodes/EP001/vertex.sculta)，原 Git Blob SHA `7914db284d54ffdcb6bf0daca2a71e6b4166364d`；冒烟测试读取此文件，不再内嵌第二份球体定义。迁移前固定提交 `5f6ebeaae2445c00021c13016ac95a788c8e9cd4`，历史渲染、质量记录和正式成片状态不变；本批不代表重新渲染通过。

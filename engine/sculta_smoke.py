@@ -27,7 +27,9 @@ def main():
     if not shutil.which(a.sculta) or not shutil.which(a.blender):
         raise SystemExit('BLOCKED: install both Sculta and Blender; no fallback claimed')
     # Sculta documents metres as the default GLB scale.
-    source=out/'sphere.sculta'; source.write_text('sphere(0.5, segs=32, rings=16)\n',encoding='utf-8')
+    canonical_source=Path(__file__).resolve().parents[1]/'episodes'/'EP001'/'vertex.sculta'
+    source=out/'sphere.sculta'
+    shutil.copyfile(canonical_source, source)
     asset=out/'sphere.glb'
     asset.unlink(missing_ok=True)
     run([a.sculta,'--version'],out/'sculta_version.log')

@@ -16,7 +16,7 @@
 - docs/production-standard.md：视觉、LaTeX、渲染、验收细则；docs/episode-template.md：单集生产记录模板。
 - engine/geometry：数学采样、数值求解、投影、网格校验；engine/sculta：适配器、能力探测和GLB导出；engine/animation：Blender镜头与材质；engine/latex：公式编译与缓存；engine/composite：音频、字幕、合成；engine/qa：测试与媒体检查。
 - episodes/EPnnn/：brief.md、math.md、formulas.tex、scene配置、建模源文件、storyboard.md、qa.md、publish.md、manifest.json。不得仅创建空目录就标记制作完成。
-- assets/：可复用品牌、色板、字体、原创音效、材质；每项保留许可证、来源和哈希。
+- 单集专用几何和原始资产随 `episodes/EPxxx/` 维护；跨集可复用的品牌、色板、字体、原创音效、材质在确有共享文件时放入根 `assets/`，每项保留许可证、来源和哈希。
 - tests/、scripts/、configs/：回归、命令入口、锁定配置。renders/ 为本地输出；大型中间帧、视频不进普通Git，采用发布附件或外部存储，记录校验值与地址。
 
 ## 3. 技术架构及 Sculta 集成

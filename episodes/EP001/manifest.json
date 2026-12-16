@@ -20,7 +20,7 @@
     "path": "renders/EP001_cinematic/preview.mp4",
     "storage": "local conversation delivery; not tracked by Git",
     "node_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
-    "node_source": "assets/sculta/ep001_vertex.sculta",
+    "node_source": "episodes/EP001/vertex.sculta",
     "source_artifact": 16895310043,
     "source_video_sha256": "82659978179cf436f1a9e5b5a3e8a1be69fc8e3e5f3ab83f4bcb04d7d5da8239",
     "manim_artifact": 16893379245,
@@ -126,7 +126,7 @@
     "path": "renders/EP001_sculta_story/preview.mp4",
     "storage": "local conversation delivery; not tracked by Git",
     "node_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
-    "node_source": "assets/sculta/ep001_vertex.sculta",
+    "node_source": "episodes/EP001/vertex.sculta",
     "source_artifact": 16895310043
   },
   "alpha_pass": {
@@ -231,7 +231,7 @@
     "path": "renders/EP001_alpha_composite/preview.mp4",
     "storage": "local conversation delivery; not tracked by Git",
     "node_asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
-    "node_source": "assets/sculta/ep001_vertex.sculta",
+    "node_source": "episodes/EP001/vertex.sculta",
     "source_artifact": 16895310043,
     "manim_artifact": 16893379245,
     "manim_zip_sha256": "be85f0d4a3cbc83b58999a08685be0755ecdb59239a0bb11e966818d25c09089",
