@@ -1,5 +1,5 @@
 """Compose native transparent EP001 geometry with real Manim SVG and original score."""
-import argparse, hashlib, json, subprocess
+import argparse, hashlib, json, subprocess, tempfile, shutil
 from pathlib import Path
 import cv2
 import numpy as np
@@ -15,7 +15,7 @@ def digest(path):
     with open(path,'rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 
 
-def render(folder, archive, out, mobile_layout=False):
+def _render(folder, archive, out, mobile_layout=False, stage_source=False):
     cv2.setNumThreads(1)
     folder=Path(folder); out=Path(out); out.mkdir(parents=True,exist_ok=True)
     (out/'composite.json').unlink(missing_ok=True)
@@ -30,6 +30,12 @@ def render(folder, archive, out, mobile_layout=False):
     growth_subtitles={4.5:'展开至一维 · 2个顶点',6.:'展开至二维 · 4个顶点',7.5:'展开至三维 · 8个顶点',9.:'展开至四维 · 16个顶点'}
     source=folder/'geometry.mkv'
     assert digest(source)==report['geometry_sha256']
+    # A trusted, audited geometry receipt bounds the foreground; crop only the decoded transport.
+    if report.get('alpha_bounds_min') is not None:
+        assert report['alpha_bounds_min'][2]>=top and report['alpha_bounds_max'][3]<bottom
+    elif report.get('alpha_union') is not None:
+        assert report['alpha_union'][1]>=top and report['alpha_union'][3]<=bottom
+    else: raise ValueError('missing audited alpha bounds')
     alpha_mode=report.get('alpha_mode','binary')
     if alpha_mode not in ('binary','straight'): raise ValueError('unsupported alpha mode')
     assert report['frames']==total
@@ -67,9 +73,10 @@ def render(folder, archive, out, mobile_layout=False):
             text_boxes.append({'shot':shot[0],'text':text,'font_px':round(size*k),'bounds':list(box)})
         box=layer.getbbox(); assert box and box[0]>=43*k and box[2]<=432*k and box[1]>=115*k and box[3]<=748*k
         layers[shot]=np.asarray(Image.alpha_composite(Image.fromarray(bg).convert('RGBA'),layer).convert('RGB')).copy()
-    score=make_score(out/'score.wav'); target=out/'preview.mp4'
+    score=make_score(out/'score.wav'); target=out/'preview.pending.mp4'
+    target.unlink(missing_ok=True)
     threads='1' if w==2160 else '2'
-    dec=subprocess.Popen(['ffmpeg','-v','error','-xerror','-i',str(source),'-f','rawvideo','-pix_fmt','rgba','-threads',threads,'-'],stdout=subprocess.PIPE)
+    dec=subprocess.Popen(['ffmpeg','-v','error','-xerror','-threads',threads,'-i',str(source),'-filter_threads','1','-vf',f'format=rgba,crop={w}:{bottom-top}:0:{top}:exact=1','-f','rawvideo','-pix_fmt','rgba','-threads',threads,'-'],stdout=subprocess.PIPE)
     enc=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(fps),'-i','-','-ss',str(first),'-t',str(last-first),'-i',str(score),'-c:v','libx264','-threads',threads,'-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-af','volume=10.4dB','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
     previous=None; previous_rgb=None; cached=0
     capture={round((s[0]+.7)*fps) for s in SHOTS}
@@ -77,8 +84,10 @@ def render(folder, archive, out, mobile_layout=False):
     try:
         for local in range(total):
             f=round(first*fps)+local
-            data=dec.stdout.read(w*h*4); assert len(data)==w*h*4
-            rgba=np.frombuffer(data,np.uint8).reshape(h,w,4)
+            size=w*(bottom-top)*4
+            data=dec.stdout.read(size)
+            if len(data)!=size: raise ValueError(f'truncated geometry at frame {f}: {len(data)}/{size} bytes')
+            band=np.frombuffer(data,np.uint8).reshape(bottom-top,w,4)
             t=f/fps; shot=shot_at(t); idx=shot[3]
             start=25 if idx==3 else shot[0]; end=42 if idx==3 else shot[1]
             if growth and idx==0: start+=GROW_SECONDS
@@ -91,7 +100,7 @@ def render(folder, archive, out, mobile_layout=False):
                 continue
             canvas=layers[shot].copy()
             # Optical glow derives only from native foreground; never estimate background from compressed RGB.
-            band=rgba[top:bottom]; alpha=band[:,:,3]
+            alpha=band[:,:,3]
             if alpha_mode=='straight':
                 a=alpha[:,:,None].astype(np.float32)/255
                 foreground=np.rint(band[:,:,:3]*a).astype(np.uint8)
@@ -117,16 +126,36 @@ def render(folder, archive, out, mobile_layout=False):
                 cv2.line(canvas,(x1,y),(round(x1+(x2-x1)*grow_progress),y),(242,183,92),max(1,round(2*k)),cv2.LINE_AA)
             if f in capture: Image.fromarray(canvas).save(out/f'frame_{f:04}.png')
             previous=(key,data); previous_rgb=canvas.tobytes(); enc.stdin.write(previous_rgb)
-            if local%300==0: print(f'{local}/{total}',flush=True)
+            if local%120==0: print(f'{local}/{total}',flush=True)
         assert not dec.stdout.read(1)
     finally:
         dec.stdout.close(); enc.stdin.close(); codes=[dec.wait(),enc.wait()]
         if any(codes): raise RuntimeError(f'codec failure {codes}')
-    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':total,'source_interval':interval,'width':w,'height':h,'fps':fps,'geometry':report.get('geometry_backend','native RGBA VTK + real Sculta GLB'),'alpha_mode':alpha_mode,'formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'coordinate_growth':growth,'growth_seconds':GROW_SECONDS if growth else None,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks]}
-    (out/'composite.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n'); print(result,flush=True)
+    info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(target)]))
+    v=next(x for x in info['streams'] if x['codec_type']=='video'); a=next(x for x in info['streams'] if x['codec_type']=='audio')
+    assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(w,h,f'{fps}/1',total)
+    assert a['sample_rate']=='48000' and a['channels']==2 and abs(float(a['duration'])-(last-first))<.05
+    assert abs(float(info['format']['duration'])-(last-first))<.05
+    assert digest(source)==report['geometry_sha256'], 'source changed during decode'
+    result={'status':'PREVIEW_ONLY','geometry_sha256':digest(source),'manim_zip_sha256':digest(archive),'formula_assets':records,'output_sha256':digest(target),'frames':total,'source_interval':interval,'width':w,'height':h,'fps':fps,'geometry':report.get('geometry_backend','native RGBA VTK + real Sculta GLB'),'alpha_mode':alpha_mode,'formula':'Manim SVG rasterized and faded locally; not Manim video','score':'original synthesized PCM','mobile_layout':mobile_layout,'coordinate_growth':growth,'growth_seconds':GROW_SECONDS if growth else None,'cached_identical_frames':cached,'text_boxes':text_boxes,'formula_display_sizes':[list(m.shape[::-1]) for m in masks],'transport_crop':[0,top,w,bottom],'staged_source':stage_source}
+    pending=out/'composite.pending.json'; pending.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
+    target.replace(out/'preview.mp4'); pending.replace(out/'composite.json'); print(result,flush=True)
+
+
+def render(folder, archive, out, mobile_layout=False, stage_source=False):
+    folder=Path(folder); out=Path(out); out.mkdir(parents=True,exist_ok=True)
+    try:
+        if stage_source:
+            with tempfile.TemporaryDirectory(prefix='ep001-geometry-') as d:
+                local=Path(d); shutil.copyfile(folder/'report.json',local/'report.json'); shutil.copyfile(folder/'geometry.mkv',local/'geometry.mkv')
+                _render(local,archive,out,mobile_layout,True)
+        else: _render(folder,archive,out,mobile_layout,False)
+    finally:
+        (out/'preview.pending.mp4').unlink(missing_ok=True)
+        (out/'composite.pending.json').unlink(missing_ok=True)
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--geometry',required=True); p.add_argument('--manim-zip',required=True); p.add_argument('--out',required=True)
-    p.add_argument('--mobile-layout',action='store_true')
-    a=p.parse_args(); render(a.geometry,a.manim_zip,a.out,a.mobile_layout)
+    p.add_argument('--mobile-layout',action='store_true'); p.add_argument('--stage-source',action='store_true')
+    a=p.parse_args(); render(a.geometry,a.manim_zip,a.out,a.mobile_layout,a.stage_source)
