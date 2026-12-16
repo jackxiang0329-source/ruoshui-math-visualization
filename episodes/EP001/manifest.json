@@ -84,7 +84,9 @@
     "native_4k_join_03_16": "PASS_780_DECODED_FRAMES",
     "native_4k_composite_03_16": "PASS_PARTIAL_780_FRAMES",
     "native_4k_rotation_16_20": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
-    "native_4k_rotation_20_24": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH"
+    "native_4k_rotation_20_24": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
+    "native_4k_rotation_24_28": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
+    "durable_chunk_orchestration": "PASS_TWO_ACTUAL_CHUNKS_AND_REUSE"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -1123,21 +1125,111 @@
             "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
           },
           "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            24,
+            26
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M215/job24-42/24-26/geometry.mkv",
+            "bytes": 37893440,
+            "sha256": "edfa15898e71f4c248b0957766312e64bbaf4cfc31cd34a441061a88d2ea6872",
+            "decoded_sequence_sha256": "1d1fc00612c16e4e2c974e5e3bf23f39aff75c6a340a5892c098ab82a52fa8fe"
+          },
+          "alpha_bounds_min": [
+            356,
+            1465,
+            1392,
+            2447
+          ],
+          "alpha_bounds_max": [
+            435,
+            1544,
+            1468,
+            2524
+          ],
+          "render_stage_seconds": 48.03,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "206951fe1cf0f983e3757b4d2f0759710ec8e95fe9e96c18cd025fed19a03696",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "f5f1d5a59f92ceaee857b1d7c8d317fa49b3511d4968e7ac22ddb1091bee2198",
+          "alpha_audit_sha256": "b24a1fd4af351d2d669374372d1b65f608c6f47e8b8179db35075dfc1a68a783",
+          "chunk_receipt_sha256": "c059ad3e020247d4855f6f2c03ee208d3f14ff448729d716a1073c31ff520edd",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "b507f40bdec6be55b5bb14cb874daf5036789887",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004",
+            "engine/render_chunks.py": "754beb7617502a73a0fe0c9462d68967eb8f5452"
+          },
+          "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            26,
+            28
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M215/job24-42/26-28/geometry.mkv",
+            "bytes": 36061305,
+            "sha256": "273e8e6d9578bec62eb79d3bf550cfa5831301c9c7907b38d6a84a482ef3f8d7",
+            "decoded_sequence_sha256": "d29abe78b6f46b0064fa0a83b865975be02aa7fb9758af55f1ee37f343c0cb1b"
+          },
+          "alpha_bounds_min": [
+            356,
+            1476,
+            1391,
+            2521
+          ],
+          "alpha_bounds_max": [
+            424,
+            1544,
+            1395,
+            2525
+          ],
+          "render_stage_seconds": 45.11,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "e34331efe828d86d09196f74fac1e4d66477dc1911ecc6f38a0af15a02fc13ca",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "14441d42206f845ece17e463b4df02a0a21b0aa17b3218848328b8a979682f6a",
+          "alpha_audit_sha256": "1d20be96dc058c9fc1a5294c0366b298f0f12c0253b1287e02f9ebd74d68e726",
+          "chunk_receipt_sha256": "318b39441a81f7ab95f303465aacc93457c006c62d252c743655da8e47155854",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "b507f40bdec6be55b5bb14cb874daf5036789887",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004",
+            "engine/render_chunks.py": "754beb7617502a73a0fe0c9462d68967eb8f5452"
+          },
+          "formal_master": "NOT_RUN"
         }
       ],
       "coverage_intervals": [
         [
           0,
-          24
+          28
         ],
         [
           42,
           45
         ]
       ],
-      "coverage_seconds": 27,
-      "coverage_frames": 1620,
-      "remaining_seconds": 18,
+      "coverage_seconds": 31,
+      "coverage_frames": 1860,
+      "remaining_seconds": 14,
       "source_blobs": {
         "engine/alpha_pass.py": "8ad3a4b678267b477fb7dd4f25ebb1710adbe242",
         "engine/qa_alpha.py": "4d7a1908601127b6fb1387499592973d120ea4ac"
@@ -1145,7 +1237,7 @@
       "formal_master": "NOT_RUN",
       "distinct_rendered_states_this_round": 181,
       "new_frames_this_round": 360,
-      "remaining_frames": 1080,
+      "remaining_frames": 840,
       "last_round_new_frames": 240,
       "last_round_distinct_verified_renders": 240
     },
@@ -1321,6 +1413,98 @@
       "oom_kill_after": 1,
       "formula_recompile": "NOT_RUN_GEOMETRY_ONLY",
       "phone": "NOT_RUN"
+    },
+    "m215_orchestrated_production": {
+      "status": "PASS_TWO_ACTUAL_CHUNKS_AND_REUSE",
+      "baseline_commit": "25ca774b05c9f046eb9f4d3d3a42b3e938540af2",
+      "job_sha256": "2ea0398c7db0304436b4eaf6cb42852d25dfdb44652ceb00508f5a9b80033b3d",
+      "job_interval": [
+        24,
+        42
+      ],
+      "chunk_seconds": 2,
+      "first_run": {
+        "rendered": 2,
+        "reused": 0,
+        "resumed": 0
+      },
+      "repeat_run": {
+        "rendered": 0,
+        "reused": 2,
+        "resumed": 0
+      },
+      "missing_intervals": [
+        [
+          28,
+          30
+        ],
+        [
+          30,
+          32
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          34,
+          36
+        ],
+        [
+          36,
+          38
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          40,
+          42
+        ]
+      ],
+      "oom_kill_before": 1,
+      "oom_kill_after": 1,
+      "inventory": {
+        "source_blob": "d434af70f8359ceaaffa8fb7444742011761cea3",
+        "verified_media_sources": 9,
+        "original_report_matches": 7,
+        "recovered_report_not_reaudited": [
+          [
+            3,
+            10
+          ],
+          [
+            10,
+            16
+          ]
+        ],
+        "previous_report_missing": [
+          3,
+          10
+        ],
+        "previous_report_mismatch": [
+          10,
+          16
+        ],
+        "coverage_index_sha256": "07b30f264047324c2b07ba368cf9a197426adb90e221fcff7e189a64abee2110",
+        "pins_sha256": "8e409e966b04ff95d79da3caa581d79493666fab6dab49b628d8c1aba8ffb32a",
+        "negative_tests": [
+          "overlap",
+          "bad media pin",
+          "bad bounds",
+          "bad frame count"
+        ],
+        "full_decode_of_historical_sources": "NOT_RUN_THIS_ROUND"
+      },
+      "formula_recompile": {
+        "status": "PASS_4_PDFLATEX",
+        "audit_sha256": "6dc0d622bf559f5c0deaaffbc46307878aae9973f678c138a57d4ca8604a1b15"
+      },
+      "receipt_bundle_sha256": "6b7d247f867b3f10fdc96d07ade81e107e2d2e43271c85d48d5036d321b0173b",
+      "phone": "NOT_RUN",
+      "new_audio_composite": "NOT_RUN",
+      "full_master": "NOT_RUN"
     }
   },
   "blender_growth_candidate": {
