@@ -90,7 +90,8 @@
     "native_4k_rotation_28_32": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
     "native_4k_rotation_32_36": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
     "native_4k_rotation_36_42": "PASS_360_ALPHA_AND_RAW_RGBA_MATCH",
-    "historical_media_recovery_28_32": "PASS_PIXEL_IDENTICAL"
+    "historical_media_recovery_28_32": "PASS_PIXEL_IDENTICAL",
+    "native_4k_full_geometry": "PASS_ALL_2700_DECODED_FRAMES"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -2003,7 +2004,52 @@
         "status": "PASS_4_PDFLATEX_AND_MANIM_SOURCE_MATCH",
         "audit_sha256": "64fcc6af67fa661aff8c8800c2cd1eb03ff0868b93ffe244cc93ff5af2211e50"
       },
-      "full_join": "PENDING_RUNTIME_EVIDENCE",
+      "full_join": "PASS_ALL_2700_DECODED_FRAMES",
+      "formal_master": "NOT_RUN"
+    },
+    "full_native_4k_geometry": {
+      "status": "PASS_JOINED_GEOMETRY_ONLY",
+      "path": "EP001_M219/geometry.mkv",
+      "interval": [
+        0,
+        45
+      ],
+      "width": 2160,
+      "height": 3840,
+      "fps": 60,
+      "frames": 2700,
+      "duration_seconds": 44.999,
+      "bytes": 750091134,
+      "codec": "ffv1",
+      "pixel_format": "bgra",
+      "alpha_mode": "binary",
+      "sha256": "7c9d0df84b638a7d869a0d28c0fd282c9aab1d3ec3525ff7eb20f87e4bb1f507",
+      "decoded_sequence_sha256": "a43c2fce9f5243af14944f4e44e84e6a4ceef8a634ea5d3a9b3692d395a89ced",
+      "source_count": 16,
+      "distinct_renders": 1940,
+      "exact_static_holds": 760,
+      "decoded_pixel_sequence_match": true,
+      "section_proof_methods": "14 prior independently verified sequence pins; 2 fresh source decodes (opening and ending)",
+      "geometry_unsafe_frames": 0,
+      "alpha_bounds_min": [
+        355,
+        1283,
+        1391,
+        2246
+      ],
+      "alpha_bounds_max": [
+        617,
+        1545,
+        1670,
+        2525
+      ],
+      "report_sha256": "6bad9735e7d93729118c4051f9fdf0cada6342a041ef71dee6a6484c8339d583",
+      "source_index_sha256": "489b57fa75439a9a02d2b5fe215ed05f9558678a022ae47d9e8b7dfbc52d4f86",
+      "timing_audit_sha256": "38cbe12421eaee2e438aefe3f35a26127591a71d5d26c3b74ae8e73431a2d582",
+      "pts_max_error_seconds": 0.0003333333333372934,
+      "strictly_increasing_pts": true,
+      "assembly_driver_sha256": "1375cda6fcc04ef96a3725e2f3319b19552125d58aa31349cc65fc9cd573bc0a",
+      "physical_phone": "NOT_RUN",
       "formal_master": "NOT_RUN"
     }
   },
