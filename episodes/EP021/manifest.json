@@ -256,5 +256,98 @@
       "storage": "conversation delivery; not tracked by Git",
       "includes_all_three_original_media_and_reports": true
     }
+  },
+  "native_4k_m235": {
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "backend": "VTK 9.6.2 + RK4 + pdfLaTeX + FFmpeg",
+    "sections": [
+      {
+        "path": "EP021_M235/4k09-15/preview.mp4",
+        "interval": [
+          9,
+          15
+        ],
+        "frames": 360,
+        "bytes": 2518450,
+        "sha256": "b273b0d7709a4e3db92436ffc33dc02fe10cce5bcd56380d6d8249620838758a",
+        "elapsed_seconds": 169.99,
+        "lufs_i": -14.92,
+        "true_peak_dbtp": -4.61,
+        "qa": "PARTIAL_PREVIEW_CHECKS_PASS",
+        "geometry_unsafe_frames": 0,
+        "bright_band_unsafe_x_frames": 0,
+        "color_reference_frames": 3,
+        "color_max_ycbcr_mae": 0.1594458912037037,
+        "color_p95_max": 1
+      }
+    ],
+    "source_blob": "b2236037b31bcec8dafebc4342c84d8c2b0162ff",
+    "trajectory_sha256": "ed3ec7e1a6982ff1a0a136c32d133d7a57a43dcffead9f0b071e720bad833437",
+    "formula_compile": "PASS_3_FORMULAS",
+    "regression": {
+      "archive_tests": 20,
+      "archive_passed": 20,
+      "lorenz_tests": 2,
+      "lorenz_passed": 2,
+      "scope": "four local test modules only",
+      "archive_log_sha256": "98c17de434e2e2448036433525ccdfaab9eb1ae0f52b700a9c5cca9c0960efb4",
+      "lorenz_log_sha256": "4d7231125bf8190a45b3aff8be77cecd557f835af0b39bac2c024ed6c53490da",
+      "lorenz_test_blob": "5e07e21290a20eeaafe8113d1a4c42b90fd67d5f",
+      "reference_horizon": 8,
+      "steps": [
+        0.02,
+        0.01,
+        0.005,
+        0.0025
+      ],
+      "log10_distance_max_errors": [
+        0.0009731747167229798,
+        0.000024777424145305815,
+        0.0000010435051933654904,
+        5.9311040523368774e-8
+      ],
+      "production_step_state_errors": [
+        0.00004948803922315022,
+        0.000049488017070097144
+      ]
+    },
+    "seam_09": {
+      "video_boundary_mae": 2.076697048611111,
+      "audio_boundary_jump": 0.006464879494160414,
+      "nearby_audio_jump_p95": 0.007470671366900205,
+      "status": "MEASURED_NOT_FINAL_APPROVAL",
+      "context": "planned shot/title/formula cut"
+    },
+    "joined_preview": {
+      "path": "EP021_M235/4k00-15/preview.mp4",
+      "interval": [
+        0,
+        15
+      ],
+      "frames": 900,
+      "bytes": 7768932,
+      "sha256": "d34b84f5a3bd13eca38398525f8d6f3eb23b1daf259cedd95f39ca41d9f05e05",
+      "decoded_sequence_sha256": "c0f79a81610bfd6a58846ca2179b2f8277092f87b8154f6aec597cdb370fbd92",
+      "video_reencoded": false,
+      "video_pts_grid_exact": true,
+      "continuous_audio_encoded_once": true,
+      "source_audio_samples": [
+        0,
+        720000
+      ],
+      "lufs_i": -14.92,
+      "true_peak_dbtp": -3.7
+    },
+    "physical_phone": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "evidence": {
+      "filename": "EP021_M235_evidence.zip",
+      "bytes": 23577721,
+      "sha256": "3d79a03061648762e3cd7185eb6bc4487e8bea951bc87285f7a3bca013f27b9a",
+      "storage": "conversation delivery; not tracked by Git",
+      "includes_all_four_original_media_and_reports": true
+    }
   }
 }
