@@ -86,7 +86,8 @@
     "native_4k_rotation_16_20": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
     "native_4k_rotation_20_24": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
     "native_4k_rotation_24_28": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH",
-    "durable_chunk_orchestration": "PASS_TWO_ACTUAL_CHUNKS_AND_REUSE"
+    "durable_chunk_orchestration": "PASS_TWO_ACTUAL_CHUNKS_AND_REUSE",
+    "native_4k_rotation_28_32": "PASS_240_ALPHA_AND_RAW_RGBA_MATCH"
   },
   "audio_source": "engine/score.py original synthesized audio; no external samples",
   "published": false,
@@ -1215,21 +1216,107 @@
             "engine/render_chunks.py": "754beb7617502a73a0fe0c9462d68967eb8f5452"
           },
           "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            28,
+            30
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M216/4k28-30/geometry.mkv",
+            "bytes": 36148841,
+            "sha256": "d97c8b5942f708232e30389164392b949577f60d958a9d99b332b86386d9399d",
+            "decoded_sequence_sha256": "0677bb7b3ffa889ccea2b78e962d72f3832b2bd220b85ec4cfa774ef3ab611ce"
+          },
+          "alpha_bounds_min": [
+            355,
+            1467,
+            1391,
+            2469
+          ],
+          "alpha_bounds_max": [
+            433,
+            1545,
+            1447,
+            2524
+          ],
+          "render_stage_seconds": 19.24,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "8ad849f83fd4ca3f54f752fa6cf35fe39071c5cbd07cff46e93b8f4aefcdfa25",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "8ebfaa6ce5507b15fe79697111c56408442c42cc6541b9de5f5199fa6d501b64",
+          "alpha_audit_sha256": "78a9af81b560cebc63cd5f190c8e6699f57293e9ccd3dc5c0570a810b60688d4",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "b507f40bdec6be55b5bb14cb874daf5036789887",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
+          },
+          "formal_master": "NOT_RUN"
+        },
+        {
+          "interval": [
+            30,
+            32
+          ],
+          "frames": 120,
+          "distinct_renders": 120,
+          "exact_static_holds": 0,
+          "width": 2160,
+          "height": 3840,
+          "fps": 60,
+          "geometry": {
+            "path": "EP001_M216/4k30-32/geometry.mkv",
+            "bytes": 33535183,
+            "sha256": "9252bf3e141202cfa7a3ecd86f6cf491b0f8ec6e3e8ea93e9eca88960b30891c",
+            "decoded_sequence_sha256": "b04463ec218515ef2cb2978ac13d4604c5113088ff69e501232368abf61af69f"
+          },
+          "alpha_bounds_min": [
+            355,
+            1430,
+            1391,
+            2513
+          ],
+          "alpha_bounds_max": [
+            470,
+            1545,
+            1403,
+            2524
+          ],
+          "render_stage_seconds": 18.69,
+          "raw_rgba_bytes": 3981312000,
+          "raw_rgba_sha256": "acbe0de013e87066880c509dd02b62e45dc5b8564f5e6a305ce10435e8c08267",
+          "decoded_rgba_matches_raw": true,
+          "render_report_sha256": "b15bc9b6f997cf6130139885bf0974a6da91f5037410e97e367119b3814fe703",
+          "alpha_audit_sha256": "d8c447c7c31e366b444863df3431413e20c8eb2725fcc60eb5433c9effceab2c",
+          "full_alpha_audit": "PASS",
+          "source_blobs": {
+            "engine/alpha_pass.py": "04e189816ca72dc986d8d69463a47ec10e501aa0",
+            "engine/vtk_preview.py": "b507f40bdec6be55b5bb14cb874daf5036789887",
+            "engine/qa_alpha.py": "0c8f1498f13f7128b236c2adf7c92692eb65e004"
+          },
+          "formal_master": "NOT_RUN"
         }
       ],
       "coverage_intervals": [
         [
           0,
-          28
+          32
         ],
         [
           42,
           45
         ]
       ],
-      "coverage_seconds": 31,
-      "coverage_frames": 1860,
-      "remaining_seconds": 14,
+      "coverage_seconds": 35,
+      "coverage_frames": 2100,
+      "remaining_seconds": 10,
       "source_blobs": {
         "engine/alpha_pass.py": "8ad3a4b678267b477fb7dd4f25ebb1710adbe242",
         "engine/qa_alpha.py": "4d7a1908601127b6fb1387499592973d120ea4ac"
@@ -1237,7 +1324,7 @@
       "formal_master": "NOT_RUN",
       "distinct_rendered_states_this_round": 181,
       "new_frames_this_round": 360,
-      "remaining_frames": 840,
+      "remaining_frames": 600,
       "last_round_new_frames": 240,
       "last_round_distinct_verified_renders": 240
     },
@@ -1505,6 +1592,56 @@
       "phone": "NOT_RUN",
       "new_audio_composite": "NOT_RUN",
       "full_master": "NOT_RUN"
+    },
+    "m216_production": {
+      "status": "PASS_TWO_DIRECT_DURABLE_CHUNKS",
+      "baseline_commit": "eb4971f491681c9655555354bb2817e5520e074a",
+      "source_lock_matches_reference": true,
+      "reference_job_sha256": "2ea0398c7db0304436b4eaf6cb42852d25dfdb44652ceb00508f5a9b80033b3d",
+      "restored_source_files": 12,
+      "source_archive_sha256": "9d59cae056d50a147199d1e9fd566f4765943ae5216c7b596f74c25d3e56fa3d",
+      "source_archive_bytes": 30809,
+      "source_archive_includes": "12 locked source files, genuine Sculta GLB, reference job.json",
+      "execution": "direct existing alpha_pass --defer-encode then --resume-encode, serial; no retroactive orchestrator intent",
+      "verified_historical_geometry_files": 9,
+      "verified_total_geometry_files": 11,
+      "inventory_scope": "media SHA256 and FFV1/BGRA dimensions/fps/duration; historical full decode not rerun",
+      "pins_sha256": "5a531a0761e302f9a075a843eece10d307fa7bdf90c463fa00295cf63de8c6cd",
+      "coverage_sha256": "5e85dd22cb2236aa8c1051325e6e7abfa45858544d8d0e00ad8a9b1df0b7a2a6",
+      "seam_audit": {
+        "scope": "three decoded geometry frames before and after each boundary; 270x480 area-resampled dark-background RGB and mathematical vertex steps; no formal subjective gate",
+        "seconds": [
+          28,
+          30
+        ],
+        "seam_rgb_mae": [
+          0.43448559670781894,
+          0.4212525720164609
+        ],
+        "seam_vertex_max_step": [
+          0.015249950659257393,
+          0.020354670070994983
+        ],
+        "audit_sha256": "210bb9319d81f3b9961ef03102b030f427be523466835246a280c73e99709579",
+        "contact_sha256": "2ac9467efedf66acad3d6af7a61fe28ec81c132ce26a7b2ebec497f9c9d02444"
+      },
+      "oom_kill_before": 0,
+      "oom_kill_after": 0,
+      "remaining_plan": {
+        "interval": [
+          32,
+          42
+        ],
+        "chunks": 5,
+        "frames": 600,
+        "job_sha256": "46b23fbfa9244e70b120b37e840fba3c4d4280aa0593972ba2d44de5e52534b4",
+        "status": "PLAN_ONLY"
+      },
+      "receipt_bundle_sha256": "de41afc48e98545a97aa69f3dcabc53c584425d3e2bb5d5e8d623ee1b66550b8",
+      "formula_recompile": "NOT_RUN_GEOMETRY_ONLY_PREVIOUS_PASS_RETAINED",
+      "new_audio_composite": "NOT_RUN",
+      "physical_phone": "NOT_RUN",
+      "formal_master": "NOT_RUN"
     }
   },
   "blender_growth_candidate": {
