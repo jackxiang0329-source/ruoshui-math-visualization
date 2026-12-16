@@ -36,7 +36,7 @@ def render(width,fps,out,glb=None,first=0,last=45):
     for i,s in enumerate(Path('episodes/EP008/formulas.tex').read_text().splitlines()):
         path=out/f'F{i+1:02}.png'; display=s
         if i==0:
-            display=r'\begin{gathered}S^3=\{(z_1,z_2)\in\mathbb C^2:\\|z_1|^2+|z_2|^2=1\}\end{gathered}'
+            left,right=s.split(':',1); display=r'\begin{gathered}'+left+':'+r'\\'+right+r'\end{gathered}'
         eq=compile_formula(display,path); scale=min(368*k/eq.width,91*k/eq.height)
         eq=eq.resize((max(1,round(eq.width*scale)),max(1,round(eq.height*scale))),Image.Resampling.LANCZOS); eqs.append(eq)
         formulas.append({'tex':s,'display_tex':display,'png_sha256':digest(path),'display_size':list(eq.size)})
