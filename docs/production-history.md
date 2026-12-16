@@ -268,3 +268,13 @@ python -m engine.qa_story --path renders/EP008_4k00-03/preview.mp4 --width 2160 
 `python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production --chunk-seconds 3`
 
 恢复历史原件后追加 `--root /path/to/archive`；root下需保留清单记录的相对路径。先检查归档状态，再依照render_plan_seconds补缺口；不能把缺失的历史文件视为已恢复。完成后继续现有qa_story、qa_color及全长音视频接缝验收。
+
+## M2.25 恢复真实 Sculta 资产并续渲染9–12秒
+
+基线 main 90ad499a378aa261da29fc9736222ae85c9fa273。从 GitHub Actions artifact [16992845226](https://github.com/jackxiang0329-source/ruoshui-math-visualization/actions/artifacts/16992845226) 实际下载并提取 `sculta_smoke/sphere.glb`，Sculta 0.4.7 导出，18156字节，SHA256 ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99，与历史EP008原件散列一致。实测482顶点、960三角形、闭合正体积网格。既有四段视频原件本轮未取得，不将其标为本轮散列复验；历史Manim公式及Blender工程产物已下载，当前本地无Blender/Manim可执行程序，非其本轮渲染。
+
+沿用 hopf_preview.py blob 5d2820b53b77e92d3bffae8a0fd1ca0ece302242、原公式及数学/音频/资产模块（本地文件Git散列一致）；本地为只读移植，VTK辅助函数、时间轴为源文件所用部分摘录，color_pipeline空白不同，源码凭据包保留本地副本；未修改正式渲染器。实际9–12秒180帧原生2160×3840/60fps H264/AAC 48kHz双声道，51.86秒含编译和编码，268185字节，SHA256 54565385ccafc6993aa329344339335863c5deb5bf9e2086a5e42f466212be34。2304采样、36对链接积分回归通过，细网格最大误差0.0001633145970643124，相位映射误差1.3322676295501878e-15。5条真实pdfLaTeX编译无缺字，32组文字边界及180帧透明几何轮廓通过。独立qa_story全部180帧严格解码、限定亮像素横向零越界，-14.52 LUFS-I、-4.73 dBTP。qa_color两张实际参考帧最大YCbCr MAE 0.08083815586419753、P95 1码值，10块色卡自检通过，BT.709标签齐备。实际360×640解码截图两张，公式完整、品牌清晰，但球体背侧节点遮挡、留白偏多、镜头变化较弱，非电影级终审。无新增OOM。凭据ZIP e32f56e62f37824664ea57c88b4bb8fefecce761e194bc03dd15a5c4bf48e59d，1809034字节，完整性检查通过，包含MP4、真实公式/日志、截图、源码与QA，交付于本地会话，不进入普通Git。
+
+累计历史记录840帧/14秒（0–12、27–29秒），剩1860帧/31秒（12–27、29–45秒）。本轮仅新180帧，不重新核验历史660帧、不做全长拼接、音频接缝、完整Blender/Manim、物理手机或90分正式质量门。正式仍0/5、0/100。
+
+复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.hopf_preview --width 2160 --fps 60 --glb /path/to/verified-sphere.glb --start 9 --end 12 --out renders/EP008_M225/4k09-12`。续渲染清单：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 --chunk-seconds 3`。归档路径以manifest为准。

@@ -82,7 +82,7 @@
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
     "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
     "native_4k_samples": "PASS_180_PARTIAL_FRAMES",
-    "native_4k_production": "PASS_PARTIAL_660_FRAMES"
+    "native_4k_production": "PASS_PARTIAL_840_RECORDED_FRAMES"
   },
   "published": false,
   "hd_preview": {
@@ -499,5 +499,124 @@
     "full_4k_audio": "NOT_RUN",
     "physical_phone": "NOT_RUN",
     "formal_master": "NOT_RUN"
+  },
+  "native_4k_m225": {
+    "status": "PASS_PARTIAL_180_NEW_FRAMES",
+    "baseline_commit": "90ad499a378aa261da29fc9736222ae85c9fa273",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "frames": 180,
+    "coverage_intervals": [
+      [
+        9,
+        12
+      ]
+    ],
+    "coverage_seconds": 3,
+    "cumulative_recorded_frames": 840,
+    "cumulative_recorded_intervals": [
+      [
+        0,
+        12
+      ],
+      [
+        27,
+        29
+      ]
+    ],
+    "cumulative_remaining_frames": 1860,
+    "cumulative_remaining_intervals": [
+      [
+        12,
+        27
+      ],
+      [
+        29,
+        45
+      ]
+    ],
+    "backend": "NumPy 2.3.5 + VTK 9.6.2 native offscreen + recovered real Sculta 0.4.7 GLB + pdfLaTeX",
+    "asset_recovery": {
+      "artifact_id": 16992845226,
+      "sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+      "bytes": 18156,
+      "vertices": 482,
+      "triangles": 960,
+      "watertight": true,
+      "prior_media": "NOT_RECOVERED_THIS_ROUND"
+    },
+    "sections": [
+      {
+        "interval": [
+          9,
+          12
+        ],
+        "frames": 180,
+        "bytes": 268185,
+        "sha256": "54565385ccafc6993aa329344339335863c5deb5bf9e2086a5e42f466212be34",
+        "path": "EP008_M225/4k09-12/preview.mp4",
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242",
+        "elapsed_seconds": 51.86,
+        "marker_map_error": 1.3322676295501878e-15,
+        "alpha_bounds_min": [
+          599,
+          1300,
+          1536,
+          2270
+        ],
+        "alpha_bounds_max": [
+          600,
+          1301,
+          1537,
+          2271
+        ],
+        "lufs_i": -14.52,
+        "true_peak_dbtp": -4.73,
+        "report_sha256": "9c91e14f26cde4cbe2244de86b0a7b971945d17e9ced6ab9345bdee7bf3e05d6",
+        "media_audit_sha256": "1584c0f4922c8c7d68b410ed303f829c7707ea228f807609d65d0972f1293660",
+        "color_audit_sha256": "e98ed7e409bf7a1bd7dc49677918fd439b0092540693adfed58278663e66fc3b"
+      }
+    ],
+    "math": {
+      "samples": 2304,
+      "pairs": 36,
+      "norm_error": 5.551115123125783e-16,
+      "map_error": 9.43689570931383e-16,
+      "link_fine_error": 0.0001633145970643124
+    },
+    "formula_compile": "PASS_5_FORMULAS",
+    "decoded_frames": 180,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "color": {
+      "status": "PASS_SAMPLED_ENCODED_COLOR",
+      "reference_frames": 2,
+      "max_mae": 0.08083815586419753,
+      "max_p95": 1,
+      "patch_test": "PASS",
+      "scope": "not calibrated display or linear-light production"
+    },
+    "mobile_proxy": {
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY",
+      "dimensions": [
+        360,
+        640
+      ],
+      "frames": 2,
+      "sha256": [
+        "ddaa2715bc90e55f789ab4d86ec3151c46d1d082b62920d1a1f2b81ac2cfdc37",
+        "2e9f42c64219af2747266c6a1c68691c9f163eda9a5f39ef0ce8cc0af549c021"
+      ]
+    },
+    "receipt_sha256": "2458593c28a7a7d5b8cab39abad6b66b55b56cacbad0195ce6d0eb44555a86da",
+    "receipt_bundle_sha256": "e32f56e62f37824664ea57c88b4bb8fefecce761e194bc03dd15a5c4bf48e59d",
+    "receipt_bundle_bytes": 1809034,
+    "oom_kill_new": 0,
+    "source_note": "Renderer and mathematical, formula, score, asset, media/color QA modules byte-identical to main; local VTK helper and timeline extracts use the main functions/constants; color_pipeline local whitespace differs. Source extracts preserved in receipt ZIP, not changes to repository.",
+    "physical_phone": "NOT_RUN",
+    "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "full_4k_audio": "NOT_RUN"
   }
 }
