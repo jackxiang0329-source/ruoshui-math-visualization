@@ -353,3 +353,20 @@ python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_sam
 尾段四段首次直接concat视频流时，PTS发现固定323/15360秒偏移；改为先纯视频轨remux、显式1/3/4/3秒时长concat，再从统一原创PCM音轨34秒处截取11秒一次AAC编码。最终严格解码通过，660个H264 VCL NAL散列顺序一致（4个容器包散列不同，不冒称所有包字节一致），660帧PTS严格i/60，音频时长11.0秒；未视频重编码。输出 EP008_M229C/EP008_34-45_4k60.mp4，4727990字节，SHA256 0583ba22836b5f9403865ec38598cbd2ec133b04fb2569b1d1c7e642617f27ba。凭据ZIP 25686580字节，SHA256 b993649532ccc8b09093f8a7508d401b682c209123e9969de483fd7400fc6a5c，zip完整性测试通过，含分段视频、合并11秒、参考帧、截图、TeX和日志、计算源码及本地移植。媒体存储于本会话交付，不进入普通Git。
 
 所有清单分段时间轴0–45秒2700帧连续覆盖（无间隙/重叠），不等于已取得全部媒体。当前会话新660帧原件验证，旧2040帧未取得；上一阶段曾验证1380帧，另660帧原件历史待恢复。下一步汇集全长所有原件后用 qa_segments --require-complete 严格验证（新增组 native_4k_m229c），再拼接45秒、检查音频接缝和真实手机。正式全长Blender/Manim、电影级质量门与正式母版未验收，正式0/5、0/100，状态保持PREVIEW_RENDERED。
+
+
+## M2.30 权威清单绑定全长拼接与数学复验
+
+基线 main 1a1375fe1c155283d4f60065cc048381a0e2db4e。读取现有EP008清单的8组14段，记录覆盖0–45秒2700帧，当前容器没有任何历史视频原件，文件库标题检索未命中，GitHub直连DNS失败；本轮未恢复原件、未重复渲染、未全长拼接。新增共享归档门禁 join_folders，直接复用 qa_segments.audit，要求全部目标帧有匹配字节数及SHA256的原件，按时间轴排序，并校对每段report.json中的区间、帧数、分辨率、fps、媒体散列。join_preview新增可选清单模式，保留原位置参数模式供阶段拼接；成功报告记录清单SHA256和分段组。此门不是正式母版验收；不允许以其代替后续逐帧解码、PTS、色彩、连续音轨及人工验收。运行时归档文件须保持不变。
+
+本地实测原始及新增归档测试13/13通过，非全仓测试。修改后Git blob qa_segments.py 8f7196ae2bd609d079b397de4e5e47714981ca87、join_preview.py bcbb59375ebffc3b26931f69abf30097c96da02f、test_manifest_join.py 90b11a0c3c4446dd290cd9e611610a5f5e340ad5，与提交内容一致。使用FFmpeg 7.1.5真实编码两段540×960/60fps、各60帧的合成测试矩形（非EP008数学场景），实际从乱序清单自动排序、视频流复制、120帧解码像素散列逐帧一致、PTS严格i/60、限定亮像素安全区零越界；原45秒测试PCM截取[0,96000)采样一次AAC编码，audio start_pts=0、duration_ts=96000、time_base=1/48000。输出SHA256 b9b6f039c9f22f15cafe786dfbf0e060e69dd5a0e94f22c591b2111e778da54b，解码序列SHA256 de99fa0a8a3f55ad75cbb8686bfa75c500e1b7a899b558c54d4dbf6b06ce3983。测试音频-21.81 LUFS-I、-20.84 dBTP，不是正式响度通过。首次合成测试缺少BT.709 primaries/transfer标签，正确拒绝，补充x264参数后成功；缺root参数正确拒绝。实测使用完整原版qa_story.py（blob 8492cd9d1a37e6b27a07973cb03c6a21106abe6a）和join_alpha/color_pipeline所需函数原样摘录，并非全仓克隆。
+
+EP008原版hopf.py、formulas.tex本地Git blob分别29a0931e506105bbf1a4bd052abaa0372fff4d7d、ea70a5318e8a01723117317c6c34518545d65f55。NumPy 2.3.5实测2304采样、36对Gauss积分，单位范数平方误差5.551115123125783e-16，映射误差9.43689570931383e-16，细网格链接积分误差0.0001633145970643124，非链接对照-5.53258108042665e-19。pdfTeX 1.40.26逐条真实编译5/5（article + amsmath/amssymb，未使用正式合成模板），无Missing character或LaTeX Error。
+
+归档齐备后在仓库根目录执行（每段必须含原始preview.mp4及一致report.json；使用新输出目录）：
+
+```sh
+python -m engine.join_preview --manifest episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 native_4k_m227 native_4k_m228 native_4k_m229a native_4k_m229c --root /path/to/archive --score /path/to/full-score.wav --out renders/EP008_full_join
+```
+
+本轮Blender/Manim/Sculta CLI不在PATH，未运行正式三维渲染、真机、艺术终审或发布；正式0/5、0/100，EP008保持PREVIEW_RENDERED。下一步恢复全部14段媒体与报告及连续音轨，再执行上述入口。
