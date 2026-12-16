@@ -79,3 +79,13 @@
 新增360帧/6秒，累计记录1740帧/29秒（0–29秒），余960帧/16秒（29–45秒）；拼接不重复计入渲染成果。凭据ZIP SHA256 f77ae0b328aec36a9ad5f222e463ba27f3eb572e33296bb8336ae14996596ed9，5440862字节，52项ZIP完整性通过；含本轮实际视频、18秒连续预览、TeX/QA日志、源码和截图（WAV不入ZIP，沿用score.py）。未完成完整Blender/Manim正式链路、45秒原件拼接、校准色彩、物理手机和90分艺术门，正式仍0/5、0/100。
 
 续渲染清单：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 native_4k_m227 native_4k_m228 --chunk-seconds 3`。拼接沿用join_preview模块，按源区间顺序提供含report.json与preview.mp4的五个目录及完整score.wav。
+
+## M2.29A 原生4K续渲染29–34秒、归档恢复清单与回归测试
+
+基线 main ba62c4f3f24fce7d87497fd90362f4af5a1e2311。本地重新核对M2.28凭据ZIP、9–27秒拼接媒体和真实Sculta GLB散列一致；复用既有hopf_preview.py blob 5d2820b53b77e92d3bffae8a0fd1ca0ece302242，保持本地VTK/timeline/join_alpha辅助摘录及color_pipeline空白变体，未修改正式渲染器。实际29–34秒原生2160×3840/60fps有声H264/AAC，300帧、104.17秒渲染及编码、1392075字节、SHA256 3311e124a29283f5039e38f4e252b56ced0faf2e364ab2ba160392149e18df52。2304数学采样与36组链接积分回归通过，细网格积分误差0.0001633145970643124、相位映射最大误差2.4980018054066022e-15。五条pdfLaTeX公式真实编译、日志无缺字；300帧透明轮廓、完整解码与限定亮像素安全区零越界；-15.22 LUFS-I、-2.78 dBTP。实际RGB参考帧BT.709比对最大YCbCr MAE 0.10605034722222222、P95 1码值，色卡自检通过。三张360×640实际解码截图目检，公式和水印完整、五条环可辨，部分环视觉投影遮挡、材质偏简单、留白较多，非艺术终审。无新增OOM；X server警告未阻断离屏渲染。
+
+强化engine/qa_segments.py（blob f2b9aaf7c6af427b91b4e7af54e4e8c3d49f3b22）：新增archive_recovery_required、archive_unverified_recorded_frames，在未指定root时返回null而不是猜测原件状态，恢复清单不混入尚未渲染区间。新增tests/test_qa_segments.py（blob be9206a9b32813c99d1fa0b3bc6f4ebf537199ac），四项实际unittest通过，覆盖清单与归档区分、散列/大小/缺失异常、完整记录不等于完整归档、重叠与路径穿越拒绝。使用main真实旧九段收据及本轮新段做归档预检：累计记录2040帧/34秒（0–34），本地原件散列匹配1380帧/23秒，历史四段660帧/11秒（0–9、27–29）原件缺失，尚未渲染660帧/11秒（34–45）。GitHub Releases为空、文件库检索未找到旧视频，不代表其他存储一定不存在。归档报告SHA256 cb48a156f4d888f89f8cc378108fbf9e2e129520c2c07249dbb7c10936296f2c，测试日志SHA256 f2f8da2298aba7c87beed488f4e0934b806196bb1c7a90cf98bf79fddd60654d。未重新渲染旧段、未做缺失邻段接缝。
+
+凭据ZIP SHA256 249840211408992251154fd9f457f028aef01cd89b453d3e7a97a13849854761，2661888字节、52项ZIP完整性通过，含真实MP4、真实Sculta GLB、公式编译日志、截图、实际源码、归档报告与回归测试。正式全长拼接、Blender/Manim正式链路、真机和90分艺术门未执行，仍0/5、0/100。
+
+复现：`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.hopf_preview --width 2160 --fps 60 --glb /path/to/verified-sphere.glb --start 29 --end 34 --out renders/EP008_M229/4k29-34`。回归：`python -m unittest discover -s tests -v`。归档检查：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 native_4k_m227 native_4k_m228 native_4k_m229a --root /path/to/archive`。缺失原件返回非零，仍输出恢复清单。

@@ -70,9 +70,12 @@ def audit(manifest, keys, root=None, chunk_seconds=3):
     chunks = [[i,min(i+step,b)] for a,b in gaps for i in range(a,b,step)]
     recorded = sum(b-a for a,b in (s['frames'] for s in sections))
     verified = sum(b-a for s in sections if s['archive']=='HASH_MATCH' for a,b in [s['frames']])
+    recovery = [s for s in sections if s['archive'] != 'HASH_MATCH'] if root is not None else None
     return {'fps': fps, 'target_frames': total, 'recorded_frames': recorded,
             'recorded_gap_frames': total-recorded, 'archive_hash_matched_frames': verified,
             'archive_check_requested': root is not None, 'sections': sections,
+            'archive_recovery_required': recovery,
+            'archive_unverified_recorded_frames': recorded-verified if root is not None else None,
             'gaps_frames': gaps, 'render_plan_frames': chunks,
             'render_plan_seconds': [[a/fps,b/fps] for a,b in chunks],
             'recorded_coverage_complete': not gaps,

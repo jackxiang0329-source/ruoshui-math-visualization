@@ -82,7 +82,7 @@
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
     "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
     "native_4k_samples": "PASS_180_PARTIAL_FRAMES",
-    "native_4k_production": "PASS_PARTIAL_1740_RECORDED_FRAMES"
+    "native_4k_production": "PASS_PARTIAL_2040_RECORDED_FRAMES"
   },
   "published": false,
   "hd_preview": {
@@ -1114,6 +1114,138 @@
     "receipt_bundle_bytes": 5440862,
     "oom_kill_new": 0,
     "source_note": "Renderer unchanged; reused local helper extracts and color_pipeline whitespace variant; updated join_preview.py byte-identical to tested source. Exact local source in receipt ZIP. WAV excluded; regenerate with existing score.py.",
+    "physical_phone": "NOT_RUN",
+    "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "full_4k_audio": "NOT_RUN"
+  },
+  "native_4k_m229a": {
+    "status": "PASS_PARTIAL_300_NEW_FRAMES",
+    "baseline_commit": "ba62c4f3f24fce7d87497fd90362f4af5a1e2311",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "frames": 300,
+    "coverage_intervals": [
+      [
+        29,
+        34
+      ]
+    ],
+    "coverage_seconds": 5,
+    "cumulative_recorded_frames": 2040,
+    "cumulative_recorded_intervals": [
+      [
+        0,
+        34
+      ]
+    ],
+    "cumulative_remaining_frames": 660,
+    "cumulative_remaining_intervals": [
+      [
+        34,
+        45
+      ]
+    ],
+    "backend": "NumPy + VTK native offscreen + recovered real Sculta GLB + pdfLaTeX",
+    "asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "sections": [
+      {
+        "interval": [
+          29,
+          34
+        ],
+        "frames": 300,
+        "bytes": 1392075,
+        "sha256": "3311e124a29283f5039e38f4e252b56ced0faf2e364ab2ba160392149e18df52",
+        "path": "EP008_M229/4k29-34/preview.mp4",
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242",
+        "elapsed_seconds": 104.17,
+        "marker_map_error": 2.4980018054066022e-15,
+        "alpha_bounds_min": [
+          276,
+          1616,
+          1471,
+          2357
+        ],
+        "alpha_bounds_max": [
+          284,
+          1624,
+          1482,
+          2368
+        ],
+        "lufs_i": -15.22,
+        "true_peak_dbtp": -2.78,
+        "report_sha256": "e877dfbc7114350fdf33c7fe7a916df076bd1084787dd474dce8f1df1c6a285e",
+        "media_audit_sha256": "813cc366824296bdb4af3b4f55268df0b88b5dcfc3efd211942144cb4ac8e902",
+        "color_audit_sha256": "7785b79ce136580c680aefb65688903d06038b7795133d41509a1bb9267bdf95"
+      }
+    ],
+    "math": {
+      "samples": 2304,
+      "pairs": 36,
+      "norm_error": 5.551115123125783e-16,
+      "map_error": 9.43689570931383e-16,
+      "link_fine_error": 0.0001633145970643124
+    },
+    "formula_compile": "PASS_5_FORMULAS",
+    "decoded_frames": 300,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "color": {
+      "status": "PASS_SAMPLED_ENCODED_COLOR",
+      "reference_frames": 1,
+      "max_mae": 0.10605034722222222,
+      "max_p95": 1,
+      "scope": "not calibrated display or linear-light production"
+    },
+    "mobile_proxy": {
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY",
+      "dimensions": [
+        360,
+        640
+      ],
+      "frames": 3,
+      "sha256": [
+        "c16297c1626d0c340cd837b3f6aa9d16a4206760ce83f8b0539a3a147c7b077a",
+        "a0c9906408627e6acf73ff701e9f5641b00a52e40054033bf23e11b9c5613db7",
+        "e2999e1ea9a8e15d8e6dded5139f8ca7f3e07ad834f3bb331f739f88597cb336"
+      ]
+    },
+    "archive_audit": {
+      "source_blob": "f2b9aaf7c6af427b91b4e7af54e4e8c3d49f3b22",
+      "test_blob": "be9206a9b32813c99d1fa0b3bc6f4ebf537199ac",
+      "test_count": 4,
+      "test_status": "PASS",
+      "test_log_sha256": "f2f8da2298aba7c87beed488f4e0934b806196bb1c7a90cf98bf79fddd60654d",
+      "audit_sha256": "cb48a156f4d888f89f8cc378108fbf9e2e129520c2c07249dbb7c10936296f2c",
+      "hash_matched_frames": 1380,
+      "unverified_recorded_frames": 660,
+      "unrendered_frames": 660,
+      "missing_intervals": [
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          27,
+          29
+        ]
+      ],
+      "scope": "local archive file bytes; not final-master acceptance"
+    },
+    "receipt_bundle_sha256": "249840211408992251154fd9f457f028aef01cd89b453d3e7a97a13849854761",
+    "receipt_bundle_bytes": 2661888,
+    "oom_kill_new": 0,
+    "source_note": "Renderer unchanged; reused previous helper extracts and color_pipeline whitespace variant. Actual local source and original verified Sculta GLB included in receipt ZIP.",
     "physical_phone": "NOT_RUN",
     "full_blender_manim": "NOT_RUN",
     "formal_master": "NOT_RUN",
