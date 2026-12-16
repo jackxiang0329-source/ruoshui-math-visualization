@@ -290,3 +290,13 @@ python -m engine.qa_story --path renders/EP008_4k00-03/preview.mp4 --width 2160 
 凭据ZIP SHA256 20e5aa343ef87c680e652a76969cbec94d1ea4c09c5c2f826150c1ac8856871a，3184377字节，ZIP完整性通过；含真实MP4、公式编译日志、参考帧、截图、实测报告及源码。本轮新360帧/6秒，累计记录1200帧/20秒（0–18、27–29秒），余1500帧/25秒（18–27、29–45秒）。历史原件仅复验M2.25段，不宣称所有历史文件已恢复；正式Blender/Manim、全长拼接、手机真机与90分艺术门未执行，正式仍0/5、0/100。
 
 续渲染清单：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 --chunk-seconds 3`。接缝检查：`python -m engine.qa_seams /path/to/left.mp4 /path/to/right.mp4`；先用清单校验源区间相邻，工具本身不推断全局时间轴。
+
+## M2.27 续渲染18–21秒及连续音轨无视频重编码拼接
+
+基线 main 0b099140ccba42495a8343ebbd722047d056b1ab。本地实测复核M2.25/M2.26凭据ZIP与9–18秒三段视频的SHA256以及真实Sculta GLB散列均与清单一致；其他四段历史媒体仍未取得，未重绘。原渲染器blob 5d2820b53b77e92d3bffae8a0fd1ca0ece302242、数学及公式模块保持不变；继续使用先前本地VTK/timeline辅助摘录与color_pipeline空白变体。18–21秒真实原生2160×3840/60fps、180帧、44.10秒渲染编码、426669字节、SHA256 5e7eb9dd646c41aece6ea9c8861b67be4ec63464d08981c201421f5208ec1d3f。实际5条pdfLaTeX公式编译、2304数学采样及36组链接积分验证通过；相位映射误差2.4424906541753444e-15。完整180帧解码、安全区检查零越界，-15.09 LUFS-I、-4.14 dBTP；BT.709参考帧最大MAE 0.09118344907407408、P95 1码值，色卡自检通过。18秒接缝RGB MAE 0.059344618055555555码值、PCM跳变0.0013981214724481106，独立分段AAC仍各有384尾部解码采样。两张360×640实际解码截图目检：公式完整、水印清晰，单环主体及留白仍偏教学预览，不作艺术终审。无新增OOM；本地VTK报告X server警告但离屏渲染成功。
+
+新增 engine/join_preview.py，实测源码Git blob 4af2c693b4148d1fd94c360a5b8f4b8bff8d8212，复用现有join_alpha.py的digest/frame_hashes/sequence_digest和qa_story、color_pipeline，不重复写解码哈希逻辑；本地测试使用这三个辅助函数的摘录。验证源文件散列、相邻半开区间、规格、BT.709和逐帧精确PTS；剥离分段音轨后视频流直接复制拼接，使用原始45秒PCM配乐的全局采样区间一次AAC编码，避免拼接各段AAC尾部填充。重复输入、缺口、逆序三项负例实际拒绝。实际拼接9–21秒四段共720帧，全部解码YUV像素散列逐帧相等，输出每帧PTS精确对应60fps网格，音视频起点0、时长均12.000秒，48kHz双声道；原始PCM采样区间[432000,1008000)，-15.02 LUFS-I、-3.56 dBTP，限定亮像素横向零越界，输出1397758字节SHA256 992547b7b00ac961fbd84e1815abd47337750269c7f21ec7e059a25f10779d8e，解码序列SHA256 9b75e19ec3bf5c44a433a2824f3bda83a9abcf75bdec92a1e8c90c2c9d9d5bcd。不宣称无任何AAC编码边界填充、校准显示或物理手机无缝播放。现有四段720帧拼接不新增渲染计数。
+
+本轮新180帧，累计记录1380帧/23秒（0–21、27–29秒），余1320帧/22秒（21–27、29–45秒）。凭据ZIP SHA256 bcf3bacba4bfe1e497d758f1f5ae163c1866900ca92df04e0a9a3a3d28ef8c51，2611748字节，ZIP完整性通过，含本轮实际视频、拼接预览、公式编译日志、截图、源码及实测报告（不含大WAV，复用原score.py生成）。正式全长Blender/Manim、45秒拼接、真机和90分艺术门未执行，正式仍0/5、0/100。
+
+续渲染清单：`python -m engine.qa_segments episodes/EP008/manifest.json --groups native_4k_samples native_4k_production native_4k_m225 native_4k_m226 native_4k_m227 --chunk-seconds 3`。拼接：`python -m engine.join_preview --score /path/to/full-score.wav --out renders/join09-21 /path/to/4k09-12 /path/to/4k12-15 /path/to/4k15-18 /path/to/4k18-21`。实际路径需含各段report.json及preview.mp4。

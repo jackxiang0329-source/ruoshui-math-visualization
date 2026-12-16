@@ -82,7 +82,7 @@
     "hd_full": "PASS_ENGINEERING_2700_FRAMES",
     "hd_color": "PASS_SAMPLED_ENCODED_COLOR",
     "native_4k_samples": "PASS_180_PARTIAL_FRAMES",
-    "native_4k_production": "PASS_PARTIAL_1200_RECORDED_FRAMES"
+    "native_4k_production": "PASS_PARTIAL_1380_RECORDED_FRAMES"
   },
   "published": false,
   "hd_preview": {
@@ -805,6 +805,164 @@
     "receipt_bundle_bytes": 3184377,
     "oom_kill_new": 0,
     "source_note": "Unchanged main renderer and principal modules. Reused M2.25 local VTK helper/timeline extracts and whitespace variant of color_pipeline; exact executed local sources in receipt ZIP. New qa_seams.py local Git blob verified against repository object.",
+    "physical_phone": "NOT_RUN",
+    "full_blender_manim": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "full_4k_audio": "NOT_RUN"
+  },
+  "native_4k_m227": {
+    "status": "PASS_PARTIAL_180_NEW_FRAMES",
+    "baseline_commit": "0b099140ccba42495a8343ebbd722047d056b1ab",
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "frames": 180,
+    "coverage_intervals": [
+      [
+        18,
+        21
+      ]
+    ],
+    "coverage_seconds": 3,
+    "cumulative_recorded_frames": 1380,
+    "cumulative_recorded_intervals": [
+      [
+        0,
+        21
+      ],
+      [
+        27,
+        29
+      ]
+    ],
+    "cumulative_remaining_frames": 1320,
+    "cumulative_remaining_intervals": [
+      [
+        21,
+        27
+      ],
+      [
+        29,
+        45
+      ]
+    ],
+    "backend": "NumPy + VTK native offscreen + recovered real Sculta GLB + pdfLaTeX",
+    "asset_sha256": "ab27c5dc1c487249b2827723bb8d1b5e35657cdce0afb44f879beb327f42ef99",
+    "sections": [
+      {
+        "interval": [
+          18,
+          21
+        ],
+        "frames": 180,
+        "bytes": 426669,
+        "sha256": "5e7eb9dd646c41aece6ea9c8861b67be4ec63464d08981c201421f5208ec1d3f",
+        "path": "EP008_M227/4k18-21/preview.mp4",
+        "source_blob": "5d2820b53b77e92d3bffae8a0fd1ca0ece302242",
+        "elapsed_seconds": 44.1,
+        "marker_map_error": 2.4424906541753444e-15,
+        "alpha_bounds_min": [
+          281,
+          1608,
+          1619,
+          2192
+        ],
+        "alpha_bounds_max": [
+          292,
+          1608,
+          1647,
+          2212
+        ],
+        "lufs_i": -15.09,
+        "true_peak_dbtp": -4.14,
+        "report_sha256": "aa89b312ac51780210199b285fe2d9be6e487ad098ca7a2528a6a6cdf20f8a50",
+        "media_audit_sha256": "cebb8d9e0d275873b6c00aac06877eebedfd3515bc08ea58900d6ffc7e7bdf7c",
+        "color_audit_sha256": "4e7e93e9e338bafac23ebe7580b97d94e31afbe0db1c8a32d3337a096c0843e7",
+        "seam_audit_sha256": "891851d554cda71d4da4371c64ddd0c0957c21b635fe8da3f83088d0e3fc1ba6"
+      }
+    ],
+    "math": {
+      "samples": 2304,
+      "pairs": 36,
+      "norm_error": 5.551115123125783e-16,
+      "map_error": 9.43689570931383e-16,
+      "link_fine_error": 0.0001633145970643124
+    },
+    "formula_compile": "PASS_5_FORMULAS",
+    "decoded_frames": 180,
+    "geometry_unsafe_frames": 0,
+    "limited_bright_band_unsafe_x": 0,
+    "color": {
+      "status": "PASS_SAMPLED_ENCODED_COLOR",
+      "reference_frames": 1,
+      "max_mae": 0.09118344907407408,
+      "max_p95": 1,
+      "scope": "not calibrated display or linear-light production"
+    },
+    "seam18": {
+      "rgb_mae": 0.059344618055555555,
+      "pcm_jump": 0.0013981214724481106,
+      "decoded_audio_samples": [
+        144384,
+        144384
+      ],
+      "expected_samples": [
+        144000,
+        144000
+      ],
+      "scope": "edge measurements only"
+    },
+    "mobile_proxy": {
+      "status": "SAMPLED_VISUAL_REVIEW_ONLY",
+      "dimensions": [
+        360,
+        640
+      ],
+      "frames": 2,
+      "sha256": [
+        "0d598dd76d4e24120bfd52f7dd83bc76e4d9a6e680ad857714ebee5d2e41b790",
+        "0034a9840b617ea8cd4c62e8b519cda9e4217f1f6e1d911e1171d5ac14ce4b23"
+      ]
+    },
+    "joined_preview": {
+      "status": "JOINED_PREVIEW_CHECKS_PASS",
+      "interval": [
+        9,
+        21
+      ],
+      "frames": 720,
+      "bytes": 1397758,
+      "path": "EP008_M227/join09-21/preview.mp4",
+      "sha256": "992547b7b00ac961fbd84e1815abd47337750269c7f21ec7e059a25f10779d8e",
+      "report_sha256": "8147c24980082a953281f9cc71b674533177d45a62ce5859e029c0cbdab16049",
+      "decoded_sequence_sha256": "9b75e19ec3bf5c44a433a2824f3bda83a9abcf75bdec92a1e8c90c2c9d9d5bcd",
+      "source_blob": "4af2c693b4148d1fd94c360a5b8f4b8bff8d8212",
+      "score_sha256": "5cb0526c4a78e9542399b48cdc9c75d64cee100461e6543bdec9b8e615556c89",
+      "source_audio_samples": [
+        432000,
+        1008000
+      ],
+      "video_pts_grid_exact": true,
+      "video_reencoded": false,
+      "continuous_audio_encoded_once": true,
+      "video_duration": 12,
+      "audio_duration": 12,
+      "video_start": 0,
+      "audio_start": 0,
+      "unsafe_x": 0,
+      "lufs_i": -15.02,
+      "true_peak_dbtp": -3.56,
+      "negative_tests": [
+        "duplicate",
+        "gap",
+        "reversed"
+      ],
+      "scope": "Existing four sections, no new frames counted for assembly; not full timeline or final master."
+    },
+    "receipt_bundle_sha256": "bcf3bacba4bfe1e497d758f1f5ae163c1866900ca92df04e0a9a3a3d28ef8c51",
+    "receipt_bundle_bytes": 2611748,
+    "oom_kill_new": 0,
+    "source_note": "Unchanged renderer and reused local helper extracts; new join_preview.py byte-identical to tested source, reuses join_alpha digest and frame_hashes helpers (local extracts). Exact local source in receipt ZIP. WAV excluded; regenerate with existing score.py.",
     "physical_phone": "NOT_RUN",
     "full_blender_manim": "NOT_RUN",
     "formal_master": "NOT_RUN",
