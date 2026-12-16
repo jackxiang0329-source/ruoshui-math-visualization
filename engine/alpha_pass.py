@@ -73,6 +73,7 @@ def main():
     if durable and not (a.width==2160 and a.geometry_only): p.error('durable staging requires native 4K geometry-only')
     if a.resume_encode: encode_stage(a); return
     if a.defer_encode and (a.out/'raw-stage.json').exists(): p.error('existing verified raw stage; resume encoding instead')
+    identity=stage_identity(a) if durable else None
     started=time.monotonic(); selftest();
     if a.growth: verify_construction()
     out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
@@ -163,7 +164,8 @@ def main():
     if durable:
         raw=paths[0]; assert raw.stat().st_size==w*h*4*total
         report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'status':'RAW_STAGE_ONLY','staged_encoding':True,'elapsed_seconds':round(time.monotonic()-started,2),'growth':a.growth,'geometry_only':True,'alpha_mode':'binary'}
-        atomic_json(out/'raw-stage.json',{'identity':stage_identity(a),'report':report,'raw_sha256':sha(raw)})
+        if stage_identity(a)!=identity: raise ValueError('source changed during render; raw file retained but not certified')
+        atomic_json(out/'raw-stage.json',{'identity':identity,'report':report,'raw_sha256':sha(raw)})
         print('RAW_STAGE_ONLY: complete raw frames; not encoded or independently audited',flush=True); return
     if staged:
         assert all(p.stat().st_size==w*h*4*total for p in paths)
@@ -172,8 +174,6 @@ def main():
         for path,opts in zip(paths,opts_list):
             subprocess.run(raw+[str(path)]+opts,check=True)
         spool.cleanup()
-    def sha(path):
-        with path.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
     report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'geometry_sha256':sha(geom),**({'preview_sha256':sha(preview)} if not a.geometry_only else {}),'status':'GEOMETRY_ONLY' if a.geometry_only else 'PREVIEW_ONLY','staged_encoding':staged,'elapsed_seconds':round(time.monotonic()-started,2),'growth':a.growth,'geometry_only':a.geometry_only,'alpha_mode':'binary'}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n'); print(report,flush=True)
 
