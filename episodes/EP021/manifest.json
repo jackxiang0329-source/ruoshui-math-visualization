@@ -130,5 +130,60 @@
       "sha256": "7af3dbced3a3b68e760bab590f8fce51a6dc8676cfc0d189d1dbb3ed442a5b93",
       "storage": "conversation delivery; not tracked by Git"
     }
+  },
+  "native_4k_m233": {
+    "width": 2160,
+    "height": 3840,
+    "fps": 60,
+    "backend": "VTK local 3D + RK4 + pdfLaTeX + FFmpeg",
+    "sections": [
+      {
+        "path": "EP021_M233/4k03-05/preview.mp4",
+        "interval": [
+          3,
+          5
+        ],
+        "frames": 120,
+        "bytes": 1261007,
+        "sha256": "b46868c4df529c7b2f3e3e4e03b99623555aa789f3788e6799d7bec919e98708",
+        "elapsed_seconds": 58.71,
+        "lufs_i": -15.94,
+        "true_peak_dbtp": -5.65,
+        "qa": "PARTIAL_PREVIEW_CHECKS_PASS",
+        "geometry_unsafe_frames": 0,
+        "bright_band_unsafe_x_frames": 0
+      }
+    ],
+    "source_blob": "b2236037b31bcec8dafebc4342c84d8c2b0162ff",
+    "trajectory_sha256": "ed3ec7e1a6982ff1a0a136c32d133d7a57a43dcffead9f0b071e720bad833437",
+    "formula_compile": "PASS_3_FORMULAS",
+    "joined_preview": {
+      "path": "EP021_M233/4k00-05/preview.mp4",
+      "interval": [
+        0,
+        5
+      ],
+      "frames": 300,
+      "bytes": 3115475,
+      "sha256": "9627d10b42eb17fce6314a0e275118a61dbe61706ae49cee1d0891e1abf6adbe",
+      "decoded_sequence_sha256": "98e50498bd59d473239262784102fcf85b1a21ac26193bca395bb906ba3177de",
+      "video_reencoded": false,
+      "video_pts_grid_exact": true,
+      "continuous_audio_encoded_once": true,
+      "source_audio_samples": [
+        0,
+        240000
+      ],
+      "lufs_i": -15.1,
+      "true_peak_dbtp": -3.87
+    },
+    "physical_phone": "NOT_RUN",
+    "formal_master": "NOT_RUN",
+    "evidence": {
+      "filename": "EP021_M233_evidence.zip",
+      "bytes": 12457957,
+      "sha256": "cd49c45a4629f29cd28eb18951d618ed1215d21ce7feb7a53178f90bc334eec6",
+      "storage": "conversation delivery; not tracked by Git"
+    }
   }
 }
