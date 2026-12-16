@@ -25,6 +25,41 @@ def fit_camera(cam, pts, phase, aspect):
     cam.ParallelProjectionOn(); cam.SetParallelScale(scale); cam.SetWindowCenter(.12,.02)
 
 
+def stage_identity(a):
+    files=('engine/alpha_pass.py','engine/vtk_preview.py','engine/sculta_asset.py','engine/construction.py','engine/timeline.py','engine/scene_data.py','engine/geometry.py')
+    root=Path(__file__).resolve().parents[1]
+    return {'interval':[a.start,a.end],'width':a.width,'fps':a.fps,'growth':a.growth,
+            'asset_sha256':sha(a.glb),'sources':{p:sha(root/p) for p in files},
+            'vtk':vtk.vtkVersion.GetVTKVersion(),'numpy':np.__version__}
+
+
+def sha(path):
+    with Path(path).open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def atomic_json(path, data):
+    pending=path.with_suffix('.tmp'); pending.write_text(json.dumps(data,indent=2)+'\n'); pending.replace(path)
+
+
+def encode_stage(a):
+    out=a.out; receipt=out/'raw-stage.json'; raw=out/'geometry.rgba'
+    stage=json.loads(receipt.read_text()); report=stage['report']
+    if stage['identity']!=stage_identity(a): raise ValueError('raw stage configuration changed')
+    w,h,fps,total=(report[k] for k in ('width','height','fps','frames'))
+    if raw.stat().st_size!=w*h*4*total or sha(raw)!=stage['raw_sha256']:
+        raise ValueError('raw stage bytes changed')
+    pending=out/'geometry.pending.mkv'; pending.unlink(missing_ok=True)
+    try:
+        subprocess.run(['ffmpeg','-y','-v','error','-filter_threads','1','-f','rawvideo','-pix_fmt','rgba','-s',f'{w}x{h}','-r',str(fps),'-i',str(raw),'-c:v','ffv1','-level','3','-pix_fmt','bgra','-threads','1',str(pending)],check=True)
+        report['geometry_sha256']=sha(pending); report['status']='GEOMETRY_ONLY'; report['durable_stage']=True
+        pending.replace(out/'geometry.mkv'); atomic_json(out/'report.json',report)
+        from engine.qa_alpha import audit
+        audit(out)
+        raw.unlink(); receipt.unlink(); print('PASS: encoded and audited durable raw stage',flush=True)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--glb',required=True,type=Path); p.add_argument('--out',required=True,type=Path)
     p.add_argument('--start',type=int,default=3); p.add_argument('--end',type=int,default=17)
@@ -32,7 +67,12 @@ def main():
     p.add_argument('--fps',type=int,choices=[30,60],default=30)
     p.add_argument('--growth',action='store_true',help='Animate exact coordinate extrusion in four dimension shots')
     p.add_argument('--geometry-only',action='store_true',help='Write audited native lossless geometry without the redundant silent composite')
+    mode=p.add_mutually_exclusive_group(); mode.add_argument('--defer-encode',action='store_true'); mode.add_argument('--resume-encode',action='store_true')
     a=p.parse_args(); assert 0<=a.start<a.end<=DURATION
+    durable=a.defer_encode or a.resume_encode
+    if durable and not (a.width==2160 and a.geometry_only): p.error('durable staging requires native 4K geometry-only')
+    if a.resume_encode: encode_stage(a); return
+    if a.defer_encode and (a.out/'raw-stage.json').exists(): p.error('existing verified raw stage; resume encoding instead')
     started=time.monotonic(); selftest();
     if a.growth: verify_construction()
     out=a.out; out.mkdir(parents=True,exist_ok=True); (out/'report.json').unlink(missing_ok=True)
@@ -72,8 +112,11 @@ def main():
         need=len(opts_list)*w*h*4*total
         if need>shutil.disk_usage(out).free*.75:
             raise RuntimeError('4K raw staging exceeds disk budget; use shorter intervals')
-        spool=tempfile.TemporaryDirectory(dir=out,prefix='raw-')
-        paths=[Path(spool.name)/name for name in (('geometry.rgba',) if a.geometry_only else ('geometry.rgba','preview.rgba'))]
+        if durable:
+            spool=None; paths=[out/'geometry.rgba']
+        else:
+            spool=tempfile.TemporaryDirectory(dir=out,prefix='raw-')
+            paths=[Path(spool.name)/name for name in (('geometry.rgba',) if a.geometry_only else ('geometry.rgba','preview.rgba'))]
         streams=[p.open('wb') for p in paths]; procs=[]
     else:
         procs=[subprocess.Popen(raw+['-']+opts,stdin=subprocess.PIPE) for opts in opts_list]
@@ -117,6 +160,11 @@ def main():
         for stream in streams: stream.close()
         codes=[proc.wait() for proc in procs]; win.Finalize()
         if any(codes): raise RuntimeError(f'encoder failed: {codes}')
+    if durable:
+        raw=paths[0]; assert raw.stat().st_size==w*h*4*total
+        report={'source_interval':[a.start,a.end],'frames':total,'distinct_renders':rendered,'width':w,'height':h,'fps':fps,'alpha_bounds_min':np.min(bounds,axis=0).tolist(),'alpha_bounds_max':np.max(bounds,axis=0).tolist(),'node_asset':asset,'status':'RAW_STAGE_ONLY','staged_encoding':True,'elapsed_seconds':round(time.monotonic()-started,2),'growth':a.growth,'geometry_only':True,'alpha_mode':'binary'}
+        atomic_json(out/'raw-stage.json',{'identity':stage_identity(a),'report':report,'raw_sha256':sha(raw)})
+        print('RAW_STAGE_ONLY: complete raw frames; not encoded or independently audited',flush=True); return
     if staged:
         assert all(p.stat().st_size==w*h*4*total for p in paths)
         del rgba,grab,win,r
