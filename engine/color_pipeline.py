@@ -1,7 +1,6 @@
 """Explicit display-referred sRGB to limited-range BT.709 delivery conversion."""
 import argparse, json, subprocess
 import numpy as np
-import cv2
 
 # RGB canvas is declared display-referred sRGB. This is not a claim that
 # every upstream renderer used a linear-light working space.
@@ -22,7 +21,7 @@ LUT=np.rint(255*transfer(np.arange(256)/255)).clip(0,255).astype(np.uint8)
 def encode_rgb709(rgb):
     if rgb.dtype!=np.uint8 or rgb.ndim!=3 or rgb.shape[2]!=3:
         raise ValueError('expected uint8 RGB canvas')
-    return cv2.LUT(rgb,LUT)
+    return LUT[rgb]
 
 
 def assert_metadata(v):

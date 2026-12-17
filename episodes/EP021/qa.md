@@ -98,3 +98,32 @@
 复用join_preview位置参数模式实际拼接六段0–21秒1260帧，逐帧解码YUV像素一致，PTS严格60fps，完整PCM源[0,1008000)样本一次AAC编码，start_pts=0、duration_ts=1008000、time_base=1/48000；严格解码、限定亮像素横向零越界，-14.98 LUFS-I/-3.56 dBTP。11848953字节，SHA256 5bf04aec7bdc628fd0229c2a35f6e88337d8144759bc53050c6bcf99a4ea1fbd，解码序列SHA256 fb1c8628acfced9ba32b81be3e13b7db8ad25225e9409709228deb85b952fa80。凭据ZIP77项完整性通过，30637308字节，SHA256 4b99a7eb8a5003bd6a7bb3bd5d34bd02819b4b134826ccbd3932d87bfc527c30，含六段原件及报告、21秒合并片段、TeX/PDF/日志、NPZ、PCM、截图、旧版源码和重构版源码、回归小样与日志。会话交付，普通Git保存源码和收据。累计1260/2700帧（46.67%），剩1440帧。正式Blender/Manim/Sculta、全长、线性色彩、物理真机、艺术90分及发布未验收，PREVIEW_RENDERED，正式0/5、0/100。
 
 复现：旧渲染器锁定blob下运行 `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 LP_NUM_THREADS=2 python -m engine.lorenz_preview --width 2160 --fps 60 --start 18 --end 21 --out renders/EP021_M237/4k18-21`；新版使用相同命令但须记录新blob。按时间顺序使用join_preview拼接六个原件与完整score.wav；`python -m unittest discover -s tests -p test_lorenz_timeline.py -v`。仅新增180帧。
+
+
+## M2.38 Blender Cycles 本地实测接入与21–24秒低分辨率原生有声段
+
+基线 main 338e8feec027457986b3bb7f5c02d84a8b8f3065。复验 M2.37 ZIP SHA256 4b99a7eb8a5003bd6a7bb3bd5d34bd02819b4b134826ccbd3932d87bfc527c30 及六个原段和21秒拼接散列，未重绘旧4K。此次为会话Linux容器、非用户电脑。本地 Blender 4.3.2 可执行；EP001 既有非Sculta场景540×960静帧真实Cycles渲染成功（16 samples）。VTK 9.3.1 无此前9.6.2 EGL入口，xvfb-run 不存在，Xorg dummy socket 创建失败；未产生本轮VTK连续4K视频。本集Sculta CLI、Manim未安装，未声称二者已集成。
+
+新增 engine/blender_lorenz.py：使用已验证NPZ和既有 lorenz_timeline.frame_state；真实Blender曲线路径、青圆/金方、Cycles/AgX、透明PNG、保守相机投影断言、逐帧数学采样点及PNG散列收据。engine/compose_lorenz_blender.py：重新求解和核对NPZ、校验收据/逐帧PNG、实际Alpha范围、共用公式图层、音轨与BT.709编码；只允许连续原生帧进入MP4。提取 engine/lorenz_graphics.py 供 VTK 和 Blender 共用，公式与文字/时间图层表达式不变；7个全局帧状态覆盖6个分镜，以同一实际透明PNG为几何输入，旧/新RGBA逐像素一致；未重新运行VTK三维画面A/B。新增验证NPZ命令，导出与历史NPZ byte-for-byte一致。将共享色彩LUT/亮像素bbox由cv2改为等价NumPy，实际补丁测试和本段媒体检查通过；其他历史视频未重渲染。
+
+数学：7001时刻×2条轨迹与历史归档逐元素一致，dt=.005，0–8模型时间的DOP853参考误差4.948803922315022e-5，四步长误差与历史一致，初始距离1e-5，首距>1在模型时间21.56；21–24视频秒对应模型时间16–19，此段不是长期精确轨迹/李雅普诺夫指数证明。7个局部测试模块共实际32项通过（上一轮26，新增6）；仅本地摘录相关源码，非全仓安装/CI测试。实际保存源码SHA见manifest。
+
+| 输出 | 结果 | 验收范围 |
+|---|---|---|
+| 21–24秒 Blender 540×960/60fps | 180个原生透明PNG，16 samples，100.554秒；实际H.264/AAC视频3.000秒，335750 bytes | 全180帧PNG hash、Alpha bbox并集 [127,318,349,582]（xmin,xmax,ymin,ymax）、数学采样、完整解码、严格PTS及音轨144000样本时间网格，亮像素横向越界0 |
+| 原生2160×3840关键帧 | global f1260/1350/1439，32 samples，77.347秒，3个真实独立PNG与3张真实合成PNG | Alpha bbox并集 [510,1274,1360,2326]；并非连续4K视频，不计连续4K进度 |
+| LaTeX | 两个输出各三条实际pdfLaTeX编译、无Missing character/LaTeX Error | 本机TeX Live2025格式数据库缺失，通过本地pdfTeX -ini -etex、现有宏包及Latin Modern字库、临时TEXMF/TEXFORMATS修复；没有静默替换。F03两行4K合成1307×332 |
+| 音频/色彩 | -14.83 LUFS-I / -4.49 dBTP，实际BT.709标签；三张编码参考帧MAE最大0.406681、p95最大2 | 原创PCM与历史SHA256一致；非显示器标定或线性光学终审 |
+| 移动端 | 真实解码360×640首中末截图 + 3张4K缩小截图 | 双行公式/水印完整、双翼辨识度较旧暗色VTK提高；轨迹1/2标记偏小、距离图字细、留白较多；非物理手机人工观看/90分评审 |
+
+3秒MP4 SHA256 c13a6140f97c5cdb91b9819213cd446adc2e621ecfaa10da0cd60aacc7d781bb。因分辨率、后端/视效不同，绝不拼入旧原生4K连续视频。原连续4K仍1260/2700帧、21/45秒（46.67%），差1440帧；正式标杆0/5、百集0/100，状态PREVIEW_RENDERED。后续以本次实际Blender路径进行品质精修、测4K60预算，或在兼容EGL后端继续VTK工程段；主线需统一后端与Manim/Sculta合成、全长渲染、真实手机与正式验收。原始证据包包括180张540p PNG、3张4K PNG、合成结果、三条公式PDF/PNG/日志、实际math/QA/回归结果及源码快照；大文件不进Git。
+
+复现（仓库根目录、正常配置的TeX/FFmpeg/字体与Blender 4.3.2）：
+```sh
+python -m engine.lorenz --out renders/EP021_M238/trajectory.npz
+blender -b -t 5 --python-exit-code 1 -P engine/blender_lorenz.py -- --trajectory renders/EP021_M238/trajectory.npz --out renders/EP021_M238/blender-540 --width 540 --fps 60 --samples 16 --interval 21 24
+blender -b -t 3 --python-exit-code 1 -P engine/blender_lorenz.py -- --trajectory renders/EP021_M238/trajectory.npz --out renders/EP021_M238/blender-4k --width 2160 --fps 60 --samples 32 --frames 1260 1350 1439
+python -m engine.compose_lorenz_blender --geometry renders/EP021_M238/blender-540 --trajectory renders/EP021_M238/trajectory.npz --out renders/EP021_M238/composite-540 --video
+python -m engine.compose_lorenz_blender --geometry renders/EP021_M238/blender-4k --trajectory renders/EP021_M238/trajectory.npz --out renders/EP021_M238/composite-4k
+python -m engine.qa_story --path renders/EP021_M238/composite-540/preview.mp4 --width 540 --fps 60 --start 21 --end 24
+```

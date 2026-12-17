@@ -1,12 +1,19 @@
 """Repeatable EP001 storyboard media and limited safe-area audit."""
 import hashlib,json,re,subprocess,argparse
 from pathlib import Path
-import cv2
 import numpy as np
 
 
 def digest(path):
     with Path(path).open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+
+def bright_bbox(frame):
+    """Inclusive bounding box of RGB pixels with any channel above 75."""
+    mask=np.any(frame>75,axis=2)
+    ys=np.flatnonzero(mask.any(axis=1)); xs=np.flatnonzero(mask.any(axis=0))
+    if not len(xs): raise ValueError('empty bright geometry band')
+    return int(xs[0]),int(xs[-1]),int(ys[0]),int(ys[-1])
+
 
 def audit(path,width=540,fps=30,start=0,end=45):
     if not 0<=start<end<=45: raise ValueError('invalid preview interval')
@@ -36,11 +43,9 @@ def audit(path,width=540,fps=30,start=0,end=45):
         while (data:=proc.stdout.read(size)):
             if len(data)!=size: raise ValueError('truncated decoded frame')
             frame=np.frombuffer(data,np.uint8).reshape(bottom-top,width,3)
-            mask=cv2.bitwise_not(cv2.inRange(frame,(0,0,0),(75,75,75)))
-            x,y,w,h=cv2.boundingRect(mask)
-            assert w and h,'empty bright geometry band'
-            bounds.append((x,x+w-1,y+top,y+h-1+top))
-            unsafe+=int(x<43*k or x+w-1>432*k)
+            x0,x1,y0,y1=bright_bbox(frame)
+            bounds.append((x0,x1,y0+top,y1+top))
+            unsafe+=int(x0<43*k or x1>432*k)
     finally:
         proc.stdout.close(); code=proc.wait()
     assert code==0 and len(bounds)==frames and unsafe==0, (code,len(bounds),unsafe)

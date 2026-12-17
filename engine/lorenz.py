@@ -45,4 +45,21 @@ def verify():
     report={'rk4_dt':DT,'reference_horizon':end,'steps':[.02,.01,.005,.0025],'max_errors':errors,'ratios':ratios,'initial_distance':float(distances[0]),'max_distance':float(distances.max()),'first_distance_gt_1':float(np.flatnonzero(distances>1)[0]*DT),'samples':len(paths),'divergence':-sum((PARAMS[0],1,PARAMS[2]))}
     print(report,flush=True); return paths,distances,report
 
-if __name__=='__main__': verify()
+def export_trajectory(path):
+    """Export the verified mathematical grid for renderers without SciPy."""
+    from pathlib import Path
+    path=Path(path)
+    if path.suffix!='.npz': raise ValueError('trajectory export requires .npz')
+    paths,dist,_=verify()
+    path.parent.mkdir(parents=True,exist_ok=True)
+    np.savez_compressed(path,t=np.arange(len(paths))*DT,paths=paths,distance=dist)
+    return path
+
+
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--out',help='write verified trajectory NPZ')
+    a=p.parse_args()
+    if a.out: export_trajectory(a.out)
+    else: verify()

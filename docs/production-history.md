@@ -419,3 +419,8 @@ python -m engine.recover_archive episodes/EP008/manifest.json --groups native_4k
 ## M2.37 EP021 共享时间轴及连续21秒原生4K60预览
 
 基线 main 2ca64748938228852b3e8d7138d2c7a1b94019bb。旧五段1080帧原件复验一致，锁定旧引擎实际新渲染18–21秒180帧原生2160×3840/60fps，146.2秒；3条TeX真实编译。提取共享lorenz_timeline.py并接入VTK；4050个30/60fps采样状态与旧逻辑逐项一致，新增4项、原22项测试均通过，旧/新版各6帧540p60实际回归小样解码像素一致；非新版正式4K或Blender/Manim集成验收。两张实际参考帧色彩比对、18秒接缝诊断已执行。六段原件无视频重编码拼接0–21秒1260帧，逐帧像素一致、PTS严格60fps、连续音轨一次AAC编码；-14.98 LUFS-I/-3.56 dBTP。凭据ZIP77项完整性通过，含六个原件与报告、两版源码及小样。详见 [EP021 QA](../episodes/EP021/qa.md) 与 [清单](../episodes/EP021/manifest.json)。累计1260/2700帧，剩1440帧；轨迹偏暗、图表偏小、留白大，正式Blender/Manim/Sculta、全仓测试、物理真机、艺术90分及发布未验收；正式0/5、0/100。
+
+
+## M2.38 EP021 实际 Blender Cycles 主线适配
+
+基线 main 338e8feec027457986b3bb7f5c02d84a8b8f3065。旧M2.37 ZIP和六段及21秒拼接散列复验一致。当前环境VTK 9.3.1 无旧EGL入口，Xorg socket失败，实际已有 Blender 4.3.2。复用原RK4及时间轴，新增透明Cycles几何采样及严格收据合成；共用LaTeX/距离图层、NumPy像素检查与验证NPZ导出。实测21–24秒540×960/60fps 180帧16 samples有声预览，另实渲原生2160×3840三张32 samples样帧与合成；两者绝不冒称连续4K母版。32项局部回归通过、7个分镜状态的图层RGBA A/B一致、三条真实TeX编译，180帧实际Alpha与解码、PTS及三参考色彩通过。手机尺寸截图抽检、未作真机及正式艺术终审。详见 [EP021 QA](../episodes/EP021/qa.md) 及 [清单](../episodes/EP021/manifest.json)。连续4K仍1260/2700帧（21秒），正式0/5、0/100。EP021 Sculta/Manim合成及全长Blender仍待执行。
