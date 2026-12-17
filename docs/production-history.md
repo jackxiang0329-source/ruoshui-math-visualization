@@ -424,3 +424,8 @@ python -m engine.recover_archive episodes/EP008/manifest.json --groups native_4k
 ## M2.38 EP021 实际 Blender Cycles 主线适配
 
 基线 main 338e8feec027457986b3bb7f5c02d84a8b8f3065。旧M2.37 ZIP和六段及21秒拼接散列复验一致。当前环境VTK 9.3.1 无旧EGL入口，Xorg socket失败，实际已有 Blender 4.3.2。复用原RK4及时间轴，新增透明Cycles几何采样及严格收据合成；共用LaTeX/距离图层、NumPy像素检查与验证NPZ导出。实测21–24秒540×960/60fps 180帧16 samples有声预览，另实渲原生2160×3840三张32 samples样帧与合成；两者绝不冒称连续4K母版。32项局部回归通过、7个分镜状态的图层RGBA A/B一致、三条真实TeX编译，180帧实际Alpha与解码、PTS及三参考色彩通过。手机尺寸截图抽检、未作真机及正式艺术终审。详见 [EP021 QA](../episodes/EP021/qa.md) 及 [清单](../episodes/EP021/manifest.json)。连续4K仍1260/2700帧（21秒），正式0/5、0/100。EP021 Sculta/Manim合成及全长Blender仍待执行。
+
+
+## M2.39 EP021 Blender 原生4K60及可恢复逐帧检查点
+
+基线 main b4766fc1f505857451f08aaa063fc95583cbc805。复验旧21秒原件与M2.38归档，不重渲；真Blender 4.3.2 Cycles/32 samples/8线程渲染21–22秒60张2160×3840原生帧，实际2帧停止再恢复58帧、总314.578秒。增加单写者原子检查点、job身份绑定、完整逐帧验证、保守原生render border及合成/同质join身份约束，阻止异后端混拼，QA色彩CLI支持全局参考帧偏移。旧全画幅同帧A/B Alpha逐像素一致、4个RGB像素最大差1码值，线程不同不宣称独立加速基准。45项局部回归、3条真实TeX编译及数学复验，真实1秒H.264/AAC编解码、PTS、颜色及3手机尺寸截图抽查；亮像素越界0，-16.33 LUFS-I片段略低于母版下限。原生透明帧60张分3 ZIP及主证据ZIP均实际校验，详见 [EP021 QA](../episodes/EP021/qa.md) 和 [清单](../episodes/EP021/manifest.json)。历史VTK 1260帧与新独立Blender 60帧不得合并冒称同质连续母版，正式0/5、0/100。Sculta/Manim、全长母版、真机及艺术验收仍未完成。

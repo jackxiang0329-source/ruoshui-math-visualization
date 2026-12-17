@@ -30,3 +30,45 @@ class BlenderReceiptTests(unittest.TestCase):
         for records in ([self.r['frames'][0]]*2,list(reversed(self.r['frames']))):
             r=copy.deepcopy(self.r); r['frames']=records
             with self.assertRaises(ValueError): validate_receipt(r,'fixture',7001)
+
+
+class BlenderJoinIdentityTests(unittest.TestCase):
+    def test_legacy_unlabelled_reports_still_allowed(self):
+        from engine.join_preview import common_render_identity
+        self.assertIsNone(common_render_identity([{},{}]))
+
+    def test_homogeneous_blender_identity(self):
+        from engine.join_preview import common_render_identity
+        a={'backend':'Blender Cycles','samples':32}
+        self.assertEqual(common_render_identity([{'render_identity':a},{'render_identity':a}]),a)
+
+    def test_reject_backend_mix_and_settings_mix(self):
+        from engine.join_preview import common_render_identity
+        a={'render_identity':{'backend':'Blender Cycles','samples':32}}
+        for b in ({},{'render_identity':{'backend':'Blender Cycles','samples':16}}):
+            with self.assertRaises(ValueError):
+                common_render_identity([a,b])
+
+
+class JobBindingTests(unittest.TestCase):
+    def test_require_exact_job_and_complete_checkpoint(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from engine.compose_lorenz_blender import validate_checkpoint
+        from engine.frame_checkpoint import digest
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            job={'backend':'Blender Cycles','blender':'4.3.2','width':540,'height':960,'fps':60,
+                 'samples':16,'border':True,'trajectory_sha256':'fixture','frames':[1,2]}
+            (p/'job.json').write_text(json.dumps(job))
+            sha=digest(p/'job.json')
+            records=[{'frame':1},{'frame':2}]
+            receipt={**job,'frames':records,'job_sha256':sha}
+            (p/'checkpoint.json').write_text(json.dumps({'job_sha256':sha,'records':records}))
+            self.assertEqual(validate_checkpoint(p,receipt,[1,2]),{k:v for k,v in job.items() if k!='frames'})
+            with self.assertRaises(ValueError): validate_checkpoint(p,receipt,[1])
+            with self.assertRaises(ValueError): validate_checkpoint(p,{**receipt,'samples':32},[1,2])
+            with self.assertRaises(ValueError): validate_checkpoint(p,{'frames':records},[1,2])
+            (p/'checkpoint.json').write_text(json.dumps({'job_sha256':sha,'records':records[:1]}))
+            with self.assertRaises(ValueError): validate_checkpoint(p,receipt,[1,2])

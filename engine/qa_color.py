@@ -41,4 +41,7 @@ def audit(video, references):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('video'); p.add_argument('reference_dir'); p.add_argument('--frames',nargs='+',type=int,required=True)
-    a=p.parse_args(); print(json.dumps(audit(a.video,[(n,Path(a.reference_dir)/f'frame_{n:04}.png') for n in a.frames]),indent=2))
+    p.add_argument('--source-start-frame',type=int,default=0,help='global index of the first encoded frame; --frames remain local stream indices')
+    a=p.parse_args()
+    if a.source_start_frame<0: p.error('source start frame must be nonnegative')
+    print(json.dumps(audit(a.video,[(n,Path(a.reference_dir)/f'frame_{n+a.source_start_frame:04}.png') for n in a.frames]),indent=2))

@@ -8,9 +8,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from engine.color_pipeline import COLOR_ARGS, MATRIX_FILTER, encode_rgb709
+from engine.frame_checkpoint import atomic_json
 from engine.join_preview import check_video, check_audio
 from engine.lorenz import DT, verify
-from engine.lorenz_graphics import LorenzGraphics
+from engine.lorenz_graphics import FONT, LorenzGraphics
 from engine.lorenz_timeline import frame_state
 from engine.score import make_score
 
@@ -42,6 +43,28 @@ def validate_receipt(receipt, trajectory_hash, n):
     return w,h,fps,frames
 
 
+def validate_checkpoint(geometry, receipt, frames):
+    """Require a complete job-bound receipt when the checkpoint protocol is used."""
+    geometry=Path(geometry)
+    if 'job_sha256' not in receipt:
+        if (geometry/'job.json').exists() or (geometry/'checkpoint.json').exists():
+            raise ValueError('checkpoint render has no job binding')
+        return None
+    jobfile=geometry/'job.json'
+    if digest(jobfile)!=receipt['job_sha256']:
+        raise ValueError('geometry job hash mismatch')
+    job=json.loads(jobfile.read_text())
+    checkpoint=json.loads((geometry/'checkpoint.json').read_text())
+    if (job['frames']!=frames or checkpoint['job_sha256']!=receipt['job_sha256']
+            or checkpoint['records']!=receipt['frames']):
+        raise ValueError('geometry checkpoint incomplete or mismatched')
+    for k in ('backend','blender','width','height','fps','samples','border','trajectory_sha256'):
+        if job[k]!=receipt[k]:
+            raise ValueError(f'geometry job metadata mismatch: {k}')
+    # Frame interval is intentionally excluded so adjacent homogeneous jobs can join.
+    return {k:v for k,v in job.items() if k!='frames'}
+
+
 def compose(geometry, trajectory, out, video=False):
     geometry,trajectory,out=map(Path,(geometry,trajectory,out))
     out.mkdir(parents=True,exist_ok=True)
@@ -53,6 +76,7 @@ def compose(geometry, trajectory, out, video=False):
                 and np.array_equal(np.arange(len(paths))*DT,data['t'])):
             raise ValueError('trajectory does not match verified mathematical model')
     w,h,fps,frames=validate_receipt(receipt,digest(trajectory),len(paths))
+    job_identity=validate_checkpoint(geometry,receipt,frames)
     if video and frames!=list(range(frames[0],frames[-1]+1)):
         raise ValueError('video requires a contiguous native frame interval')
     start,end=frames[0]/fps,(frames[-1]+1)/fps
@@ -103,10 +127,20 @@ def compose(geometry, trajectory, out, video=False):
                 'physical_phone':'NOT_RUN','formal_master':'NOT_RUN'}
         if video:
             check_video(pending,w,fps,len(frames))
+            root=Path(__file__).resolve().parents[1]
+            identity={'backend':'Blender Cycles','geometry':job_identity,
+                      'legacy_geometry':None if job_identity is not None else
+                          {k:receipt[k] for k in ('blender','width','height','fps','samples','trajectory_sha256')},
+                      'composite_sources':{p:digest(root/p) for p in (
+                          'engine/compose_lorenz_blender.py','engine/lorenz_graphics.py',
+                          'engine/lorenz.py','engine/lorenz_timeline.py','engine/latex.py',
+                          'engine/color_pipeline.py','engine/score.py','episodes/EP021/formulas.tex')},
+                      'font_sha256':digest(FONT),'score_sha256':digest(score)}
             result.update(source_interval=[start,end],audio=check_audio(pending,round((end-start)*48000)),
-                          sha256=digest(pending))
+                          sha256=digest(pending),frames=len(rows),frame_records=rows,
+                          render_identity=identity,geometry_job_sha256=receipt.get('job_sha256'))
             pending.replace(out/'preview.mp4')
-        (out/'report.json').write_text(json.dumps(result,indent=2)+'\n')
+        atomic_json(out/'report.json',result)
         return result
     finally:
         pending.unlink(missing_ok=True)

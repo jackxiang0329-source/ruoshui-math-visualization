@@ -49,12 +49,23 @@ def check_audio(path, samples):
             'time_base':str(tick),'expected_pcm_samples':samples,
             'scope':'muxed track timestamps; decoded AAC may contain tail padding'}
 
+def common_render_identity(reports):
+    """Do not splice Blender and legacy VTK or incompatible Blender jobs."""
+    identities=[r.get('render_identity') for r in reports]
+    if any(x is not None for x in identities):
+        if any(x is None or x!=identities[0] for x in identities):
+            raise ValueError('mixed render identities; render a homogeneous timeline')
+        return identities[0]
+    return None
+
+
 def join(folders, score, out, gain_db=10.4, provenance=None):
     folders = [Path(p).resolve() for p in folders]
     out = Path(out).resolve(); score = Path(score).resolve()
     if not folders or len(set(folders))!=len(folders) or out in folders:
         raise ValueError('missing or duplicate inputs, or output aliases input')
     reports = [json.loads((p/'report.json').read_text()) for p in folders]
+    identity=common_render_identity(reports)
     w,fps = reports[0]['width'],reports[0]['fps']
     if w not in (540,720,1080,2160) or fps not in (30,60):
         raise ValueError('unsupported native specification')
@@ -102,6 +113,8 @@ def join(folders, score, out, gain_db=10.4, provenance=None):
         result.update(status='JOINED_PREVIEW_CHECKS_PASS',segments=refs,video_reencoded=False,video_pts_grid_exact=True,decoded_sequence_sha256=sequence_digest(expected),score_sha256=digest(score),source_audio_samples=[int(a),int(b)],continuous_audio_encoded_once=True,audio_track_timing=audio_timing,physical_phone='NOT_RUN',formal_master='NOT_RUN')
         if provenance is not None:
             result['manifest_preflight'] = provenance
+        if identity is not None:
+            result['render_identity'] = identity
         target.replace(out/'preview.mp4')
     pending=out/'report.json.tmp'; pending.write_text(json.dumps(result,indent=2)+'\n'); pending.replace(out/'report.json')
     return result
